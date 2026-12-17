@@ -602,3 +602,7 @@ Chọn 12 mã M, hướng A, đối chiếu B khi đọc bài dài, lưu cục b
 Đã triển khai DASH-004, DRILL-003 đến 007, LEARN-001 đến 003 và STAT-001 đến 003. Thêm STAT-005 theo đề đã chốt. Mỗi lượt gắn với bản đề cố định. Câu chưa có khóa chính thức kèm nguồn không dùng chấm tự động. Điểm thang 10 bằng 10 × số câu đúng / tổng số câu. Tách lịch sử thi và tự đánh giá. Lịch ôn dùng khoảng cố định, có thể điều chỉnh sau thử nghiệm với sinh viên.
 
 Kiểm tra ngày 17/12/2026 gồm build, 27 kiểm thử tự động, chuyển dữ liệu v4, khôi phục .uitpack, đồng hồ giả lập và khóa mẫu. Playwright kiểm tra tạm dừng qua tải lại, nộp tay 0/1, tự nộp 1/1, đối chiếu 1/2 theo chương, tạo thẻ từ đoạn chọn và báo cáo ở 360, 768, 1440 px. Kiểm tra mở ngoại tuyến ba màn hình mới sau lần tải đầu. Chưa thử trên thiết bị vật lý. Các mục Tùy khác vẫn trong danh sách đề xuất. Chưa bật cloud hoặc AI.
+
+### Lộ trình mở rộng sau 5.0
+
+5.5 tách Supabase sang tổ chức riêng, dùng một Worker với R2 riêng tư và đăng nhập tự nguyện. Không dùng tổ chức của ứng dụng khác. Dừng khi cần thẻ hoặc phát sinh phí. Kiểm tra xung đột phiên bản trước khi gửi. Tiếp theo là tra cứu theo nguồn (6), nhóm (7), củng cố (8), hoàn thiện trải nghiệm (8.5), thử kín và phát hành (9), bản cài PWA (10). Dữ liệu cá nhân chỉ rời máy sau xác nhận.

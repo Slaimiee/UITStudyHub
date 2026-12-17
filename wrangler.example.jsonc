@@ -1,0 +1,11 @@
+{
+  "name": "uitstudyhub-sync",
+  "main": "cloud/worker.ts",
+  "compatibility_date": "2026-01-01",
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "uitstudyhub-private" }],
+  "vars": {
+    "APP_ORIGIN": "https://app.example.invalid",
+    "SUPABASE_URL": "https://project.supabase.co",
+    "ALLOWED_USER_ID": "replace-with-owner-uuid",
+  },
+}

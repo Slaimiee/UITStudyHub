@@ -32,6 +32,9 @@ import { Backup, Modal, CourseForm, CardForm } from "./forms";
 import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
+const CloudPanel = lazy(() =>
+  import("./CloudPanel").then((m) => ({ default: m.CloudPanel })),
+);
 const Exams = lazy(() => import("./Exams").then((m) => ({ default: m.Exams })));
 const Reports = lazy(() =>
   import("./ReportPanel").then((m) => ({ default: m.Reports })),
@@ -1010,14 +1013,23 @@ function App() {
             </div>
           )}
           {page === "backup" && (
-            <Backup
-              data={lib}
-              disabled={saving || !!error}
-              replace={async (next, files) => {
-                await transact(next, files);
-                go("home");
-              }}
-            />
+            <>
+              <Suspense fallback={<p>Đang mở đồng bộ…</p>}>
+                <CloudPanel
+                  data={lib}
+                  replace={transact}
+                  disabled={saving || !!error || !!live}
+                />
+              </Suspense>
+              <Backup
+                data={lib}
+                disabled={saving || !!error}
+                replace={async (next, files) => {
+                  await transact(next, files);
+                  go("home");
+                }}
+              />
+            </>
           )}
         </main>
         <nav className="phone dock">{nav}</nav>

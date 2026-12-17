@@ -10,3 +10,8 @@ HANDOFF.md
 private/
 *.studyhub.json
 *.uitpack
+
+.dev.vars*
+.wrangler/
+supabase/.temp/
+wrangler.jsonc
