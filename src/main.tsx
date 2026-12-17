@@ -1,3 +1,7 @@
+import { Practice } from "./PracticePanel";
+import { Reports } from "./ReportPanel";
+import { dueCount } from "./practice";
+import { expire } from "./mock";
 import { Shelf } from "./Shelf";
 import { Exams } from "./Exams";
 import {
@@ -89,6 +93,8 @@ type Page =
   | "course"
   | "edit"
   | "read"
+  | "practice"
+  | "reports"
   | "wrong"
   | "quiz"
   | "backup"
@@ -103,6 +109,8 @@ function App() {
   const [courseId, selectCourse] = useState("");
   const [noteId, selectNote] = useState("");
   const [cardId, selectCard] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const proseRef = useRef<HTMLDivElement>(null);
   const [modal, setModal] = useState<
     | "course"
     | "rename"
@@ -124,6 +132,28 @@ function App() {
     main.current?.focus({ preventScroll: true });
     if (page !== "read") window.scrollTo(0, 0);
   }, [sequence, page]);
+
+  const live = data?.runs.find((r) => r.submittedAt === null);
+  useEffect(() => {
+    if (!data || !live || live.paused || importing) return;
+    const check = () => {
+      const finished = expire(live);
+      if (finished !== live)
+        change({
+          ...data,
+          runs: data.runs.map((r) => (r.id === live.id ? finished : r)),
+        });
+    };
+    const timer = window.setTimeout(
+      check,
+      Math.max(0, live.deadline - Date.now()),
+    );
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [live, data, importing]);
   if (!data)
     return (
       <div role="status" className="hub">
@@ -238,11 +268,13 @@ function App() {
         Sổ tay
       </button>
       <button
-        className={["wrong", "quiz"].includes(page) ? "on" : ""}
-        onClick={() => go("wrong")}
+        className={
+          ["practice", "reports", "wrong", "quiz"].includes(page) ? "on" : ""
+        }
+        onClick={() => go("practice")}
       >
         <Icon name="redo" />
-        Sổ sai {wrong.length || ""}
+        Ôn tập
       </button>
       <button
         className={page === "shelf" ? "on" : ""}
@@ -346,19 +378,23 @@ function App() {
           <div className="phone">{brand}</div>
           <div className="desk sub">
             Sổ tay cá nhân　/{"　"}
-            {page === "shelf"
-              ? "Thư viện"
-              : page === "exams"
-                ? "Ngân hàng đề"
-                : page === "home"
-                  ? "Hôm nay"
-                  : page === "wrong"
-                    ? "Sổ sai"
-                    : page === "backup"
-                      ? "Dữ liệu"
-                      : page === "archives"
-                        ? "Lưu trữ"
-                        : course?.code || "Bài học"}
+            {page === "practice"
+              ? "Ôn tập"
+              : page === "reports"
+                ? "Báo cáo"
+                : page === "shelf"
+                  ? "Thư viện"
+                  : page === "exams"
+                    ? "Ngân hàng đề"
+                    : page === "home"
+                      ? "Hôm nay"
+                      : page === "wrong"
+                        ? "Sổ sai"
+                        : page === "backup"
+                          ? "Dữ liệu"
+                          : page === "archives"
+                            ? "Lưu trữ"
+                            : course?.code || "Bài học"}
           </div>
           <div className="row">
             <button
@@ -373,6 +409,35 @@ function App() {
           </div>
         </header>
         <main tabIndex={-1} ref={main}>
+          {live && page !== "exams" && (
+            <button className="outline" onClick={() => go("exams")}>
+              {live.paused ? "Đang tạm dừng" : "Đang thi"} · Trở lại đề thi
+            </button>
+          )}
+          {["practice", "wrong", "reports"].includes(page) && (
+            <div className="tools studyTabs">
+              {(
+                [
+                  ["practice", "Lịch ôn"],
+                  ["wrong", "Sổ sai"],
+                  ["reports", "Báo cáo"],
+                ] as const
+              ).map(([dest, label]) => (
+                <button
+                  key={dest}
+                  className={page === dest ? "primary" : "outline"}
+                  aria-current={page === dest ? "page" : undefined}
+                  onClick={() => go(dest)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {page === "practice" && (
+            <Practice data={lib} change={change} openLesson={openLesson} />
+          )}
+          {page === "reports" && <Reports data={lib} />}
           {page === "shelf" && (
             <Shelf
               key={sequence}
@@ -413,6 +478,15 @@ function App() {
                 ) : (
                   newCourse
                 )}
+              </div>
+              <div className="tools studyTabs">
+                <button className="outline" onClick={() => go("practice")}>
+                  <Icon name="redo" />
+                  Lịch ôn · {dueCount(lib)} mục
+                </button>
+                <button onClick={() => go("reports")}>
+                  Báo cáo <Icon name="right" />
+                </button>
               </div>
               <div className="grid">
                 <section className="hero">
@@ -657,7 +731,44 @@ function App() {
                   {course.name} / {chapter?.name}
                 </span>
                 <h1>{note.title}</h1>
-                <Prose body={note.body || "Bài này chưa có ghi chú."} />
+                <div ref={proseRef}>
+                  <Prose body={note.body || "Bài này chưa có ghi chú."} />
+                </div>
+                <div className="tools">
+                  <button
+                    className="outline"
+                    aria-pressed={lib.readLessons.includes(note.id)}
+                    onClick={() =>
+                      change({
+                        ...lib,
+                        readLessons: lib.readLessons.includes(note.id)
+                          ? lib.readLessons.filter((id) => id !== note.id)
+                          : [...lib.readLessons, note.id],
+                      })
+                    }
+                  >
+                    {lib.readLessons.includes(note.id)
+                      ? "✓ Đã đọc"
+                      : "Đánh dấu đã đọc"}
+                  </button>
+                  <button
+                    className="outline"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      const selection = window.getSelection();
+                      const text =
+                        selection &&
+                        proseRef.current?.contains(selection.anchorNode) &&
+                        proseRef.current.contains(selection.focusNode)
+                          ? selection.toString().trim()
+                          : "";
+                      setExcerpt(text);
+                      setModal("card");
+                    }}
+                  >
+                    Tạo thẻ từ đoạn đã chọn
+                  </button>
+                </div>
                 {lib.docs
                   .filter((d) => d.lesson === note.id)
                   .map((d) => (
@@ -680,7 +791,13 @@ function App() {
                 )}
                 <div className="pageTitle">
                   <h2>Câu tự hỏi</h2>
-                  <button className="outline" onClick={() => setModal("card")}>
+                  <button
+                    className="outline"
+                    onClick={() => {
+                      setExcerpt("");
+                      setModal("card");
+                    }}
+                  >
                     ＋ Thêm câu
                   </button>
                 </div>
@@ -991,6 +1108,7 @@ function App() {
       )}
       {modal === "card" && note && (
         <CardForm
+          excerpt={excerpt}
           close={() => setModal(null)}
           save={(q) => {
             change(updateLesson(lib, { ...note, cards: [...note.cards, q] }));

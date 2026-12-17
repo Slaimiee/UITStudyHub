@@ -147,9 +147,10 @@ export function CourseForm({
   );
 }
 export function CardForm({
+  excerpt,
   close,
   save,
-}: Close & { save: (card: Card) => void }) {
+}: Close & { excerpt: string; save: (card: Card) => void }) {
   return (
     <Modal
       close={close}
@@ -169,7 +170,7 @@ export function CardForm({
       </label>
       <label>
         Đáp án
-        <textarea name="answer" required rows={4} />
+        <textarea defaultValue={excerpt} name="answer" required rows={4} />
       </label>
     </Modal>
   );

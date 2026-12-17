@@ -2,6 +2,8 @@ import { useState } from "react";
 import { uid, type Library } from "./study";
 import type { Exam, Question } from "./resources";
 import "./exams.css";
+import { Mock, StartMock } from "./MockPanel";
+import { gradable, validChoices, score } from "./mock";
 
 type Props = {
   data: Library;
@@ -20,6 +22,26 @@ export function Exams({ data, change, openSource }: Props) {
   const [missing, onlyMissing] = useState(false);
   const [chapter, filterChapter] = useState("");
   const [message, notify] = useState("");
+  const [runId, viewRun] = useState("");
+  const active = data.runs.find((r) => r.submittedAt === null);
+  const run = data.runs.find((r) => r.id === runId);
+  const exam = run && data.exams.find((e) => e.id === run.exam);
+  if (run && exam)
+    return (
+      <Mock
+        data={data}
+        change={change}
+        run={run}
+        exam={exam}
+        openSource={openSource}
+        close={() => {
+          viewRun("");
+          setTab("papers");
+          select(exam.course);
+          reset();
+        }}
+      />
+    );
   const course = courses.find((c) => c.id === selected) ?? courses[0];
   if (!course)
     return (
@@ -121,6 +143,13 @@ export function Exams({ data, change, openSource }: Props) {
           </small>
         </div>
         <h3>{q.prompt}</h3>
+        {q.choices && (
+          <ol type="A">
+            {q.choices.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ol>
+        )}
         {q.answer && (
           <details>
             <summary>Đáp án và lời giải</summary>
@@ -157,6 +186,17 @@ export function Exams({ data, change, openSource }: Props) {
           </button>
         )}
       </div>
+      {!editing && active && (
+        <div className="case stack">
+          <strong>
+            {active.paused ? "Bài thi tạm dừng" : "Đang thi"} ·{" "}
+            {data.exams.find((e) => e.id === active.exam)?.title}
+          </strong>
+          <button className="primary" onClick={() => viewRun(active.id)}>
+            Mở lại bài thi
+          </button>
+        </div>
+      )}
       <label>
         Môn học
         <select
@@ -208,6 +248,12 @@ export function Exams({ data, change, openSource }: Props) {
           className="tile stack"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!validChoices(draft)) {
+              notify(
+                "Cần từ 2 đến 6 phương án khác nhau và một lựa chọn đúng.",
+              );
+              return;
+            }
             if (
               !draft.prompt.trim() ||
               (draft.label !== "Chưa có" && !draft.answer.trim())
@@ -227,7 +273,7 @@ export function Exams({ data, change, openSource }: Props) {
           }}
         >
           <h2>{byId.has(draft.id) ? "Sửa câu hỏi" : "Thêm câu hỏi"}</h2>
-          {!!cards.length && !byId.has(draft.id) && (
+          {!!cards.length && !draft.choices && !byId.has(draft.id) && (
             <label>
               Lấy từ câu tự hỏi
               <select
@@ -337,6 +383,112 @@ export function Exams({ data, change, openSource }: Props) {
               />
             </label>
           </div>
+          <label className="tick">
+            <input
+              type="checkbox"
+              checked={!!draft.choices}
+              onChange={(e) =>
+                setDraft(
+                  e.target.checked
+                    ? {
+                        ...draft,
+                        choices: [draft.answer.slice(0, 1000), ""],
+                        correct: undefined,
+                        answer: "",
+                        label: "Tham khảo",
+                      }
+                    : {
+                        ...draft,
+                        choices: undefined,
+                        correct: undefined,
+                        label: draft.answer ? draft.label : "Chưa có",
+                      },
+                )
+              }
+            />
+            Trắc nghiệm một đáp án
+          </label>
+          {draft.choices && (
+            <fieldset className="stack">
+              <legend>Phương án và khóa chấm</legend>
+              {draft.choices.map((choice, i) => (
+                <label key={i}>
+                  Phương án {String.fromCharCode(65 + i)}
+                  <input
+                    maxLength={1000}
+                    required
+                    value={choice}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        choices: draft.choices!.map((v, j) =>
+                          i === j ? e.target.value : v,
+                        ),
+                        answer:
+                          draft.correct === i ? e.target.value : draft.answer,
+                      })
+                    }
+                  />
+                </label>
+              ))}
+              <div className="tools">
+                <button
+                  type="button"
+                  className="outline"
+                  disabled={draft.choices.length >= 6}
+                  onClick={() =>
+                    setDraft({ ...draft, choices: [...draft.choices!, ""] })
+                  }
+                >
+                  Thêm phương án
+                </button>
+                <button
+                  type="button"
+                  disabled={draft.choices.length <= 2}
+                  onClick={() => {
+                    const choices = draft.choices!.slice(0, -1);
+                    setDraft({
+                      ...draft,
+                      choices,
+                      ...(draft.correct === choices.length
+                        ? { correct: undefined, answer: "" }
+                        : {}),
+                    });
+                  }}
+                >
+                  Bớt phương án cuối
+                </button>
+              </div>
+              <label>
+                Đáp án đúng
+                <select
+                  required
+                  value={draft.correct ?? ""}
+                  onChange={(e) => {
+                    const correct = Number(e.target.value);
+                    setDraft({
+                      ...draft,
+                      correct,
+                      answer: draft.choices![correct],
+                    });
+                  }}
+                >
+                  <option value="" disabled>
+                    Chọn phương án
+                  </option>
+                  {draft.choices.map((_, i) => (
+                    <option key={i} value={i}>
+                      {String.fromCharCode(65 + i)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <small>
+                Để thi thử, chọn nhãn Chính thức sau khi kiểm tra khóa chấm với
+                tài liệu nguồn.
+              </small>
+            </fieldset>
+          )}
           <label>
             Nhãn đáp án
             <select
@@ -348,7 +500,7 @@ export function Exams({ data, change, openSource }: Props) {
                 })
               }
             >
-              <option>Chưa có</option>
+              {!draft.choices && <option>Chưa có</option>}
               <option>Tham khảo</option>
               <option>Chính thức</option>
             </select>
@@ -359,27 +511,29 @@ export function Exams({ data, change, openSource }: Props) {
               nguồn và trang ở trên.
             </small>
           )}
-          <label>
-            Đáp án
-            <textarea
-              rows={2}
-              required={draft.label !== "Chưa có"}
-              maxLength={10000}
-              placeholder="Để trống nếu chưa có đáp án"
-              value={draft.answer}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  answer: e.target.value,
-                  label: e.target.value.trim()
-                    ? draft.label === "Chưa có"
-                      ? "Tham khảo"
-                      : draft.label
-                    : "Chưa có",
-                })
-              }
-            />
-          </label>
+          {!draft.choices && (
+            <label>
+              Đáp án
+              <textarea
+                rows={2}
+                required={draft.label !== "Chưa có"}
+                maxLength={10000}
+                placeholder="Để trống nếu chưa có đáp án"
+                value={draft.answer}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    answer: e.target.value,
+                    label: e.target.value.trim()
+                      ? draft.label === "Chưa có"
+                        ? "Tham khảo"
+                        : draft.label
+                      : "Chưa có",
+                  })
+                }
+              />
+            </label>
+          )}
           {draft.label === "Chưa có" && !!draft.answer.trim() && (
             <small>Hãy xóa nội dung đáp án hoặc chọn nhãn khác.</small>
           )}
@@ -591,6 +745,40 @@ export function Exams({ data, change, openSource }: Props) {
                         {e.category} · {e.term} · {e.group} · {list.length} câu
                       </small>
                       {sourceButton(e.source)}
+                      {locked && list.every(gradable) && !active && (
+                        <StartMock
+                          exam={e}
+                          begin={(next) => {
+                            change({ ...data, runs: [next, ...data.runs] });
+                            viewRun(next.id);
+                          }}
+                        />
+                      )}
+                      {!list.every(gradable) && (
+                        <small>
+                          Để thi thử,{" "}
+                          {locked
+                            ? "tạo một đề mới"
+                            : "chỉ chọn câu trắc nghiệm"}{" "}
+                          với đầy đủ phương án, khóa chính thức và tài liệu
+                          nguồn.
+                        </small>
+                      )}
+                      {data.runs
+                        .filter(
+                          (r) => r.exam === e.id && r.submittedAt !== null,
+                        )
+                        .map((r) => (
+                          <button
+                            className="outline"
+                            key={r.id}
+                            onClick={() => viewRun(r.id)}
+                          >
+                            Xem lại ·{" "}
+                            {new Date(r.submittedAt!).toLocaleString("vi-VN")} ·{" "}
+                            {score(r, e)}/{list.length} đúng
+                          </button>
+                        ))}
                       <details>
                         <summary>Xem nội dung đề</summary>
                         {list.map((q, i) => (

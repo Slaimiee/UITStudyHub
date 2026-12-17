@@ -209,3 +209,8 @@
     font-size: 21px;
   }
 }
+
+.hub .studyTabs {
+  margin-block: 12px 20px;
+  flex-wrap: wrap;
+}

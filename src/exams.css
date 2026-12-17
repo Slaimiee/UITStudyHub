@@ -3,6 +3,31 @@
   margin: auto;
   overflow-wrap: anywhere;
 }
+.hub .mockTimer {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.hub .examHub .mockChoices label {
+  padding: 12px;
+  border-radius: 8px;
+  margin-block: 4px;
+  cursor: pointer;
+}
+.hub .examHub .mockChoices label:hover {
+  background: var(--wash);
+}
+.hub .examHub .mockChoices input {
+  flex-shrink: 0;
+}
+.hub .examHub .mockStart {
+  align-items: flex-end;
+}
+.hub .mockStart label {
+  max-width: 10rem;
+}
+.hub .examHub .tools button {
+  min-width: 44px;
+}
 .hub .examHub .tick {
   display: flex;
   align-items: center;
