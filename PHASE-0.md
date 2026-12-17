@@ -1,6 +1,6 @@
 # UITStudyHub · Kế hoạch sản phẩm
 
-17/12/2026 · Bản 1.0 · Hoàn thành nghiên cứu và lập kế hoạch. Chờ duyệt thiết kế.
+17/12/2026 · Bản 1.0 · Đã bắt đầu [giai đoạn 1 và thử mẫu đầu tiên](PHASE-1.md). Chưa chuyển sang lập trình ứng dụng.
 
 [Chọn tính năng](#backlog) · [Sáu hướng thiết kế](#concepts) · [Dự toán](#cost) · [Nghiệm thu MVP](#mvp) · [Lộ trình](#roadmap) · [Quyết định](#decisions)
 
