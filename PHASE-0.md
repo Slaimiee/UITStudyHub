@@ -1,6 +1,6 @@
 # UITStudyHub · Kế hoạch sản phẩm
 
-17/12/2026 · Bản 1.1 · Đã duyệt [mẫu giai đoạn 1](PHASE-1.md) và chuyển sang nền tảng giai đoạn 2. Xem [quyết định NotebookLM và kho tri thức](#knowledge).
+17/12/2026 · Bản 1.2 · Đã triển khai 12 mã MVP giai đoạn 3. Xem [kết quả kiểm thử và giới hạn](README.md#kiểm-chứng-giai-đoạn-3), [mẫu thiết kế](PHASE-1.md) và [quyết định NotebookLM](#knowledge).
 
 [Chọn tính năng](#backlog) · [Sáu hướng thiết kế](#concepts) · [Dự toán](#cost) · [Nghiệm thu MVP](#mvp) · [Lộ trình](#roadmap) · [Quyết định](#decisions)
 
@@ -538,7 +538,7 @@ Có thể đi từ 3 sang 8 và 9 để phát hành bản cá nhân. Không bắ
 
 ## 20. Quyết định cần chọn
 
-**Đã duyệt mẫu và bắt đầu giai đoạn 2.** Chọn nền tảng không phụ thuộc AI theo mục 14.1. Các quyết định kỹ thuật dưới đây là mặc định của kế hoạch đã dùng để triển khai.
+**Giai đoạn 3 đã có bản dùng thử cục bộ.** Tiếp theo cần thử với người học theo mục 4 trước khi mở rộng kho tài liệu. Chưa cấp quyền gửi lời mời, triển khai đám mây hay chuyển học liệu ra ngoài.
 
 Ghi đề xuất mới vào mục 8, ưu tiên mở rộng mã hiện có nếu cùng mục đích. Giữ 12 mã bắt buộc ở mục 18 cho đến khi duyệt thay đổi phạm vi.
 

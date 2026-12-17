@@ -1,0 +1,211 @@
+.hub .tools,
+.hub .lessonRow,
+.hub .arrows {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hub .tools,
+.hub .pageTitle {
+  flex-wrap: wrap;
+}
+.hub .tools {
+  gap: 10px;
+}
+.hub main,
+.hub .tools,
+.hub .pageTitle,
+.hub dialog,
+.hub .lessonRow {
+  overflow-wrap: anywhere;
+}
+.hub .lessonRow {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.hub .lessonLink {
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+}
+.hub .lessonLink span {
+  min-width: 0;
+}
+.hub .lessonLink small {
+  display: block;
+  font-weight: 400;
+}
+.hub .arrows button {
+  width: 44px;
+  font-size: 18px;
+}
+.hub button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.hub .review {
+  display: flex;
+}
+.hub .reader {
+  max-width: 800px;
+}
+.hub select {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--mut);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 8px;
+  font: inherit;
+  min-height: 44px;
+}
+.hub dialog textarea {
+  min-height: 90px;
+}
+.hub dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.hub .split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.hub .split label {
+  align-content: start;
+}
+.hub .split textarea {
+  min-height: 340px;
+  font-family: Consolas, monospace;
+}
+.hub .preview {
+  font-size: 16px;
+  min-width: 0;
+}
+.hub .preview > b {
+  font-size: 14px;
+}
+.hub .prose {
+  min-width: 0;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.hub .prose > * {
+  margin: 0 0 1em;
+}
+.hub .prose h1 {
+  font-size: 1.5em;
+}
+.hub .prose h2 {
+  font-size: 1.28em;
+}
+.hub .prose h3 {
+  font-size: 1.13em;
+}
+.hub .prose pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 18px;
+  color: #e1edff;
+  background: #16233e;
+  border-radius: 10px;
+  line-height: 1.65;
+}
+.hub .prose code {
+  font-family: Consolas, monospace;
+  font-size: 0.93em;
+}
+.hub .prose blockquote {
+  padding: 16px 20px;
+  margin: 16px 0;
+  border-left: 3px solid var(--blue);
+  background: var(--wash);
+  border-radius: 0 10px 10px 0;
+}
+.hub .prose blockquote p {
+  margin: 0;
+}
+.hub summary {
+  cursor: pointer;
+  padding: 10px;
+}
+.hub .case.alert {
+  background: var(--sand);
+  color: var(--rust);
+  position: sticky;
+  top: 5px;
+  z-index: 3;
+}
+.hub .case.alert .outline {
+  color: var(--ink);
+}
+.hub main:focus {
+  outline: none;
+}
+.hub :focus-visible {
+  scroll-margin-block: 95px;
+}
+.hub .reader .pageTitle {
+  font-size: 16px;
+}
+.hub .q h1 {
+  font-size: clamp(21px, 3vw, 27px);
+  line-height: 1.48;
+}
+.hub .stack .pageTitle {
+  gap: 10px;
+}
+.hub aside {
+  min-width: 0;
+}
+.hub .pin {
+  flex-shrink: 0;
+}
+.hub .dock button {
+  min-width: 0;
+}
+@media (max-width: 740px) {
+  .hub .review button {
+    width: auto;
+    flex-shrink: 0;
+  }
+  .hub .review small {
+    display: none;
+  }
+  .hub .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub .dock button {
+    padding: 6px 10px;
+  }
+  .hub .arrows {
+    gap: 0;
+  }
+  .hub .tools {
+    gap: 5px;
+  }
+  .hub .tools button {
+    padding: 7px 10px;
+  }
+  .hub .lessonLink {
+    padding: 8px 2px;
+  }
+  .hub .hero .art {
+    top: 58%;
+  }
+  .hub dialog {
+    padding: 18px;
+  }
+  .hub .reader h1 {
+    font-size: 1.55em;
+  }
+  .hub .reader {
+    padding: 16px;
+  }
+  .hub .hero h2 {
+    font-size: 21px;
+  }
+}

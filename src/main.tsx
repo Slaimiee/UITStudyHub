@@ -1,16 +1,32 @@
-import { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
 import {
-  createRepository,
-  validate,
-  maxBytes,
-  type Note,
-  type State,
-  type Snapshot,
-} from "./storage";
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createRoot } from "react-dom/client";
+import Markdown from "react-markdown";
+import {
+  activeNotes,
+  courseFor,
+  grade,
+  moveLesson,
+  mistakes,
+  reorder,
+  uid,
+  updateLesson,
+  type Card,
+  type Course,
+  type Lesson,
+  type Library,
+} from "./study";
+import { useLibrary, download } from "./useLibrary";
+import { withSamples } from "./samples";
+import { Backup, Modal, CourseForm, CardForm } from "./forms";
 import art from "./tables.svg";
 import "./styles.css";
-
+import "./phase3.css";
 const paths = {
   home: "M3 10L12 3 21 10V21H15V14H9V21H3Z",
   book: "M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21",
@@ -34,142 +50,152 @@ function Icon({ name }: { name: keyof typeof paths }) {
     </svg>
   );
 }
-const examples: Note[] = [
-  {
-    id: "sample-sql",
-    course: "IT004 · Cơ sở dữ liệu",
-    title: "WHERE và HAVING",
-    body: "WHERE lọc từng dòng trước khi nhóm. HAVING lọc các nhóm sau khi tổng hợp.\n\nVí dụ · Tìm khách hàng có ít nhất ba đơn đã giao.\n\nSELECT ma_kh, COUNT(*)\nFROM don_hang\nWHERE trang_thai = 'Da giao'\nGROUP BY ma_kh\nHAVING COUNT(*) >= 3;",
-  },
-  {
-    id: "sample-os",
-    course: "IT007 · Hệ điều hành",
-    title: "Tiến trình và chương trình",
-    body: "Chương trình là tập lệnh được lưu trong tệp. Khi hệ điều hành chạy chương trình, nó tạo một tiến trình để theo dõi lần thực thi đó.\n\nMột chương trình có thể tạo ra nhiều tiến trình. Mỗi tiến trình có trạng thái riêng.",
-  },
-];
-const repo = createRepository();
-function download(data: Snapshot) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data)], { type: "application/json" }),
+
+function Prose({ body }: { body: string }) {
+  return (
+    <div className="prose">
+      <Markdown skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>
+        {body}
+      </Markdown>
+    </div>
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download =
-    "uit-" + new Date().toISOString().slice(0, 10) + ".studyhub.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+function Reader({
+  note,
+  savePosition,
+  children,
+}: {
+  note: Lesson;
+  savePosition: (y: number) => void;
+  children: ReactNode;
+}) {
+  const onPosition = useRef(savePosition);
+  onPosition.current = savePosition;
+  useLayoutEffect(() => {
+    window.scrollTo(0, note.position);
+    const scroll = () =>
+      onPosition.current(Math.round(Math.max(window.scrollY, 0)));
+    window.addEventListener("scroll", scroll);
+    return () => window.removeEventListener("scroll", scroll);
+  }, [note.id]);
+  return <>{children}</>;
+}
+type Page =
+  | "home"
+  | "course"
+  | "edit"
+  | "read"
+  | "wrong"
+  | "quiz"
+  | "backup"
+  | "archives";
 function App() {
-  const [state, setState] = useState<State>();
+  const { data, error, change, saving, flush } = useLibrary();
+  const [page, setPage] = useState<Page>("home");
+  const [courseId, selectCourse] = useState("");
+  const [noteId, selectNote] = useState("");
+  const [cardId, selectCard] = useState("");
+  const [modal, setModal] = useState<
+    | "course"
+    | "rename"
+    | "chapter"
+    | "chapterName"
+    | "card"
+    | "move"
+    | "lesson"
+    | null
+  >(null);
+  const [chapterId, selectChapter] = useState("");
+  const [revealed, reveal] = useState(false);
   const [night, setNight] = useState(false);
-  const [page, setPage] = useState<"home" | "edit" | "backup">("home");
-  const [draft, setDraft] = useState<Note>();
-  const [pending, setPending] = useState<Snapshot>();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [font, setFont] = useState(17);
   const [notice, setNotice] = useState("");
-  const input = useRef<HTMLInputElement>(null);
   const main = useRef<HTMLElement>(null);
-  useEffect(() => {
-    repo
-      .load()
-      .then(setState)
-      .catch(() =>
-        setError(
-          "Không thể mở kho trên trình duyệt này. Hãy kiểm tra quyền lưu trữ rồi tải lại. Không xóa dữ liệu trang.",
-        ),
-      );
-  }, []);
-  const notes = state?.data.notes ?? [];
-  const latest = notes.find((n) => n.id === state?.data.current) ?? notes[0];
-  const dirty =
-    draft &&
-    (notes.find((n) => n.id === draft.id) ??
-      examples.find((n) => n.id === draft.id) ?? {
-        body: "",
-        course: "",
-        title: "",
-      });
-  const changed =
-    !!draft &&
-    !!dirty &&
-    (draft.body !== dirty.body ||
-      draft.title !== dirty.title ||
-      draft.course !== dirty.course);
-  useEffect(() => {
-    if (!changed) return;
-    function warn(e: BeforeUnloadEvent) {
-      e.preventDefault();
-      e.returnValue = true;
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [changed]);
-  function go(to: typeof page, note?: Note) {
-    if (busy || (changed && !confirm("Bỏ thay đổi chưa lưu?"))) return;
-    setNotice("");
-    setError("");
-    setPending(undefined);
-    setDraft(note);
-    setPage(to);
-    main.current?.focus();
-    window.scrollTo(0, 0);
+  const [sequence, bump] = useState(0);
+  useLayoutEffect(() => {
+    main.current?.focus({ preventScroll: true });
+    if (page !== "read") window.scrollTo(0, 0);
+  }, [sequence, page]);
+  if (!data)
+    return (
+      <div role="status" className="hub">
+        {error || "Đang mở sổ…"}
+      </div>
+    );
+  const lib = data;
+  const active = lib.courses.filter((c) => !c.archived);
+  const archived = lib.courses.filter((c) => c.archived);
+  const course = lib.courses.find((c) => c.id === courseId);
+  const note = lib.notes.find((n) => n.id === noteId);
+  const card = note?.cards.find((q) => q.id === cardId);
+  const nextCard =
+    note && card ? note.cards[note.cards.indexOf(card) + 1] : undefined;
+  const chapter = course?.chapters.find((h) => h.id === chapterId);
+  const notes = activeNotes(lib);
+  const latest = notes.find((n) => n.id === lib.current) ?? notes[0];
+  const wrong = mistakes(lib);
+  const latestCourse = latest && courseFor(lib, latest);
+  function go(dest: Page, message = "") {
+    setPage(dest);
+    bump((v) => v + 1);
+    setModal(null);
+    setNotice(message);
+    reveal(false);
   }
-  function edit(n?: Note) {
+  function openCourse(c: Course) {
+    selectCourse(c.id);
+    go("course");
+  }
+  function openLesson(
+    n: Lesson,
+    dest: "edit" | "read" | "quiz" = "read",
+    q?: Card,
+  ) {
+    selectCourse(courseFor(lib, n).id);
+    selectNote(n.id);
+    selectChapter(n.chapter);
+    selectCard(q?.id ?? "");
+    if (lib.current !== n.id) change({ ...lib, current: n.id });
+    go(dest);
+  }
+  function updateCourse(c: Course) {
+    change({
+      ...lib,
+      courses: lib.courses.map((x) => (x.id === c.id ? c : x)),
+    });
+  }
+  function startNew() {
+    if (!active.length) {
+      setModal("course");
+      return;
+    }
+    selectChapter(
+      (page === "course" ? course : latestCourse)?.chapters[0].id ??
+        active[0].chapters[0].id,
+    );
+    setModal("lesson");
+  }
+  function ask(n: Lesson, q: Card) {
+    openLesson(n, "quiz", q);
+  }
+  function score(remembered: boolean) {
+    if (!revealed || !note || !card) return;
+    change(grade(lib, note.id, card.id, remembered));
     go(
-      "edit",
-      n ?? { course: "", title: "", body: "", id: crypto.randomUUID() },
+      "wrong",
+      remembered
+        ? "Đã nhớ · Câu này không còn trong sổ sai."
+        : "Đã ghi nhận lượt quên. Hãy thử lại khi sẵn sàng.",
     );
   }
-  async function commit(data: Snapshot, msg: string, stay = false) {
-    if (!state || busy) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const next = await repo.save(data, state.revision);
-      setState(next);
-      setNotice(msg);
-      setPending(undefined);
-      if (!stay) {
-        setDraft(undefined);
-        setPage("home");
-        window.scrollTo(0, 0);
-      }
-    } catch (e) {
-      setError(
-        e instanceof Error && e.name === "Error"
-          ? e.message
-          : "Không thể ghi vào trình duyệt. Kiểm tra dung lượng và tải bản nháp trước khi rời trang.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function preview(file: File) {
-    setPending(undefined);
-    setError("");
-    setBusy(true);
-    try {
-      if (file.size > maxBytes) throw Error();
-      setPending(validate(JSON.parse(await file.text())));
-    } catch {
-      setError(
-        "Không thể nhập tệp. Hãy chọn bản sao hợp lệ tối đa 5 MB. Dữ liệu trên máy chưa thay đổi.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const saveText = error
+    ? "Chưa lưu"
+    : saving
+      ? "Đang lưu…"
+      : "Đã lưu trên máy";
   const brand = (
     <button className="brand" onClick={() => go("home")}>
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" fill="#2455bc" rx="9" />
-        <path d="M6 8L14 11V25L6 21Z" fill="#fff" />
-        <path d="M17 11L26 7V20L17 25Z" fill="#b4d6ff" />
-        <path d="M17 11V16L26 12V7Z" fill="#ffca65" />
-      </svg>
+      <img src="/book.svg" alt="" width="30" height="30" />
       <span>
         UIT<b>StudyHub</b>
       </span>
@@ -185,11 +211,26 @@ function App() {
         Hôm nay
       </button>
       <button
-        className={page === "edit" ? "on" : ""}
-        onClick={() => edit(latest)}
+        className={
+          ["read", "edit", "course", "archives"].includes(page) ? "on" : ""
+        }
+        onClick={() =>
+          latest
+            ? openCourse(courseFor(lib, latest))
+            : active.length
+              ? openCourse(active[0])
+              : go("home")
+        }
       >
         <Icon name="book" />
         Sổ tay
+      </button>
+      <button
+        className={["wrong", "quiz"].includes(page) ? "on" : ""}
+        onClick={() => go("wrong")}
+      >
+        <Icon name="redo" />
+        Sổ sai {wrong.length || ""}
       </button>
       <button
         className={page === "backup" ? "on" : ""}
@@ -200,62 +241,90 @@ function App() {
       </button>
     </>
   );
-  function list(items: Note[]) {
-    return (
-      <section className="tile list">
-        {items.map((n, i) => (
-          <button key={n.id} className="subject" onClick={() => edit(n)}>
+  const back = (text: string, fn: () => void) => (
+    <button onClick={fn}>
+      <Icon name="back" />
+      {text}
+    </button>
+  );
+  const chapterSelect = (
+    <label>
+      Môn học và chương
+      <select value={chapterId} onChange={(e) => selectChapter(e.target.value)}>
+        {active.map((c) => (
+          <optgroup key={c.id} label={c.code + " · " + c.name + " · " + c.term}>
+            {c.chapters.map((h) => (
+              <option key={h.id} value={h.id}>
+                {c.code || c.name} · {c.term} / {h.name}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  );
+  const courseList = (rows: Course[]) => (
+    <div className="tile list">
+      {rows.map((c, i) => {
+        const count = lib.notes.filter((n) =>
+          c.chapters.some((h) => h.id === n.chapter),
+        ).length;
+        return (
+          <button className="subject" key={c.id} onClick={() => openCourse(c)}>
             <span className={"badge " + (i % 2 ? "jade" : "")}>
               <Icon name={i % 2 ? "cpu" : "db"} />
             </span>
             <span>
-              <strong>{n.title}</strong>
-              <small>{n.course}</small>
+              <strong>{c.name}</strong>
+              <small>
+                {c.code} · {c.term} · {count} bài
+              </small>
             </span>
             <span className="push">
               <Icon name="chev" />
             </span>
           </button>
-        ))}
-      </section>
-    );
-  }
+        );
+      })}
+    </div>
+  );
+  const newCourse = (
+    <button className="outline" onClick={() => setModal("course")}>
+      ＋ Thêm môn
+    </button>
+  );
   return (
     <div className={"hub " + (night ? "night" : "")}>
       <aside>
         {brand}
         <nav>{nav}</nav>
-        {notes.length > 0 && (
-          <nav>
-            <div className="cap">Môn học</div>
-            {[...new Set(notes.map((n) => n.course))].map((c, i) => (
-              <button
-                key={c}
-                onClick={() => edit(notes.find((n) => n.course === c))}
-              >
-                <span
-                  className="pin"
-                  style={{ background: i % 2 ? "#2fa984" : "#4977e3" }}
-                />
-                {c}
-              </button>
-            ))}
-          </nav>
-        )}
+        <nav>
+          <div className="cap">Môn học</div>
+          {active.map((c) => (
+            <button key={c.id} onClick={() => openCourse(c)}>
+              <span className="pin" />
+              {c.code || c.name} · {c.term}
+            </button>
+          ))}
+        </nav>
         <div className="menuBottom">
-          <small>Lưu trên trình duyệt này</small>
+          <small role="status">{saveText}</small>
         </div>
       </aside>
       <div style={{ minWidth: 0 }}>
         <header className="row between">
           <div className="phone">{brand}</div>
           <div className="desk sub">
-            Sổ tay cá nhân　/　
+            Sổ tay cá nhân　/{"　"}
             {page === "home"
               ? "Hôm nay"
-              : page === "edit"
-                ? "Bài học"
-                : "Dữ liệu"}
+              : page === "wrong"
+                ? "Sổ sai"
+                : page === "backup"
+                  ? "Dữ liệu"
+                  : page === "archives"
+                    ? "Lưu trữ"
+                    : course?.code || "Bài học"}
           </div>
           <div className="row">
             <button
@@ -264,251 +333,620 @@ function App() {
             >
               <Icon name={night ? "sun" : "moon"} />
             </button>
-            <button aria-label="Sao lưu dữ liệu" onClick={() => go("backup")}>
-              <Icon name="db" />
+            <button aria-label="Môn đã lưu trữ" onClick={() => go("archives")}>
+              <Icon name="layers" />
             </button>
           </div>
         </header>
-        <main ref={main} tabIndex={-1}>
-          {error && page !== "edit" && (
-            <p role="alert" className="error alert">
-              {error}
+        <main tabIndex={-1} ref={main}>
+          {error && (
+            <div role="alert" className="case alert">
+              <p>{error}</p>
+              <button className="outline" onClick={() => download(lib)}>
+                Tải bản nháp
+              </button>
+              <button onClick={() => void flush()}>Thử lưu lại</button>
+            </div>
+          )}
+          {notice && (
+            <p role="status" className="highlight alert">
+              {notice}
             </p>
           )}
-          {!state && !error && <p>Đang mở sổ…</p>}
-          {state && page === "home" && (
+          {page === "home" && (
             <>
               <div className="pageTitle">
                 <h1>Hôm nay</h1>
-                <button className="outline" onClick={() => edit()}>
-                  ＋ Tạo bài
-                </button>
-              </div>
-              <div role="status" className="highlight">
-                {notice}
+                {active.length ? (
+                  <button className="outline" onClick={startNew}>
+                    ＋ Tạo bài
+                  </button>
+                ) : (
+                  newCourse
+                )}
               </div>
               <div className="grid">
                 <section className="hero">
                   <img className="art" src={art} alt="" />
                   <span className="cap">
-                    {latest?.course ?? "Sổ tay cá nhân"}
+                    {latestCourse
+                      ? latestCourse.code + " · " + latestCourse.term
+                      : "Sổ tay cá nhân"}
                   </span>
-                  <h2>{latest?.title ?? "Bài học đầu tiên"}</h2>
+                  <h2>
+                    {latest?.title ??
+                      (active.length ? "Bài học đầu tiên" : "Bắt đầu học kỳ")}
+                  </h2>
                   <small>
-                    {latest
-                      ? "Mở lại bài đã lưu gần nhất"
-                      : "Ghi lại kiến thức theo từng môn học."}
+                    {latestCourse?.name ??
+                      (active.length
+                        ? "Tạo bài và thêm câu tự kiểm tra."
+                        : "Tạo môn học hoặc thử với IT004 và IT007.")}
                   </small>
-                  <button onClick={() => edit(latest)}>
-                    {latest ? "Học tiếp" : "Viết bài đầu tiên"}{" "}
+                  <button
+                    onClick={() => (latest ? openLesson(latest) : startNew())}
+                  >
+                    {latest
+                      ? "Học tiếp"
+                      : active.length
+                        ? "Viết bài đầu tiên"
+                        : "Tạo môn đầu tiên"}
                     <Icon name="right" />
                   </button>
                 </section>
                 <section className="tile stack review">
-                  <span className="badge jade">
-                    <Icon name="db" />
-                    Trên máy
+                  <span className="badge amber">
+                    <Icon name="redo" /> Sổ sai
                   </span>
                   <div>
-                    <h2>{notes.length} bài đã lưu</h2>
-                    <small>Xuất bản sao trước khi chuyển thiết bị.</small>
+                    <h2>
+                      {wrong.length
+                        ? wrong.length + " câu cần ôn"
+                        : "Sổ sai đang trống"}
+                    </h2>
+                    <small>
+                      {wrong.length
+                        ? "Thử lại các câu chưa nhớ."
+                        : "Câu chưa nhớ sẽ xuất hiện ở đây."}
+                    </small>
                   </div>
-                  <button className="outline" onClick={() => go("backup")}>
-                    Quản lý dữ liệu
+                  <button className="outline" onClick={() => go("wrong")}>
+                    {wrong.length ? "Ôn lại" : "Xem sổ sai"}
                   </button>
                 </section>
               </div>
-              {notes.length > 0 && (
-                <>
-                  <h2>Bài của bạn</h2>
-                  {list(notes)}
-                </>
-              )}
-              {examples.some((n) => !notes.some((v) => v.id === n.id)) && (
-                <>
-                  <h2 className="gap">Bài mẫu</h2>
+              <div className="pageTitle">
+                <h2>Môn học của bạn</h2>
+                {active.length > 0 && newCourse}
+              </div>
+              {active.length > 0 && courseList(active)}
+              {!lib.courses.length && (
+                <section className="tile gap stack">
+                  <h3>Thử với hai môn mẫu</h3>
                   <p className="sub">
-                    Mở để đọc và chỉnh sửa. Chỉ lưu khi bạn chọn Lưu bài.
+                    Cơ sở dữ liệu và Hệ điều hành · 6 bài, 10 câu tự kiểm tra.
+                    Dữ liệu mẫu được lưu trên trình duyệt này.
                   </p>
-                  {list(
-                    examples.filter((n) => !notes.some((v) => v.id === n.id)),
-                  )}
-                </>
+                  <div>
+                    <button
+                      className="outline"
+                      onClick={() => change(withSamples(lib))}
+                    >
+                      Thêm bài mẫu <Icon name="right" />
+                    </button>
+                  </div>
+                </section>
+              )}
+              {archived.length > 0 && (
+                <button className="gap" onClick={() => go("archives")}>
+                  Đã lưu trữ ({archived.length}) <Icon name="chev" />
+                </button>
               )}
             </>
           )}
-          {state && page === "edit" && draft && (
+          {page === "archives" && (
             <>
-              <button onClick={() => go("home")}>
-                <Icon name="back" />
-                Hôm nay
-              </button>
-              <section className="tile reader stack">
-                <h1>
-                  {notes.some((n) => n.id === draft.id)
-                    ? "Chỉnh sửa bài"
-                    : "Ghi bài"}
-                </h1>
-                <form
-                  className="stack"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!draft.course.trim() || !draft.title.trim()) {
-                      setError("Nhập môn học và tên bài.");
-                      return;
-                    }
-                    void commit(
-                      {
-                        version: 2,
-                        current: draft.id,
-                        notes: [
-                          draft,
-                          ...notes.filter((n) => n.id !== draft.id),
-                        ],
-                      },
-                      "Đã lưu trên máy",
-                      true,
+              {back("Hôm nay", () => go("home"))}
+              <h1>Môn đã lưu trữ</h1>
+              {archived.length ? (
+                courseList(archived)
+              ) : (
+                <p className="sub gap">Chưa có môn lưu trữ.</p>
+              )}
+            </>
+          )}
+          {page === "course" && course && (
+            <div className="stack">
+              <div className="pageTitle">
+                {back("Hôm nay", () => go("home"))}
+                <button
+                  className="outline"
+                  onClick={() => {
+                    updateCourse({ ...course, archived: !course.archived });
+                    go(
+                      "home",
+                      course.archived
+                        ? "Đã khôi phục môn học."
+                        : "Đã lưu trữ môn học. Bạn có thể khôi phục từ mục Đã lưu trữ.",
                     );
                   }}
                 >
-                  <label>
-                    Môn học
-                    <input
-                      disabled={busy}
-                      required
-                      maxLength={180}
-                      placeholder="IT004 · Cơ sở dữ liệu"
-                      value={draft.course}
-                      onChange={(e) =>
-                        setDraft({ ...draft, course: e.target.value })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Tên bài
-                    <input
-                      disabled={busy}
-                      required
-                      maxLength={180}
-                      value={draft.title}
-                      onChange={(e) =>
-                        setDraft({ ...draft, title: e.target.value })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Ghi chú
-                    <textarea
-                      disabled={busy}
-                      rows={9}
-                      value={draft.body}
-                      onChange={(e) =>
-                        setDraft({ ...draft, body: e.target.value })
-                      }
-                    />
-                  </label>
-                  {error && (
-                    <p role="alert" className="error">
-                      {error}
-                    </p>
-                  )}
-                  <span className="sub" role="status">
-                    {busy
-                      ? "Đang lưu…"
-                      : error ||
-                          changed ||
-                          !notes.some((n) => n.id === draft.id)
-                        ? "Chưa lưu"
-                        : notice || "Đã lưu trên máy"}
-                  </span>
-                  <div className="actions">
-                    {error && (
-                      <button
-                        type="button"
-                        className="outline"
-                        onClick={() =>
-                          download({
-                            version: 2,
-                            current: draft.id,
-                            notes: [draft],
-                          })
-                        }
-                      >
-                        Tải bản nháp
-                      </button>
-                    )}
-                    <button className="primary" disabled={busy}>
-                      <Icon name="check" />
-                      Lưu bài
+                  {course.archived ? "Khôi phục môn" : "Lưu trữ môn"}
+                </button>
+              </div>
+              <div>
+                <span className="cap">
+                  {course.code} · {course.term}
+                </span>
+                <h1>{course.name}</h1>
+              </div>
+              {course.archived ? (
+                <p>Khôi phục môn để mở các bài và lượt ôn đã lưu.</p>
+              ) : (
+                <>
+                  <div className="tools">
+                    <button className="primary" onClick={startNew}>
+                      ＋ Tạo bài
+                    </button>
+                    <button
+                      className="outline"
+                      onClick={() => setModal("chapter")}
+                    >
+                      Thêm chương
+                    </button>
+                    <button onClick={() => setModal("rename")}>Sửa môn</button>
+                  </div>
+                  {course.chapters.map((h, i) => {
+                    const rows = lib.notes.filter((n) => n.chapter === h.id);
+                    return (
+                      <section className="tile" key={h.id}>
+                        <div className="pageTitle">
+                          <h2>{h.name}</h2>
+                          <div className="tools">
+                            <button
+                              aria-label={"Đổi tên " + h.name}
+                              onClick={() => {
+                                selectChapter(h.id);
+                                setModal("chapterName");
+                              }}
+                            >
+                              Sửa
+                            </button>
+                            {course.chapters.length > 1 && (
+                              <Arrows
+                                index={i}
+                                count={course.chapters.length}
+                                label={h.name}
+                                move={(step) =>
+                                  updateCourse({
+                                    ...course,
+                                    chapters: reorder(
+                                      course.chapters,
+                                      h.id,
+                                      step,
+                                    ),
+                                  })
+                                }
+                              />
+                            )}
+                          </div>
+                        </div>
+                        {rows.map((n, j) => (
+                          <div key={n.id} className="lessonRow">
+                            <button
+                              className="lessonLink"
+                              onClick={() => openLesson(n)}
+                            >
+                              <Icon name="book" />
+                              <span>
+                                {n.title}
+                                <small>{n.cards.length} câu tự kiểm tra</small>
+                              </span>
+                            </button>
+                            {rows.length > 1 && (
+                              <Arrows
+                                index={j}
+                                count={rows.length}
+                                label={n.title}
+                                move={(step) =>
+                                  change(moveLesson(lib, n, step))
+                                }
+                              />
+                            )}
+                          </div>
+                        ))}
+                        <button
+                          className="highlight"
+                          onClick={() => {
+                            selectChapter(h.id);
+                            setModal("lesson");
+                          }}
+                        >
+                          ＋ Thêm bài vào chương
+                        </button>
+                      </section>
+                    );
+                  })}
+                </>
+              )}
+            </div>
+          )}
+
+          {page === "read" && note && course && (
+            <Reader
+              key={note.id}
+              note={note}
+              savePosition={(position) => {
+                if (position !== note.position)
+                  change(updateLesson(lib, { ...note, position }), 180);
+              }}
+            >
+              <div className="pageTitle">
+                {back(course.code || course.name, () => openCourse(course))}
+                <div className="tools">
+                  <button
+                    aria-label="Giảm cỡ chữ"
+                    disabled={font <= 15}
+                    onClick={() => setFont(font - 2)}
+                  >
+                    A−
+                  </button>
+                  <button
+                    aria-label="Tăng cỡ chữ"
+                    disabled={font >= 25}
+                    onClick={() => setFont(font + 2)}
+                  >
+                    A+
+                  </button>
+                  <button className="outline" onClick={() => go("edit")}>
+                    Sửa bài
+                  </button>
+                </div>
+              </div>
+              <article className="tile reader stack" style={{ fontSize: font }}>
+                <span className="cap">
+                  {course.name} / {chapter?.name}
+                </span>
+                <h1>{note.title}</h1>
+                <Prose body={note.body || "Bài này chưa có ghi chú."} />
+                {note.cards.length > 0 && (
+                  <button
+                    className="primary"
+                    onClick={() => ask(note, note.cards[0])}
+                  >
+                    Tự kiểm tra <Icon name="right" />
+                  </button>
+                )}
+                <div className="pageTitle">
+                  <h2>Câu tự hỏi</h2>
+                  <button className="outline" onClick={() => setModal("card")}>
+                    ＋ Thêm câu
+                  </button>
+                </div>
+                {note.cards.length === 0 && (
+                  <p className="sub">
+                    Thêm câu hỏi và lời giải để tự ôn sau khi đọc.
+                  </p>
+                )}
+                {note.cards.map((q) => (
+                  <div className="lessonRow" key={q.id}>
+                    <button className="lessonLink" onClick={() => ask(note, q)}>
+                      <span>
+                        {q.prompt}
+                        <small>
+                          {q.attempts.length} lượt{" "}
+                          {q.attempts.length > 0 &&
+                            (q.attempts.at(-1)?.remembered
+                              ? "· Đã nhớ"
+                              : "· Cần ôn")}
+                        </small>
+                      </span>
+                      <Icon name="chev" />
                     </button>
                   </div>
-                </form>
-              </section>
-            </>
+                ))}
+              </article>
+            </Reader>
           )}
-          {state && page === "backup" && (
-            <section className="tile stack reader">
-              <h1>Dữ liệu cá nhân</h1>
-              <p>
-                {notes.length} bài trên trình duyệt này. Bản sao chứa nội dung
-                ghi chú chưa mã hóa. Hãy cất tệp ở nơi riêng tư.
-              </p>
-              <button className="primary" onClick={() => download(state.data)}>
-                Xuất bản sao
-              </button>
-              <label>
-                Khôi phục từ tệp JSON
-                <input
-                  ref={input}
-                  type="file"
-                  disabled={busy}
-                  accept=".json"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void preview(f);
+          {page === "edit" && note && course && (
+            <div className="stack">
+              <div className="pageTitle">
+                {back("Đọc bài", () => go("read"))}
+                <button
+                  onClick={() => {
+                    selectChapter(note.chapter);
+                    setModal("move");
                   }}
-                />
-              </label>
-              {pending && (
-                <div className="stack case">
-                  <h2>Xem trước · {pending.notes.length} bài</h2>
-                  <p>
-                    {pending.notes
-                      .slice(0, 3)
-                      .map((n) => n.title)
-                      .join(" · ")}
-                  </p>
-                  <p>
-                    Nhập sẽ thay toàn bộ {notes.length} bài trên máy. Hãy xuất
-                    bản sao hiện tại trước khi thay.
-                  </p>
-                  <div className="actions">
-                    <button
-                      disabled={busy}
-                      onClick={() => {
-                        setPending(undefined);
-                        if (input.current) input.current.value = "";
-                      }}
-                    >
-                      Hủy
-                    </button>
-                    <button
-                      className="primary"
-                      disabled={busy}
-                      onClick={() =>
-                        void commit(pending, "Đã khôi phục dữ liệu")
+                >
+                  Chuyển chương
+                </button>
+              </div>
+              <section className="tile stack">
+                <span className="cap">
+                  {course.code} · {course.term} / {chapter?.name}
+                </span>
+                <label>
+                  Tên bài
+                  <input
+                    maxLength={180}
+                    key={note.id}
+                    defaultValue={note.title}
+                    required
+                    onBlur={(e) => {
+                      if (!e.currentTarget.value.trim())
+                        e.currentTarget.value = note.title;
+                    }}
+                    onChange={(e) =>
+                      e.target.value.trim() &&
+                      change(
+                        updateLesson(lib, { ...note, title: e.target.value }),
+                        450,
+                      )
+                    }
+                  />
+                </label>
+                <div className="split">
+                  <label>
+                    Ghi chú Markdown
+                    <textarea
+                      rows={14}
+                      value={note.body}
+                      onChange={(e) =>
+                        change(
+                          updateLesson(lib, { ...note, body: e.target.value }),
+                          450,
+                        )
                       }
-                    >
-                      Xác nhận thay thế
-                    </button>
+                      placeholder="## Ý chính"
+                    />
+                  </label>
+                  <div className="preview">
+                    <b>Xem trước</b>
+                    <Prose body={note.body} />
                   </div>
                 </div>
+                <div className="tools">
+                  <small role="status">
+                    {!note.title.trim() ? "Nhập tên bài để lưu." : saveText}
+                  </small>
+                  <button className="outline" onClick={() => setModal("card")}>
+                    ＋ Thêm câu ({note.cards.length})
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={saving || !note.title.trim()}
+                    onClick={() => {
+                      void flush();
+                      go("read");
+                    }}
+                  >
+                    Đọc bài <Icon name="right" />
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
+          {page === "quiz" && note && card && (
+            <div className="stack q">
+              <div>{back("Bài học", () => go("read"))}</div>
+              <section className="tile stack">
+                <span className="cap">{course?.code} · Tự kiểm tra</span>
+                <h1>{card.prompt}</h1>
+                {!revealed ? (
+                  <>
+                    <p className="sub">
+                      Thử trả lời trước khi đối chiếu với lời giải.
+                    </p>
+                    <button className="primary" onClick={() => reveal(true)}>
+                      <Icon name="eye" />
+                      Xem đáp án
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="call" aria-live="polite">
+                      <Prose body={card.answer} />
+                    </div>
+                    <h3>Bạn nhớ đến đâu?</h3>
+                    <div className="actions">
+                      <button className="outline" onClick={() => score(false)}>
+                        <Icon name="redo" />
+                        Chưa nhớ
+                      </button>
+                      <button className="primary" onClick={() => score(true)}>
+                        <Icon name="check" />
+                        Đã nhớ
+                      </button>
+                    </div>
+                  </>
+                )}
+                {card.attempts.length > 0 && (
+                  <details>
+                    <summary>Lịch sử · {card.attempts.length} lượt</summary>
+                    {card.attempts
+                      .slice()
+                      .reverse()
+                      .map((a, i) => (
+                        <p key={i} className="sub">
+                          {new Date(a.at).toLocaleString("vi-VN")} ·{" "}
+                          {a.remembered ? "Đã nhớ" : "Chưa nhớ"}
+                        </p>
+                      ))}
+                  </details>
+                )}
+              </section>
+            </div>
+          )}
+          {page === "wrong" && (
+            <div className="stack q">
+              <div className="pageTitle">
+                <h1>Sổ sai</h1>
+                {notice && note && nextCard && (
+                  <button
+                    className="outline"
+                    onClick={() => ask(note, nextCard)}
+                  >
+                    Câu tiếp theo <Icon name="right" />
+                  </button>
+                )}
+              </div>
+              {wrong.length === 0 ? (
+                <section className="tile stack center">
+                  <span className="badge jade">
+                    <Icon name="check" />
+                    Không có câu cần ôn
+                  </span>
+                  <p>Câu bạn đánh dấu chưa nhớ sẽ xuất hiện ở đây.</p>
+                  <button className="primary" onClick={() => go("home")}>
+                    Về hôm nay
+                  </button>
+                </section>
+              ) : (
+                wrong.map(({ note: n, card: q }) => (
+                  <section key={q.id} className="tile stack">
+                    <span className="cap">
+                      {courseFor(lib, n).code} · {courseFor(lib, n).term} /{" "}
+                      {n.title}
+                    </span>
+                    <h2>{q.prompt}</h2>
+                    <small>{q.attempts.length} lượt</small>
+                    <div className="actions">
+                      <button className="outline" onClick={() => openLesson(n)}>
+                        Đọc bài
+                      </button>
+                      <button className="primary" onClick={() => ask(n, q)}>
+                        Luyện lại
+                      </button>
+                    </div>
+                  </section>
+                ))
               )}
-            </section>
+            </div>
+          )}
+          {page === "backup" && (
+            <Backup
+              data={lib}
+              disabled={saving || !!error}
+              replace={(next) => {
+                change(next);
+                go("home");
+              }}
+            />
           )}
         </main>
         <nav className="phone dock">{nav}</nav>
       </div>
+      {(modal === "course" || modal === "rename") && (
+        <CourseForm
+          courses={lib.courses}
+          initial={modal === "rename" ? course : undefined}
+          close={() => setModal(null)}
+          save={(c) => {
+            if (modal === "rename") updateCourse(c);
+            else change({ ...lib, courses: [...lib.courses, c] });
+            openCourse(c);
+          }}
+        />
+      )}
+      {(modal === "chapter" || modal === "chapterName") && course && (
+        <Modal
+          title={modal === "chapter" ? "Thêm chương" : "Đổi tên chương"}
+          close={() => setModal(null)}
+          submit={(form) => {
+            const name = String(form.get("name")).trim();
+            updateCourse({
+              ...course,
+              chapters:
+                modal === "chapter"
+                  ? [...course.chapters, { id: uid(), name }]
+                  : course.chapters.map((h) =>
+                      h.id === chapterId ? { ...h, name } : h,
+                    ),
+            });
+            setModal(null);
+          }}
+        >
+          <label>
+            Tên chương
+            <input
+              name="name"
+              required
+              maxLength={180}
+              defaultValue={modal === "chapterName" ? chapter?.name : ""}
+            />
+          </label>
+        </Modal>
+      )}
+      {(modal === "lesson" || modal === "move") && (
+        <Modal
+          title={modal === "move" ? "Chuyển chương" : "Tạo bài"}
+          close={() => setModal(null)}
+          submit={(form) => {
+            const n: Lesson =
+              modal === "move" && note
+                ? { ...note, chapter: chapterId }
+                : {
+                    id: uid(),
+                    title: String(form.get("title")).trim(),
+                    body: "",
+                    cards: [],
+                    position: 0,
+                    chapter: chapterId,
+                  };
+            change(updateLesson(lib, n));
+            openCourse(
+              lib.courses.find((c) =>
+                c.chapters.some((h) => h.id === chapterId),
+              )!,
+            );
+            selectNote(n.id);
+            go("edit");
+          }}
+        >
+          {chapterSelect}
+          {modal === "lesson" && (
+            <label>
+              Tên bài
+              <input name="title" required maxLength={180} />
+            </label>
+          )}
+        </Modal>
+      )}
+      {modal === "card" && note && (
+        <CardForm
+          close={() => setModal(null)}
+          save={(q) => {
+            change(updateLesson(lib, { ...note, cards: [...note.cards, q] }));
+            setModal(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+function Arrows({
+  index,
+  count,
+  label,
+  move,
+}: {
+  index: number;
+  count: number;
+  label: string;
+  move: (step: number) => void;
+}) {
+  return (
+    <div className="arrows">
+      {[-1, 1].map((step) => (
+        <button
+          key={step}
+          disabled={index + step < 0 || index + step >= count}
+          aria-label={(step === -1 ? "Đưa lên " : "Đưa xuống ") + label}
+          onClick={() => move(step)}
+        >
+          {step === -1 ? "↑" : "↓"}
+        </button>
+      ))}
     </div>
   );
 }
