@@ -1,9 +1,14 @@
-# Interactive Study Hub · Kế hoạch sản phẩm
-17/12/2026 · Giai đoạn 0 · Bản chờ duyệt
+# UITStudyHub · Kế hoạch sản phẩm
+
+17/12/2026 · Bản 1.0 · Hoàn thành nghiên cứu và lập kế hoạch. Chờ duyệt thiết kế.
+
+[Chọn tính năng](#backlog) · [Sáu hướng thiết kế](#concepts) · [Dự toán](#cost) · [Nghiệm thu MVP](#mvp) · [Lộ trình](#roadmap) · [Quyết định](#decisions)
 
 ## 1. Tóm tắt điều hành
 
-**Mở sổ hôm nay, biết nên ôn gì và quay lại đúng chỗ đã vướng.** Thử trước với IT004 và một môn thiên về lý thuyết để tránh thiết kế chỉ hợp SQL. Đề xuất web cá nhân, lưu tại máy, 12 tính năng bắt buộc, 0 USD dịch vụ mỗi tháng. Sau khi duyệt thiết kế và triển khai, dự trù 10–16 ngày công đến bản dùng thử. Chưa có dữ liệu người dùng thật. Mọi điểm số, ngưỡng và thời lượng dưới đây là đề xuất.
+**Mở sổ hôm nay, biết nên ôn gì và quay lại đúng chỗ đã vướng.** Thử trước với IT004 và phần lý thuyết IT007. Web cá nhân lưu tại máy, 12 tính năng bắt buộc, dự toán 0 USD dịch vụ mỗi tháng. Từ khi bắt đầu thiết kế đến bản dùng thử cần khoảng 10–16 ngày công, trong đó 8–13 ngày dành cho xây dựng và kiểm thử sau khi duyệt mẫu. Chưa có dữ liệu từ thử nghiệm với sinh viên. Điểm đánh giá, ngưỡng nghiệm thu và thời gian phát triển đều là đề xuất.
+
+**Quyết định trước mắt** là duyệt thiết kế luồng học cá nhân. Có thể xem lại [10 mẫu học liệu và 3 video](PHASE-0.5.md) để hiểu vì sao cần hỗ trợ nhiều loại nguồn. Thử nghiệm đầu chỉ dùng trích đoạn được phép hoặc nội dung tự soạn. Không cần nhập cả kho để kiểm chứng luồng học.
 
 ## 2. Phân tích [sổ tay IT004](https://it004-so-tay-on-tap-uit.jerome-2112.chatgpt.site/)
 
@@ -11,7 +16,9 @@
 
 **Hai lối vào đáng giữ**. Người chưa biết bắt đầu ở đâu có thể chọn Chẩn đoán 25 phút. Người đã biết điểm yếu có thể vào Luyện SQL, phụ thuộc hàm hoặc ERD và đại số. Cách nhóm này giảm số quyết định trước khi học. Khi thêm nhiều môn, sao toàn bộ mục lục vào thanh chung sẽ làm lẫn điều hướng trường, kỳ và bài. Giữ cây riêng trong từng môn, đưa chuyển môn và học tiếp lên cấp trên. Gắn mỗi dạng bài với nguồn, câu tự kiểm và lịch sử sai.
 
-**Giới hạn**. Chưa thử nộp bài, phím tắt, lưu tiến độ, hiển thị di động hay chấm SQL. Chưa thấy bộ chuyển kỳ, kho riêng và luồng biên soạn đa môn ở trang đầu. Chưa thể kết luận các chức năng này vắng mặt trên toàn trang.
+**Đã thử trực tiếp ngày 17/12/2026**. Trang dùng nền ngà #F7F6F1 và phông hệ thống, thanh bên hiển thị tiến độ trên thiết bị theo số bài SQL đã làm trên tổng 21 bài. Ctrl K đưa tiêu điểm vào ô tìm có gợi ý số câu và thuật ngữ. Sau khi đóng bằng Esc, mở Luyện SQL thấy danh sách bài, ô từ khóa và bộ lọc theo dạng truy vấn. Mã câu giúp tra bài trên lớp, nhưng cùng mã có thể xuất hiện ở nhiều môn. Kết quả tìm của UITStudyHub nên hiện môn, kỳ, tên dạng và số câu cùng nhau.
+
+**Giới hạn**. Chưa thử nộp bài, lưu tiến độ, hiển thị di động hay chấm SQL. Chưa thấy bộ chuyển kỳ, kho riêng và luồng biên soạn đa môn ở trang đầu. Chưa thể kết luận các chức năng này vắng mặt trên toàn trang.
 
 ## 3. Tầm nhìn và định vị
 
@@ -58,7 +65,18 @@ GitHub|Đề nghị thay đổi và duyệt|Chỉ hiện khác biệt nội dung
 4. **Kiểm tra sổ trước kỳ thi**. DATA-009 và EXAM-006 lập danh sách dẫn trang hỏng và câu chưa có khóa. Ưu tiên sửa nội dung được dùng nhiều.
 5. **Học lại không mất dấu**. NOTE-006 sao cấu trúc và liên kết nguồn, giữ lịch sử học cũ ở kỳ gốc.
 
+<a id="backlog"></a>
+
 ## 8. Danh mục tính năng chọn theo mã
+
+| Mức MoSCoW | Số lượng | Cách chọn |
+|---|---:|---|
+| M · Bắt buộc | 12 | Phạm vi chuẩn ở mục 18 |
+| S · Nên có | 59 | Xét sau khi vòng tự ôn hoạt động ổn định |
+| C · Có thể thêm | 52 | Chọn theo nhu cầu đã quan sát |
+| W · Chưa làm | 7 | Chỉ xem xét lại khi có căn cứ mới |
+
+Ví dụ chọn “Giữ M, thêm DOC-001 và DOC-002, hoãn AI”. Khi đổi phạm vi, kiểm tra các mã phụ thuộc, tác động tới ngày công và chi phí trước khi đưa vào bản phát hành. Mức S trong một mô-đun tùy chọn chỉ có hiệu lực khi chọn mô-đun đó.
 
 M bắt buộc, S nên có, C có thể thêm, W chưa làm. Ngay thuộc bản đầu. Sau là đề xuất tiếp theo, Tùy là tùy chọn, Bỏ là không khuyến nghị, Nghiên cứu cần thử trước. Giai đoạn là mốc sớm nhất, W chưa cam kết. T/V/C tương ứng thấp/vừa/cao. Độ khó phản ánh công kỹ thuật tương đối, chi phí phản ánh vận hành khi có nhiều người dùng.
 
@@ -74,7 +92,7 @@ DASH-003|Lịch thi|Xếp theo thời gian còn lại|Chọn môn cần ôn|T|T|
 DASH-004|Việc đến hạn|Gộp câu sai và nhiệm vụ|Giảm bỏ sót|T|T|S|5|Sau
 DASH-005|Mục tiêu tuần|So số buổi dự kiến với thực tế|Điều chỉnh tải|T|T|C|5|Tùy
 DASH-006|Bản đồ hoạt động|Hiện ngày học theo môn|Nhận ra gián đoạn|T|T|C|5|Tùy
-DASH-007|Tìm toàn cục|Tìm tiêu đề không dấu theo học kỳ|Tra nhanh|T|T|S|4|Sau
+DASH-007|Tìm toàn cục|Tìm tiêu đề không dấu, mã câu và dạng bài theo môn, kỳ|Tra đúng bài khi trùng số câu|V|T|S|4|Sau
 DASH-008|Chia quỹ giờ|Phân giờ theo hạn và mức yếu|Tránh dồn một môn|T|T|C|5|Tùy
 DASH-009|Bắt đầu nhanh|Tạo môn từ màn hình trống|Giảm bối rối|T|T|S|3|Sau
 DASH-010|Tuần cao điểm|Báo các kỳ thi sát nhau|Chuẩn bị sớm|T|T|C|5|Tùy
@@ -320,6 +338,8 @@ Material 3|Vùng chạm rộng, thanh dưới di động|Giữ một bộ màu v
 - Thông báo lưu lỗi tồn tại đến khi xử lý. Khung chờ giữ kích thước. Phản hồi nút 100–150 ms, chuyển trang tối đa 200 ms, không hoạt họa từng đoạn khi cuộn. Tắt chuyển động theo hệ thống.
 - Mục tiêu [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/), chữ thường 4,5:1, chữ lớn và thành phần cần phân biệt 3:1, vùng chạm ưu tiên 44 px. Thử dấu tiếng Việt, phóng to 200%, bàn phím và trình đọc màn hình. Chưa kiểm định các bảng màu.
 
+<a id="concepts"></a>
+
 ## 13. Sáu hướng thiết kế
 
 Màu lần lượt là nền, chữ, nhấn. Điểm đề xuất ưu tiên đọc lâu 40%, tìm đường 25%, hiệu năng 20%, bản sắc 15%. Chưa dựng mẫu.
@@ -342,7 +362,9 @@ D|Lưới tuần và hạn nộp|Bài gắn buổi học|Dễ lên lịch, lịc
 E|Ba cột, nhóm chủ đề liên quan|Liên kết cạnh bài và đồ thị theo yêu cầu|Khám phá tốt, nhiều nhiễu|Cao, nặng khi mở đồ thị, khá|8,0
 F|Thanh dưới và một nhiệm vụ chính|Từng đoạn tự hỏi|Thao tác nhanh, khó đọc đối chiếu|Thấp, nhẹ, tốt cho phiên ngắn|8,5
 
-Đề nghị so A với B trên cùng một bài IT004 và kiểm tra cách F xử lý màn hình nhỏ. Sau khi chọn mới dựng ScreenBench trong không gian riêng, giữ bản nháp cục bộ.
+Đề nghị dùng A cho bốn màn hình chính, so riêng trang đọc với B trên cùng một bài IT004 và thử cách F xử lý phiên tự hỏi trên điện thoại. Sau khi chọn mới dựng ScreenBench trong không gian riêng, giữ bản nháp cục bộ.
+
+**Bàn giao thiết kế** gồm mẫu sáng và tối, quy tắc màu, chữ, khoảng cách, tiêu điểm và trạng thái lưu. Dùng chung một bộ dữ liệu để so cách tìm bài và quay lại câu sai. Kiểm tra thêm sổ trống, bài đã lưu trữ, ghi nháp thất bại, không còn câu sai và nhập tệp lỗi. Chọn phương án theo số người hoàn thành luồng, số lần đi nhầm và mức dễ đọc do người thử tự đánh giá. Khi kết quả tương đương, ưu tiên phương án ít thành phần cần bảo trì hơn.
 
 ## 14. Kiến trúc đề xuất
 
@@ -388,6 +410,8 @@ Không gian n–n Người qua Thành viên|Vai trò và ngày hết hạn, lị
 
 MVP chỉ cần hồ sơ cục bộ, kỳ, môn, lần học, chương, bài, khối tự hỏi và lượt tự chấm. Dùng mã duy nhất, thời gian cập nhật, phiên bản định dạng xuất. Sau này lập chỉ mục chủ sở hữu + kỳ, chương + thứ tự, người + ngày ôn, câu + lượt làm. Thử xóa bài có lịch sử, chuyển kỳ và thay đáp án cũ.
 
+<a id="cost"></a>
+
 ## 16. Chi phí và hiệu năng
 
 **Tra cứu 17/12/2026**, USD/tháng, chưa thuế. Đây là mô hình dự toán theo dung lượng, chưa phải báo giá chịu tải.
@@ -398,6 +422,8 @@ MVP chỉ cần hồ sơ cục bộ, kỳ, môn, lần học, chương, bài, kh
 - [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) 0,75 USD đầu vào và 4,50 USD đầu ra mỗi triệu token. Giả định 10 lượt/người/tháng, mỗi lượt 2.000 token vào và 500 ra tính phí, thành 0,0375 USD/người. Không giả định API miễn phí. Chưa tính xử lý ảnh, công cụ, vector hay thử lại.
 
 **Giả định**. Mỗi người hoạt động giữ 0,1 GB tệp, 0,5 MB dữ liệu gồm chỉ mục, 10 MB truyền ra từ CSDL, 20 ghi và 200 đọc tệp/tháng, 2 thư/tháng phân bố đều. Sao một bản tệp cùng dung lượng sang kho R2 riêng, tính chung hạn mức. Sao CSDL tải về thiết bị sẵn có. Chọn Pro từ 1.000 người để tránh sát hạn mức. OCR tại máy theo yêu cầu. Hosting tĩnh, miền phụ, băng thông trong định mức và OCR đều 0 USD ở từng hàng.
+
+**Cách tính lại**. Với N người, tổng dung lượng hai bản tệp là 0,2 × N GB. Trừ 10 GB miễn phí một lần cho cả hai bản, nhân phần vượt với 0,015 USD. Chi phí AI bằng N × 10 × (2.000 × 0,75 + 500 × 4,50) / 1.000.000. Làm tròn đến cent sau khi tính tổng. Ví dụ 100 người dùng hết 10 GB cho bản chính nên toàn bộ 10 GB bản sao tính phí. Nếu lưu hoàn toàn tại máy như MVP thì không phát sinh các khoản đám mây này.
 
 Người|CSDL|Tệp chính|Sao tệp tăng thêm|Email|Cơ bản|AI thêm|Có AI
 ---|---|---|---|---|---|---|---
@@ -423,6 +449,8 @@ Tài liệu điều khiển AI|[Cô lập dữ liệu không tin cậy](https://
 Đáp án sai hoặc đề rò rỉ|Chỉ nhận nguồn được phép, đề đã công bố, cách ly khi bị báo cáo, lưu bằng chứng quyền, duyệt sửa, không gắn nhãn chính thức cho AI
 Mất tập trung và đội chi phí|Phát hành theo vòng học, tắt tính năng ít dùng, kiểm thử chạm hạn mức và khi nhà cung cấp lỗi
 
+<a id="mvp"></a>
+
 ## 18. MVP đề xuất
 
 **12 mã M** gồm DASH-001, NOTE-001–004, EDIT-001, DRILL-001–002, UI-001–002, DATA-001–002. Bốn màn hình gồm danh sách môn, trang bài, phiên tự hỏi và sổ sai. Xuất nhập nằm trong cài đặt. Chưa có đăng nhập, PDF, AI, chia sẻ, đồng bộ hay bảo đảm mở lại khi mất mạng.
@@ -430,6 +458,24 @@ Mất tập trung và đội chi phí|Phát hành theo vòng học, tắt tính 
 **Bản dùng sớm nhất** khoảng 5–8 ngày công sau duyệt nếu dùng danh sách bài phẳng, nhập văn bản thuần và mở bài thủ công. Hoãn NOTE-002, DASH-001 và phần xem trước Markdown. Vẫn giữ xuất nhập, tự lưu, bàn phím và sổ sai. Đây là phương án thu hẹp riêng, không cộng dồn vào bản 12 mã.
 
 Nghiệm thu bằng hai môn, mỗi môn ba bài và năm câu. Đổi môn không lẫn dữ liệu, đánh dấu quên rồi tải lại vẫn thấy, trả lời lại được, xuất và nhập ở hồ sơ mới cho đúng số bài, câu, trạng thái. Tệp lỗi không được phá dữ liệu hiện có.
+
+### Kiểm tra trước khi bàn giao bản dùng thử
+
+Các phép thử dưới đây dành cho giai đoạn 2–3. Chỉ ghi đạt sau khi chạy trên bản thực tế.
+
+Mã | Thao tác thử | Điều kiện đạt
+---|---|---
+NOTE-001, NOTE-002 | Tạo hai lần học cùng mã ở hai kỳ, đổi thứ tự bài và lưu trữ một lần học | Mở lại đúng cây bài, nội dung và tiến độ của kỳ kia giữ nguyên
+NOTE-003, NOTE-004 | Soạn tiếng Việt, khối mã và HTML chứa lệnh, mô phỏng hết dung lượng | Dấu và mã hiển thị đúng, lệnh không chạy, không báo đã lưu khi ghi lỗi, cho lấy lại bản nháp
+DATA-002, DASH-001 | Lưu bài dài, đóng tab rồi mở lại cùng hồ sơ trình duyệt | Học tiếp mở đúng môn, bài và đoạn đọc. Khi bài đã lưu trữ, có đường về danh sách môn
+EDIT-001, DRILL-001 | Thử một câu chưa mở lời giải, sau đó mở và chọn Quên | Lời giải ẩn ban đầu, chỉ cho tự chấm sau khi mở, một thao tác tạo đúng một lượt
+DRILL-002 | Đánh dấu Quên hai lần, tải lại, luyện lại rồi chọn Nhớ | Hàng đợi chỉ có một mục trước khi nhớ, sau đó bỏ mục và vẫn giữ ba lượt
+DATA-001 | Nhập bản xuất ở hồ sơ mới, thử lại với tệp hỏng, phiên bản lạ và mã trùng | Bản hợp lệ khớp số lượng và nội dung, tệp lỗi bị từ chối, hủy nhập không ghi đè
+UI-001, UI-002 | Thử ở chiều rộng 360, 768 và 1440 px, tăng cỡ chữ, dùng bàn phím hoàn thành phiên | Văn bản chính không cuộn ngang, khối mã cuộn riêng, không kẹt phím, luôn thấy tiêu điểm
+
+**Điều kiện chuyển bước**. Tất cả phép thử trên đạt, không còn lỗi mất dữ liệu hoặc lỗi chưa xử lý trong bảng điều khiển ở luồng chính. Nếu dưới 4/5 người thử tự hoàn thành hai luồng đầu mục 4, sửa điều hướng và thử lại trước khi mở rộng kho tài liệu. Ghi kết quả ngay trong biên bản thử để phân biệt lỗi phần mềm với khó khăn khi sử dụng.
+
+<a id="roadmap"></a>
 
 ## 19. Lộ trình
 
@@ -453,17 +499,24 @@ Có thể đi từ 3 sang 8 và 9 để phát hành bản cá nhân. Không bắ
 
 **Quy trình sau duyệt**. Dùng kế hoạch này làm đầu vào PRD ngắn, giữ một danh mục mã. Chỉ viết đặc tả riêng cho chấm điểm, quyền hoặc đồng bộ khi cần. Ghi quyết định kiến trúc lớn và xin duyệt trước thay đổi. Mỗi thay đổi nhỏ có kiểm thử hồi quy, rà mã, bàn phím, hiệu năng và quyền liên quan. Dùng HANDOFF.md cho tiến độ, CHANGELOG.md khi có bản phát hành. Nếu tách ROADMAP.md thì chuyển mục 19 sang đó để tránh hai bản.
 
+<a id="decisions"></a>
+
 ## 20. Quyết định cần chọn
 
 **Sẵn sàng cho giai đoạn 1**. Đã có mẫu cho tám môn và ba video. Đề xuất dựng trước luồng Hôm nay → bài IT004 → tự hỏi → sổ sai trên máy tính và điện thoại. Dùng IT007 để kiểm tra cách dẫn nguồn ở bản mẫu mở rộng. Chưa cần thêm tài liệu để bắt đầu thiết kế.
 
 Ghi đề xuất mới vào mục 8, ưu tiên mở rộng mã hiện có nếu cùng mục đích. Giữ 12 mã bắt buộc ở mục 18 cho đến khi duyệt thay đổi phạm vi.
 
-- [ ] Phạm vi 12 mã M hay bản sớm 5–8 ngày. Có thể thêm hoặc hoãn bằng mã.
-- [ ] Hướng A theo đề xuất của bạn. Chọn thêm B hoặc F nếu muốn đối chiếu khi dựng mẫu.
-- [ ] Lưu trên một trình duyệt và xuất thủ công hay cần đổi thiết bị ngay. Phương án sau cần đưa tài khoản, sao lưu và kiểm tra quyền lên trước.
-- [ ] React + TypeScript + Vite hay ưu tiên hệ C# vì mục tiêu portfolio.
-- [ ] Chỉ duyệt bước thiết kế tiếp theo. Việc viết mã, dùng dịch vụ trả phí và phát hành cần quyết định riêng.
+**Trước khi dựng mẫu**
+
+- [ ] Dùng bản chuẩn 12 mã M hoặc chọn bản sớm 5–8 ngày. Nếu đổi phạm vi, ghi mã muốn thêm hoặc hoãn.
+- [ ] Dùng A làm hướng chính, B để so trang đọc và F để so phiên ôn trên điện thoại.
+- [ ] Xác nhận giả định học trên một trình duyệt và xuất thủ công. Nếu cần chuyển máy hằng ngày, đưa tài khoản, đồng bộ và sao lưu vào thiết kế rồi ước tính lại.
+
+**Sau khi xem mẫu**
+
+- [ ] Chọn mẫu cuối và chốt công nghệ. Đề xuất React + TypeScript + Vite. Chỉ cân nhắc thêm máy chủ C# sớm nếu đây là mục tiêu học tập riêng.
+- [ ] Duyệt viết mã cho giai đoạn 2. Dịch vụ trả phí, chia sẻ học liệu và phát hành công khai cần quyết định riêng khi phát sinh.
 
 ## 21. Khuyến nghị cuối
 
