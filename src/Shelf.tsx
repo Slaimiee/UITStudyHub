@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { createSearchIndex } from "./searchIndex";
 import {
   useEffect,
   useState,
@@ -32,12 +34,6 @@ type Props = {
   source: { id: string; page?: number };
   create: () => void;
 };
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replaceAll("đ", "d");
 function label(url: string) {
   if (!url) return "";
   const host = new URL(url).hostname;
@@ -594,10 +590,9 @@ export function Shelf({
     void refresh().catch(() => setError("Không thể đọc dung lượng."));
   }, [tab]);
   const doc = data.docs.find((d) => d.id === detail);
-  const matched = data.docs.filter(
-    (d) =>
-      (!cid || d.course === cid) &&
-      normalize(
+  const find = useMemo(
+    () =>
+      createSearchIndex(data.docs, (d) =>
         [
           d.title,
           d.name,
@@ -606,8 +601,10 @@ export function Shelf({
           d.type,
           d.url ? label(d.url) : "",
         ].join(" "),
-      ).includes(normalize(query.trim())),
+      ),
+    [data.docs],
   );
+  const matched = find(query).filter((d) => !cid || d.course === cid);
   const courseName = (id: string) => {
     const c = data.courses.find((c) => c.id === id)!;
     return (

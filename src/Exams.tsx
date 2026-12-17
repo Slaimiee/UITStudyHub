@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { createSearchIndex } from "./searchIndex";
 import { useState } from "react";
 import { uid, type Library } from "./study";
 import type { Exam, Question } from "./resources";
@@ -23,6 +25,10 @@ export function Exams({ data, change, openSource }: Props) {
   const [chapter, filterChapter] = useState("");
   const [message, notify] = useState("");
   const [runId, viewRun] = useState("");
+  const find = useMemo(
+    () => createSearchIndex(data.questions, (q) => q.prompt + " " + q.topic),
+    [data.questions],
+  );
   const active = data.runs.find((r) => r.submittedAt === null);
   const run = data.runs.find((r) => r.id === runId);
   const exam = run && data.exams.find((e) => e.id === run.exam);
@@ -57,11 +63,11 @@ export function Exams({ data, change, openSource }: Props) {
   const cards = data.notes
     .filter((n) => course.chapters.some((h) => h.id === n.chapter))
     .flatMap((n) => n.cards.map((c) => ({ ...c, chapter: n.chapter })));
-  const filtered = questions.filter(
+  const filtered = find(query).filter(
     (q) =>
       (!missing || q.label === "Chưa có") &&
       (!chapter || q.chapters.includes(chapter)) &&
-      normalized(q.prompt + " " + q.topic).includes(normalized(query)),
+      q.course === course.id,
   );
   const editing = !!draft || !!paper;
   function reset() {
