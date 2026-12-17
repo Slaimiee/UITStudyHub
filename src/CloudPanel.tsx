@@ -1,3 +1,4 @@
+import { GroupsPanel } from "./GroupsPanel";
 import { useState } from "react";
 import { createCloudClient, type CloudClient } from "./cloudClient";
 import { type Library, parseLibrary } from "./study";
@@ -9,8 +10,9 @@ const {
   VITE_SYNC_URL: endpoint,
 } = import.meta.env;
 const ready =
-  [url, endpoint].every((v) => /^https:\/\/[a-z0-9.-]+$/i.test(v ?? "")) &&
-  key?.startsWith("sb_publishable_");
+  [url].every((v) => /^https:\/\/[a-z0-9.-]+$/i.test(v ?? "")) &&
+  /^sb_publishable_[A-Za-z0-9_-]+$/.test(key ?? "");
+const syncEnabled = /^https:\/\/[a-z0-9.-]+$/i.test(endpoint ?? "");
 type State = Awaited<ReturnType<CloudClient["get"]>>;
 function describe(d: Library) {
   return (
@@ -42,9 +44,19 @@ export function CloudPanel({
   replace: (next: Library, files: Payload[]) => Promise<void>;
 }) {
   const [client] = useState(() =>
-    ready ? createCloudClient(url, key, endpoint) : null,
+    ready
+      ? createCloudClient(
+          url,
+          key,
+          syncEnabled ? endpoint : "https://disabled.invalid",
+        )
+      : null,
   );
-  const [account, user] = useState<{ id: string; email: string }>();
+  const [account, user] = useState<{
+    id: string;
+    email: string;
+    token: string;
+  }>();
   const [remote, show] = useState<State>();
   const [busy, working] = useState(false);
   const [message, tell] = useState("");
@@ -81,7 +93,7 @@ export function CloudPanel({
     const next = { revision, hash };
     stamp(next);
     try {
-      localStorage.setItem(endpoint + "/" + id, JSON.stringify(next));
+      sessionStorage.setItem(endpoint + "/" + id, JSON.stringify(next));
     } catch {
       tell("Không lưu được mốc đồng bộ trên thiết bị.");
     }
@@ -107,7 +119,8 @@ export function CloudPanel({
       <h2>Đồng bộ cá nhân</h2>
       <p>
         Kho trên máy dùng chung cho trình duyệt này. Đăng xuất không xóa dữ
-        liệu. Chỉ dùng trên thiết bị cá nhân.
+        liệu. Chỉ dùng trên thiết bị cá nhân. Rời màn hình này sẽ đóng phiên cục
+        bộ.
       </p>
       {!account ? (
         <form
@@ -121,16 +134,23 @@ export function CloudPanel({
                 String(f.get("email")),
                 String(f.get("password")),
               );
-              user(a);
+              user({ ...a, token: client.token() });
               stamp(undefined);
               try {
                 stamp(
                   JSON.parse(
-                    localStorage.getItem(endpoint + "/" + a.id) ?? "null",
+                    sessionStorage.getItem(endpoint + "/" + a.id) ?? "null",
                   ),
                 );
               } catch {}
-              show(await client.get());
+              if (syncEnabled)
+                try {
+                  show(await client.get());
+                } catch {
+                  tell(
+                    "Kho cá nhân không khả dụng cho phiên này. Bạn vẫn có thể vào nhóm.",
+                  );
+                }
             });
           }}
         >
@@ -173,13 +193,18 @@ export function CloudPanel({
             </button>
           </div>
           <p>Trên máy · {describe(data)}</p>
-          <button
-            className="outline"
-            disabled={busy}
-            onClick={() => act(async () => show(await client.get()))}
-          >
-            Kiểm tra phiên bản
-          </button>
+          <GroupsPanel key={account.id} data={data} token={account.token} />
+          {syncEnabled ? (
+            <button
+              className="outline"
+              disabled={busy}
+              onClick={() => act(async () => show(await client.get()))}
+            >
+              Kiểm tra phiên bản
+            </button>
+          ) : (
+            <p>Đồng bộ tệp riêng đang tắt.</p>
+          )}
           {remote && (
             <>
               <p>

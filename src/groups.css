@@ -1,0 +1,31 @@
+.hub .groupsPanel {
+  overflow-wrap: anywhere;
+}
+.hub .groupsPanel fieldset {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: none;
+}
+.hub .groupsPanel pre {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 22rem;
+  font: inherit;
+  line-height: 1.65;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.hub .groupsPanel pre.groupOld {
+  color: var(--rust);
+  background: var(--sand);
+}
+.hub .groupsPanel pre.groupNew {
+  color: var(--green);
+  background: var(--mint);
+}
+.hub .groupsPanel select {
+  min-width: 0;
+  max-width: 100%;
+}
