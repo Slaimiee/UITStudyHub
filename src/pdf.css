@@ -1,0 +1,52 @@
+.hub .pdf-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hub .pdf-tools,
+.hub .pdf-tools form,
+.hub .pdf-tools div,
+.hub .pdf-search,
+.hub .pdf-hits {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hub .pdf-tools div {
+  margin-left: auto;
+}
+.hub .pdf-tools form input {
+  width: 78px;
+  padding: 8px;
+}
+.hub .pdf-tools button {
+  min-width: 44px;
+  padding: 6px;
+}
+.hub .pdf-search input {
+  flex: 1;
+  min-width: 120px;
+}
+.hub .pdf-hits {
+  max-height: 144px;
+  overflow: auto;
+}
+.hub .pdf-frame {
+  max-height: 70dvh;
+  background: var(--bg);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.hub .pdf-frame canvas {
+  display: block;
+  margin: auto;
+  max-width: none;
+  height: auto;
+}
+.hub .pdf-reader small:empty {
+  display: none;
+}

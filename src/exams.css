@@ -1,0 +1,66 @@
+.hub .examHub {
+  max-width: 860px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.hub .examHub .tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+}
+.hub .examHub .tick input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+.hub .examHub fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 12px 16px;
+}
+.hub .examHub legend {
+  font-weight: 600;
+  font-size: 14px;
+}
+.hub .examHub textarea {
+  min-height: 88px;
+}
+.hub .examHub :is(article, section, label, select, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+.hub .examHub :is(p, h3) {
+  white-space: pre-wrap;
+}
+.hub .examHub details section {
+  margin-top: 14px;
+}
+.hub .examHub details p {
+  margin: 8px;
+}
+.hub .examHub summary {
+  color: var(--blue);
+  font-weight: 600;
+}
+.hub .examFields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .hub .examFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub .examHub .tools {
+    gap: 0;
+  }
+  .hub .examHub .tools button {
+    font-size: 14px;
+  }
+}

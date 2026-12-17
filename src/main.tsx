@@ -1,3 +1,5 @@
+import { Shelf } from "./Shelf";
+import { Exams } from "./Exams";
 import {
   useEffect,
   useLayoutEffect,
@@ -81,6 +83,8 @@ function Reader({
   return <>{children}</>;
 }
 type Page =
+  | "shelf"
+  | "exams"
   | "home"
   | "course"
   | "edit"
@@ -92,6 +96,9 @@ type Page =
 function App() {
   const { data, error, change, saving, flush, transact } = useLibrary();
   const [page, setPage] = useState<Page>("home");
+  const [source, setSource] = useState<{ id: string; page?: number }>({
+    id: "",
+  });
   const [courseId, selectCourse] = useState("");
   const [noteId, selectNote] = useState("");
   const [cardId, selectCard] = useState("");
@@ -123,6 +130,10 @@ function App() {
       </div>
     );
   const lib = data;
+  function openSource(id: string, page?: number) {
+    setSource({ id, page });
+    go("shelf");
+  }
   const active = lib.courses.filter((c) => !c.archived);
   const archived = lib.courses.filter((c) => c.archived);
   const course = lib.courses.find((c) => c.id === courseId);
@@ -233,6 +244,20 @@ function App() {
         Sổ sai {wrong.length || ""}
       </button>
       <button
+        className={page === "shelf" ? "on" : ""}
+        onClick={() => openSource("")}
+      >
+        <Icon name="layers" />
+        Thư viện
+      </button>
+      <button
+        className={page === "exams" ? "on" : ""}
+        onClick={() => go("exams")}
+      >
+        <Icon name="check" />
+        Đề thi
+      </button>
+      <button
         className={page === "backup" ? "on" : ""}
         onClick={() => go("backup")}
       >
@@ -316,15 +341,19 @@ function App() {
           <div className="phone">{brand}</div>
           <div className="desk sub">
             Sổ tay cá nhân　/{"　"}
-            {page === "home"
-              ? "Hôm nay"
-              : page === "wrong"
-                ? "Sổ sai"
-                : page === "backup"
-                  ? "Dữ liệu"
-                  : page === "archives"
-                    ? "Lưu trữ"
-                    : course?.code || "Bài học"}
+            {page === "shelf"
+              ? "Thư viện"
+              : page === "exams"
+                ? "Ngân hàng đề"
+                : page === "home"
+                  ? "Hôm nay"
+                  : page === "wrong"
+                    ? "Sổ sai"
+                    : page === "backup"
+                      ? "Dữ liệu"
+                      : page === "archives"
+                        ? "Lưu trữ"
+                        : course?.code || "Bài học"}
           </div>
           <div className="row">
             <button
@@ -339,6 +368,21 @@ function App() {
           </div>
         </header>
         <main tabIndex={-1} ref={main}>
+          {page === "shelf" && (
+            <Shelf
+              key={sequence}
+              data={lib}
+              saving={saving}
+              transact={transact}
+              change={change}
+              source={source}
+              read={openLesson}
+              create={() => setModal("course")}
+            />
+          )}
+          {page === "exams" && (
+            <Exams data={lib} change={change} openSource={openSource} />
+          )}
           {error && (
             <div role="alert" className="case alert">
               <p>{error}</p>
@@ -609,6 +653,18 @@ function App() {
                 </span>
                 <h1>{note.title}</h1>
                 <Prose body={note.body || "Bài này chưa có ghi chú."} />
+                {lib.docs
+                  .filter((d) => d.lesson === note.id)
+                  .map((d) => (
+                    <button
+                      key={d.id}
+                      className="outline"
+                      onClick={() => openSource(d.id)}
+                    >
+                      <Icon name="layers" />
+                      {d.title} · {d.url ? "Mở nguồn" : "Trang " + d.page}
+                    </button>
+                  ))}
                 {note.cards.length > 0 && (
                   <button
                     className="primary"
@@ -893,7 +949,23 @@ function App() {
                     position: 0,
                     chapter: chapterId,
                   };
-            change(updateLesson(lib, n));
+            const next = updateLesson(lib, n);
+            if (
+              next.docs.some(
+                (d) => d.lesson === n.id && d.course !== courseFor(lib, n).id,
+              )
+            ) {
+              if (
+                !confirm(
+                  "Chuyển sang môn khác sẽ gỡ liên kết với bài này. Nguồn vẫn nằm trong thư viện môn cũ. Tiếp tục?",
+                )
+              )
+                return;
+              next.docs = next.docs.map((d) =>
+                d.lesson === n.id ? { ...d, lesson: "" } : d,
+              );
+            }
+            change(next);
             openCourse(
               lib.courses.find((c) =>
                 c.chapters.some((h) => h.id === chapterId),

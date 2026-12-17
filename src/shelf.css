@@ -1,0 +1,94 @@
+.hub .fileTile {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  color: var(--blue);
+  background: var(--wash);
+  font-size: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hub .fileTile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hub .ftPDF,
+.hub .ftPowerPoint {
+  color: var(--rust);
+  background: var(--sand);
+}
+.hub .ftLiên,
+.hub .ftẢnh {
+  color: var(--green);
+  background: var(--mint);
+}
+.hub .docPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.hub .shelf .list {
+  padding: 18px;
+}
+.hub .shelf .tile,
+.hub .importDoc,
+.hub .docPair label,
+.hub .docPair select {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hub .shelf video,
+.hub .videoFrame,
+.hub .shelf audio {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+.hub .videoFrame {
+  aspect-ratio: 16/9;
+}
+.hub .localImage,
+.hub .shelf video {
+  max-height: 65vh;
+  object-fit: contain;
+}
+.hub .importDoc {
+  max-width: 760px;
+  margin: auto;
+}
+.hub .importDoc textarea,
+.hub .shelf textarea {
+  min-height: 90px;
+}
+.hub .importDoc input[type="file"] {
+  white-space: normal;
+}
+.hub .dock {
+  justify-content: space-around;
+}
+.hub .dock button {
+  padding-inline: 5px;
+  min-width: 0;
+}
+.hub .docPair label {
+  align-content: start;
+}
+@media (max-width: 700px) {
+  .hub .docPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub .shelf .tools button {
+    font-size: 14px;
+  }
+  .hub .dock button {
+    font-size: 11px;
+    letter-spacing: -0.2px;
+    padding-inline: 3px;
+  }
+  .hub .shelf .list {
+    padding: 12px;
+  }
+}
