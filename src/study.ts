@@ -23,16 +23,19 @@ export type Lesson = {
   position: number;
 };
 export type Library = Extra & {
-  version: 4;
+  version: 5;
   courses: Course[];
   notes: Lesson[];
   current: string | null;
 };
 export const blank: Library = {
-  version: 4,
+  version: 5,
   docs: [],
   questions: [],
   exams: [],
+  tasks: [],
+  runs: [],
+  readLessons: [],
   courses: [],
   notes: [],
   current: null,
@@ -161,7 +164,7 @@ export function parseLibrary(input: unknown): Library {
   const value: Record<string, unknown> =
     input.version === 1 || input.version === 2 ? migrate(input) : input;
   check(
-    (value.version === 3 || value.version === 4) &&
+    (value.version === 3 || value.version === 4 || value.version === 5) &&
       Array.isArray(value.notes) &&
       Array.isArray(value.courses),
   );
@@ -243,9 +246,22 @@ export function parseLibrary(input: unknown): Library {
   );
   const extra =
     value.version === 3
-      ? { docs: [], questions: [], exams: [] }
-      : parseExtra(value, courses, notes);
-  const data: Library = { version: 4, current, courses, notes, ...extra };
+      ? {
+          docs: [],
+          questions: [],
+          exams: [],
+          tasks: [],
+          runs: [],
+          readLessons: [],
+        }
+      : parseExtra(
+          value.version === 4
+            ? { ...value, tasks: [], runs: [], readLessons: [] }
+            : value,
+          courses,
+          notes,
+        );
+  const data: Library = { version: 5, current, courses, notes, ...extra };
   if (new Blob([JSON.stringify(data)]).size > maxBytes)
     throw Error(
       "Kho vượt giới hạn 5 MB. Hãy tải bản nháp trước khi rời trang.",

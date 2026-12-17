@@ -1,3 +1,11 @@
+import {
+  runSchema,
+  choiceFields,
+  validRun,
+  validChoices,
+  type Run,
+} from "./mock";
+import { taskSchema, type Task } from "./practice";
 import { z } from "zod";
 import type { Course, Lesson } from "./study";
 
@@ -91,6 +99,7 @@ const question = z
   .object({
     id,
     course: id,
+    ...choiceFields,
     prompt: text,
     answer: z.string().max(10000),
     solution: z.string().max(10000),
@@ -100,6 +109,7 @@ const question = z
     page: z.int().min(1),
     topic: z.string().max(180),
   })
+  .refine(validChoices)
   .refine((q) => (q.label === "Chưa có" ? !q.answer.trim() : !!q.answer.trim()))
   .refine((q) => q.label !== "Chính thức" || !!q.source);
 export type Question = z.infer<typeof question>;
@@ -115,7 +125,14 @@ const exam = z.object({
   frozen: z.array(question),
 });
 export type Exam = z.infer<typeof exam>;
-export type Extra = { docs: Resource[]; questions: Question[]; exams: Exam[] };
+export type Extra = {
+  runs: Run[];
+  tasks: Task[];
+  readLessons: string[];
+  docs: Resource[];
+  questions: Question[];
+  exams: Exam[];
+};
 export function parseExtra(
   raw: unknown,
   courses: Course[],
@@ -126,6 +143,9 @@ export function parseExtra(
       docs: z.array(resource),
       questions: z.array(question),
       exams: z.array(exam),
+      runs: z.array(runSchema),
+      tasks: z.array(taskSchema),
+      readLessons: z.array(id),
     })
     .parse(raw);
   const byCourse = new Map(
@@ -176,6 +196,35 @@ export function parseExtra(
           e.frozen.every(
             (q, i) => q.id === e.questions[i] && q.course === e.course,
           )),
+    );
+  }
+
+  check(
+    new Set(data.readLessons).size === data.readLessons.length &&
+      data.readLessons.every((id) => chapters.has(id)),
+  );
+  const papers = new Map(data.exams.map((e) => [e.id, e]));
+  const runs = new Map(data.runs.map((r) => [r.id, r]));
+  check(
+    runs.size === data.runs.length &&
+      new Set(data.tasks.map((t) => t.id)).size === data.tasks.length,
+  );
+  check(data.runs.filter((r) => r.submittedAt === null).length <= 1);
+  for (const r of data.runs) {
+    const paper = papers.get(r.exam);
+    check(paper && validRun(r, paper));
+  }
+  for (const { review } of data.tasks) {
+    if (!review) continue;
+    const r = runs.get(review.run);
+    const items = papers.get(review.exam)?.frozen;
+    check(
+      r &&
+        r.exam === review.exam &&
+        r.submittedAt !== null &&
+        items?.some(
+          (q, i) => q.id === review.question && q.correct !== r.answers[i],
+        ),
     );
   }
   return data;

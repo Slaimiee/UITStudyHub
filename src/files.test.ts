@@ -13,10 +13,10 @@ import {
 } from "./resources";
 import { connect } from "./files";
 
-test("kho v3 giữ nguyên bài và nâng lên v4 với thư viện trống", () => {
+test("kho v3 giữ nguyên bài và nâng lên v5 với thư viện trống", () => {
   const { exams, docs, questions, ...old } = withSamples(blank);
   const migrated = parseLibrary({ ...old, version: 3 });
-  expect(migrated).toEqual({ ...old, version: 4, exams, docs, questions });
+  expect(migrated).toEqual({ ...old, version: 5, exams, docs, questions });
 });
 test("đề chốt giữ phiên bản câu, từ chối tham chiếu chéo môn và tên tệp lạ", () => {
   const data = withSamples(blank);
