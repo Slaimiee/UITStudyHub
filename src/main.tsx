@@ -32,6 +32,9 @@ import { Backup, Modal, CourseForm, CardForm } from "./forms";
 import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
+const KnowledgePanel = lazy(() =>
+  import("./KnowledgePanel").then((m) => ({ default: m.KnowledgePanel })),
+);
 const CloudPanel = lazy(() =>
   import("./CloudPanel").then((m) => ({ default: m.CloudPanel })),
 );
@@ -96,6 +99,7 @@ function Reader({
   return <>{children}</>;
 }
 type Page =
+  | "knowledge"
   | "shelf"
   | "exams"
   | "home"
@@ -387,23 +391,25 @@ function App() {
           <div className="phone">{brand}</div>
           <div className="desk sub">
             Sổ tay cá nhân　/{"　"}
-            {page === "practice"
-              ? "Ôn tập"
-              : page === "reports"
-                ? "Báo cáo"
-                : page === "shelf"
-                  ? "Thư viện"
-                  : page === "exams"
-                    ? "Ngân hàng đề"
-                    : page === "home"
-                      ? "Hôm nay"
-                      : page === "wrong"
-                        ? "Sổ sai"
-                        : page === "backup"
-                          ? "Dữ liệu"
-                          : page === "archives"
-                            ? "Lưu trữ"
-                            : course?.code || "Bài học"}
+            {page === "knowledge"
+              ? "Tra cứu"
+              : page === "practice"
+                ? "Ôn tập"
+                : page === "reports"
+                  ? "Báo cáo"
+                  : page === "shelf"
+                    ? "Thư viện"
+                    : page === "exams"
+                      ? "Ngân hàng đề"
+                      : page === "home"
+                        ? "Hôm nay"
+                        : page === "wrong"
+                          ? "Sổ sai"
+                          : page === "backup"
+                            ? "Dữ liệu"
+                            : page === "archives"
+                              ? "Lưu trữ"
+                              : course?.code || "Bài học"}
           </div>
           <div className="row">
             <button
@@ -444,6 +450,13 @@ function App() {
             </div>
           )}
           <Suspense fallback={<p role="status">Đang mở…</p>}>
+            {page === "knowledge" && (
+              <KnowledgePanel
+                data={lib}
+                openSource={openSource}
+                openLesson={openLesson}
+              />
+            )}
             {page === "practice" && (
               <Practice data={lib} change={change} openLesson={openLesson} />
             )}
@@ -494,6 +507,9 @@ function App() {
                 <button className="outline" onClick={() => go("practice")}>
                   <Icon name="redo" />
                   Lịch ôn · {dueCount(lib)} mục
+                </button>
+                <button className="outline" onClick={() => go("knowledge")}>
+                  Tra cứu theo nguồn
                 </button>
                 <button onClick={() => go("reports")}>
                   Báo cáo <Icon name="right" />
