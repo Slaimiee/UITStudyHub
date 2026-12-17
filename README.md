@@ -1,6 +1,14 @@
 # UITStudyHub
 
-Giai đoạn 3 · Sổ tay cá nhân theo môn và học kỳ, soạn Markdown, tự hỏi và ôn lại câu sai. Ứng dụng dùng React, TypeScript, Vite và IndexedDB, không gửi ghi chú đến dịch vụ AI.
+Giai đoạn 4 · Sổ tay, thư viện và ngân hàng đề cá nhân. Ứng dụng dùng React, TypeScript, Vite và IndexedDB. Tệp được giữ trên máy. Không tự gửi tài liệu đến dịch vụ AI hay kho đám mây.
+
+## Thư viện và đề thi
+
+1. Mở **Thư viện → Thêm tài liệu** sau khi tạo môn. Chọn tệp hoặc liên kết HTTPS, ghi nguồn và quyền sử dụng. Gắn vào một bài nếu muốn quay lại từ sổ tay. Chỉ nhập học liệu được phép và đề đã công bố. Liên kết đến Drive, OneDrive, NotebookLM hoặc website khác giữ nguyên quyền của trang gốc, không tạo bản sao ngoại tuyến. Video YouTube chỉ kết nối khi chọn tải trình phát hoặc mở nguồn.
+2. PDF được đọc theo khoảng byte trên máy, hiển thị từng trang và tìm trong lớp chữ của tài liệu đang mở. Chọn **Ghim trang** để lưu mốc. PDF quét chưa có OCR. Word, PowerPoint giữ tệp gốc để tải về, chưa chuyển đổi sang HTML. Ảnh có bản xem thu nhỏ tạm. Tệp media hỗ trợ tùy codec trình duyệt. Kiểm tra đầu tệp không thay thế quét mã độc.
+3. Mở **Đề thi**, tạo câu hoặc lấy từ câu tự hỏi. Gắn chương, nguồn, trang, nhãn đáp án và lời giải. Có thể lọc câu đang thiếu đáp án. Tạo đề theo kỳ, lớp và loại thi, chọn câu từ kho. Khi chốt, đề giữ nguyên phiên bản câu và lời giải. Không thể gỡ tài liệu đang được dùng làm nguồn. Thi thử có điểm thuộc Phase 5.
+4. **Thư viện → Dung lượng** đếm tệp duy nhất theo SHA-256 trong hồ sơ trình duyệt. Tệp dùng ở hai môn được tính vào từng môn nhưng chỉ chiếm dung lượng một lần. Gỡ tham chiếu không xóa ngay tệp. Kiểm tra tệp không còn tham chiếu và sao lưu trước khi xác nhận xóa. Tệp đã gỡ hết tham chiếu không được đưa vào bản sao.
+5. Đồng hồ dung lượng cục bộ dùng số thực. Phần R2 là mô phỏng theo đầu vào, không lấy số liệu từ tài khoản. Ngưỡng 50%, 75%, 90% và 100% áp dụng riêng cho từng đồng hồ. Chi phí thực của dịch vụ cloud do ứng dụng sử dụng hiện bằng 0 USD.
 
 ## Học thử
 
@@ -18,9 +26,26 @@ Giai đoạn 3 · Sổ tay cá nhân theo môn và học kỳ, soạn Markdown, 
 ## Giữ dữ liệu
 
 - Ghi chú tự lưu sau khoảng 450 ms ngừng gõ. Đợi **Đã lưu trên máy** trước khi đóng. Nếu lỗi ghi, giữ trang mở và tải bản nháp. Kho IndexedDB gắn với trình duyệt, hồ sơ và địa chỉ cụ thể. Đổi tên máy chủ hoặc cổng sẽ thấy kho khác.
-- Chọn **Dữ liệu → Xuất bản sao** trước khi đổi máy, xóa dữ liệu trình duyệt hoặc khôi phục. Tệp JSON không mã hóa, giới hạn kho bản thử 5 MiB. Không đưa bản sao vào Git.
+- Chọn **Dữ liệu → Xuất toàn bộ kèm tệp** trước khi đổi máy, xóa dữ liệu trình duyệt hoặc khôi phục. Bản .uitpack v4 gồm danh mục và một bản mỗi tệp đang được tham chiếu. Khi nhập sẽ kiểm tra SHA-256, quan hệ môn và nguồn rồi chờ xác nhận. JSON chỉ chứa dữ liệu cấu trúc và cần tệp đã có tại đích. Cả hai định dạng đều không mã hóa. Không đưa bản sao vào Git.
+- Giới hạn bản cục bộ là 5 MiB cho dữ liệu cấu trúc, 64 MiB mỗi tệp và 256 MiB cho tổng tệp gồm cả tệp không còn tham chiếu. Đây là trần thử nghiệm, trình duyệt có thể cấp ít hơn. Bản mới không tự xóa tệp cũ để nhường chỗ. Hãy dùng hồ sơ riêng trên máy dùng chung.
 - Nhập tệp chỉ hiện xem trước. **Xác nhận thay thế** sẽ thay toàn bộ kho hiện tại. Có thể hủy trước khi xác nhận. Dữ liệu v1 và v2 được đưa vào kỳ “Chưa xếp kỳ” theo tên môn cũ. Bản v3 chứa chương, vị trí đọc, câu hỏi, lượt chấm và môn lưu trữ. Nếu một tab khác đã lưu, tải bản nháp trước khi tải lại tab cũ.
-- Không cần khóa, tài khoản AI hay Supabase để chạy. Chưa có đồng bộ, dịch vụ AI, bộ nhớ ngoại tuyến cho giao diện hoặc triển khai công khai. Supabase được chọn làm nguồn chuẩn khi bắt đầu đồng bộ.
+- Để dùng bản dựng có hỗ trợ ngoại tuyến, chạy `npm run build` rồi `npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort`. Mở [bản dựng](http://127.0.0.1:4173/) khi máy chủ chạy, chờ bộ nhớ đệm hoàn tất rồi tải lại. Cổng 4173 có kho khác cổng 5173. Dùng .uitpack để chuyển. Chế độ phát triển không lưu ngoại tuyến giao diện.
+- Chưa đăng ký hoặc triển khai Supabase, R2, đồng bộ, xác thực nhiều người, URL ký hay tải lên nhiều phần. Xem [kiến trúc dự kiến và chi phí](PHASE-0.md#hybrid-storage).
+
+## Kiểm chứng giai đoạn 4
+
+Ngày 17/12/2026, bản 0.4.0 qua kiểm tra TypeScript, dựng Vite và 16 bài thử tự động. Playwright dùng hồ sơ riêng và tài liệu tổng hợp trên bản dựng ở cổng 4173.
+
+| Tình huống | Kết quả |
+|---|---|
+| PDF và không có mạng | Tìm HAVING ở trang 2, ghim, ngắt mạng, tải lại và mở đúng trang. Thử thêm PDF lớn hơn một phần đọc 128 KiB |
+| Chống trùng và phục hồi | Hai tham chiếu dùng một tệp gốc. Xuất .uitpack rồi nhập ở hồ sơ trống, vẫn mở đúng trang đã ghim |
+| Nguồn ngoài | Bốn liên kết Drive, OneDrive, NotebookLM và web khác không phát sinh yêu cầu tới trang đích khi lưu |
+| Đề thi | Đổi câu trong kho không làm đổi đề đã chốt. Câu có nguồn dẫn tới đúng trang 2 và chặn gỡ nguồn đang dùng |
+| Quản lý kho | Tệp mất tham chiếu được liệt kê và chỉ xóa sau xác nhận. Mô phỏng vượt hạn mức A hiển thị cảnh báo |
+| Hồi quy | Thử lại luồng tự ôn, xuất nhập JSON không kèm tệp và dữ liệu sai phiên bản. Không có lỗi console trong các luồng kiểm tra |
+
+Chưa kiểm thử tải nhiều năm, dịch vụ từ xa, thiết bị thật hoặc sự tương thích của mọi mã hóa âm thanh và video. Số liệu R2 là dự toán theo [bảng giá và giả định](PHASE-0.md#hybrid-storage).
 
 ## Kiểm chứng giai đoạn 3
 

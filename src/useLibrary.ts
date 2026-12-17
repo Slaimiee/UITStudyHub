@@ -8,6 +8,9 @@ export function useLibrary() {
   const [data, setData] = useState<Library>();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const generation = useRef(0);
+  const currentGeneration = generation.current;
   const revision = useRef(0);
   const pending = useRef<Library | undefined>(undefined);
   const writing = useRef(false);
@@ -38,6 +41,7 @@ export function useLibrary() {
     }
   }
   function change(next: Library, delay = 0) {
+    generation.current++;
     pending.current = next;
     setData(next);
     setSaving(true);
@@ -75,21 +79,28 @@ export function useLibrary() {
     };
   }, []);
   async function transact(next: Library, files: Payload[] = []) {
-    if (writing.current || pending.current)
+    if (
+      writing.current ||
+      pending.current ||
+      generation.current !== currentGeneration
+    )
       throw Error("Hãy đợi lưu xong trước khi nhập.");
     writing.current = true;
+    setImporting(true);
     setSaving(true);
     try {
       const state = await repo.save(next, revision.current, files);
       revision.current = state.revision;
+      generation.current++;
       setData(state.data);
       setError("");
     } finally {
       writing.current = false;
+      setImporting(false);
       setSaving(false);
     }
   }
-  return { data, error, saving, change, flush, transact };
+  return { data, error, saving, change, flush, transact, importing };
 }
 export function download(data: Library) {
   const url = URL.createObjectURL(

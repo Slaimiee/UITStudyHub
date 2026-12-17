@@ -167,6 +167,13 @@ function ImportForm({
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState(original?.url || "");
   const [file, setFile] = useState<File>();
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -206,7 +213,7 @@ function ImportForm({
         resume: original?.resume ?? 0,
         memo: value("memo"),
       };
-      await save(item, upload ? [upload] : []);
+      if (mounted.current) await save(item, upload ? [upload] : []);
     } catch (err) {
       setMessage(errorText(err));
     } finally {

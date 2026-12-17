@@ -1,6 +1,6 @@
 # UITStudyHub · Kế hoạch sản phẩm
 
-17/12/2026 · Bản 1.3 · Đã triển khai 12 mã MVP giai đoạn 3. Xem [kết quả kiểm thử và giới hạn](README.md#kiểm-chứng-giai-đoạn-3), [mẫu thiết kế](PHASE-1.md) và [quyết định NotebookLM](#knowledge).
+17/12/2026 · Bản 1.4 · Đã triển khai [thư viện và ngân hàng đề cục bộ](README.md#thư-viện-và-đề-thi). Xem [lưu trữ kết hợp](#hybrid-storage), [mẫu thiết kế](PHASE-1.md) và [quyết định NotebookLM](#knowledge).
 
 [Chọn tính năng](#backlog) · [Sáu hướng thiết kế](#concepts) · [Dự toán](#cost) · [Nghiệm thu MVP](#mvp) · [Lộ trình](#roadmap) · [Quyết định](#decisions)
 

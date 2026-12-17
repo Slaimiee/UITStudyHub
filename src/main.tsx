@@ -94,7 +94,8 @@ type Page =
   | "backup"
   | "archives";
 function App() {
-  const { data, error, change, saving, flush, transact } = useLibrary();
+  const { data, error, change, saving, flush, transact, importing } =
+    useLibrary();
   const [page, setPage] = useState<Page>("home");
   const [source, setSource] = useState<{ id: string; page?: number }>({
     id: "",
@@ -319,7 +320,11 @@ function App() {
     </button>
   );
   return (
-    <div className={"hub " + (night ? "night" : "")}>
+    <div
+      className={"hub " + (night ? "night" : "")}
+      inert={importing}
+      aria-busy={importing}
+    >
       <aside>
         {brand}
         <nav>{nav}</nav>

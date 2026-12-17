@@ -27,6 +27,39 @@ export const kinds = [
   "Liên kết",
 ] as const;
 export const digest = z.string().regex(/^[0-9a-f]{64}$/);
+const extensions: Record<string, [(typeof kinds)[number], string]> = {
+  pdf: ["PDF", "application/pdf"],
+  doc: ["Word", "application/msword"],
+  docx: [
+    "Word",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ],
+  ppt: ["PowerPoint", "application/vnd.ms-powerpoint"],
+  pptx: [
+    "PowerPoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ],
+  jpg: ["Ảnh", "image/jpeg"],
+  jpeg: ["Ảnh", "image/jpeg"],
+  png: ["Ảnh", "image/png"],
+  webp: ["Ảnh", "image/webp"],
+  mp3: ["Âm thanh", "audio/mpeg"],
+  wav: ["Âm thanh", "audio/wav"],
+  m4a: ["Âm thanh", "audio/mp4"],
+  mp4: ["Video", "video/mp4"],
+};
+export function fileFormat(name: string) {
+  const ext = name.toLowerCase().split(".").pop()!;
+  if (
+    !Object.hasOwn(extensions, ext) ||
+    !name.includes(".") ||
+    name.length > 255 ||
+    /[\\/\u0000-\u001f]/.test(name)
+  )
+    throw Error("Tên hoặc định dạng không được hỗ trợ.");
+  const [type, mime] = extensions[ext];
+  return { type, mime, ext };
+}
 const resource = z
   .object({
     id,
@@ -51,6 +84,7 @@ const resource = z
       ? !!r.size && !r.url && !!r.name && r.type !== "Liên kết"
       : !r.size && r.type === "Liên kết" && safeUrl(r.url),
   )
+  .refine((r) => !r.hash || fileFormat(r.name).type === r.type)
   .refine((r) => !r.end || r.end > r.start);
 export type Resource = z.infer<typeof resource>;
 const question = z

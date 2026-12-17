@@ -5,6 +5,124 @@ import { blank, parseLibrary } from "./study";
 import { withSamples } from "./samples";
 import { estimate, threshold, type Resource } from "./resources";
 import { createRepository } from "./storage";
+import {
+  bucketLimit,
+  fileLimit,
+  usesDocument,
+  type Question,
+} from "./resources";
+import { connect } from "./files";
+
+test("kho v3 giữ nguyên bài và nâng lên v4 với thư viện trống", () => {
+  const { exams, docs, questions, ...old } = withSamples(blank);
+  const migrated = parseLibrary({ ...old, version: 3 });
+  expect(migrated).toEqual({ ...old, version: 4, exams, docs, questions });
+});
+test("đề chốt giữ phiên bản câu, từ chối tham chiếu chéo môn và tên tệp lạ", () => {
+  const data = withSamples(blank);
+  const course = data.courses[0].id;
+  const doc: Resource = {
+    id: "d",
+    title: "Đề mẫu",
+    source: "Tự soạn",
+    course,
+    lesson: "",
+    name: "",
+    url: "https://example.org/",
+    hash: "",
+    size: 0,
+    type: "Liên kết",
+    rights: "Cá nhân",
+    page: 1,
+    start: 0,
+    end: 0,
+    resume: 0,
+    memo: "",
+  };
+  const q: Question = {
+    id: "q",
+    course,
+    chapters: [],
+    prompt: "Câu gốc",
+    answer: "A",
+    solution: "Giải thích",
+    label: "Chính thức",
+    source: "d",
+    page: 1,
+    topic: "SQL",
+  };
+  data.docs = [doc];
+  data.questions = [{ ...q, prompt: "Mới", source: "", label: "Tham khảo" }];
+  data.exams = [
+    {
+      id: "e",
+      course,
+      title: "Đề",
+      term: "HK1",
+      category: "Quiz",
+      group: "Lớp",
+      source: "",
+      questions: ["q"],
+      frozen: [q],
+    },
+  ];
+  expect(usesDocument(data, "d")).toBe(true);
+  expect(parseLibrary(data).exams[0].frozen[0].prompt).toBe("Câu gốc");
+  expect(() =>
+    parseLibrary({ ...data, docs: [{ ...doc, course: data.courses[1].id }] }),
+  ).toThrow();
+  expect(() =>
+    parseLibrary({
+      ...data,
+      docs: [
+        {
+          ...doc,
+          type: "PDF",
+          hash: "a".repeat(64),
+          size: 5,
+          name: "bad.exe",
+          url: "",
+        },
+      ],
+    }),
+  ).toThrow();
+});
+test("hạn mức bao gồm tệp mồ côi và từ chối nguyên giao dịch", async () => {
+  const name = "full";
+  const db = await connect(name);
+  await db.put("sizes", { size: bucketLimit, hash: "old", type: "PDF" }, "old");
+  db.close();
+  const upload = await prepare(new Blob(["%PDF-more"]), "a.pdf");
+  const data = withSamples(blank);
+  data.docs = [
+    {
+      id: "new",
+      course: data.courses[0].id,
+      lesson: "",
+      name: "a.pdf",
+      type: "PDF",
+      size: upload.size,
+      hash: upload.hash,
+      url: "",
+      start: 0,
+      end: 0,
+      page: 1,
+      resume: 0,
+      memo: "",
+      source: "UIT",
+      rights: "Cá nhân",
+      title: "A",
+    },
+  ];
+  await expect(createRepository(name).save(data, 0, [upload])).rejects.toThrow(
+    "256 MiB",
+  );
+  expect((await createRepository(name).load()).revision).toBe(0);
+  expect(await localProvider(name).list()).toHaveLength(1);
+  await expect(
+    prepare({ size: fileLimit + 1 } as Blob, "big.pdf"),
+  ).rejects.toThrow("64 MiB");
+});
 
 test("two courses, one object, independent users, recover and remove safely", async () => {
   const data = withSamples(blank);

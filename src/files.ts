@@ -1,5 +1,11 @@
 import { openDB } from "idb";
-import { bucketLimit, fileLimit, MiB, type Resource } from "./resources";
+import {
+  bucketLimit,
+  fileLimit,
+  MiB,
+  fileFormat,
+  type Resource,
+} from "./resources";
 import { maxBytes, parseLibrary, type Library } from "./study";
 
 export type Stored = { hash: string; size: number; type: Resource["type"] };
@@ -66,7 +72,11 @@ export function localProvider(name = "uitstudyhub"): StorageProvider {
             throw Error(
               "Dữ liệu đã thay đổi ở tab khác. Hãy xuất bản của bạn trước khi tải lại.",
             );
-          if (files.length || data.docs.length) {
+          if (
+            files.length ||
+            (data.docs.length &&
+              JSON.stringify(data.docs) !== JSON.stringify(prev?.data.docs))
+          ) {
             const existing: Stored[] = await sizes.getAll();
             const map = new Map(existing.map((x) => [x.hash, x]));
             const added = files.filter((f) => !map.has(f.hash));
@@ -111,39 +121,10 @@ export function localProvider(name = "uitstudyhub"): StorageProvider {
 export const local = localProvider();
 export const allowed =
   ".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.mp4";
-const extensions: Record<string, [Resource["type"], string]> = {
-  pdf: ["PDF", "application/pdf"],
-  doc: ["Word", "application/msword"],
-  docx: [
-    "Word",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ],
-  ppt: ["PowerPoint", "application/vnd.ms-powerpoint"],
-  pptx: [
-    "PowerPoint",
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  ],
-  jpg: ["Ảnh", "image/jpeg"],
-  jpeg: ["Ảnh", "image/jpeg"],
-  png: ["Ảnh", "image/png"],
-  webp: ["Ảnh", "image/webp"],
-  mp3: ["Âm thanh", "audio/mpeg"],
-  wav: ["Âm thanh", "audio/wav"],
-  m4a: ["Âm thanh", "audio/mp4"],
-  mp4: ["Video", "video/mp4"],
-};
 export async function prepare(blob: Blob, name: string): Promise<Payload> {
   if (!blob.size || blob.size > fileLimit)
     throw Error("Tệp phải có dữ liệu và không quá 64 MiB.");
-  const ext = name.toLowerCase().split(".").pop()!;
-  if (
-    !Object.hasOwn(extensions, ext) ||
-    !name.includes(".") ||
-    name.length > 255 ||
-    /[\\/\u0000-\u001f]/.test(name)
-  )
-    throw Error("Tên hoặc định dạng không được hỗ trợ.");
-  const [type, mime] = extensions[ext];
+  const { type, mime, ext } = fileFormat(name);
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const prefix = (...values: number[]) =>
     values.every((b, i) => bytes[i] === b);
