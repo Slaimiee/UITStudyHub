@@ -1,3 +1,4 @@
+import { Health } from "./Health";
 import { QuickFind } from "./QuickFind";
 import { dueCount } from "./practice";
 import { expire } from "./mock";
@@ -450,6 +451,9 @@ function App() {
           </div>
         </header>
         <main id="workspace" tabIndex={-1} ref={main}>
+          <div hidden={page !== "backup"}>
+            <Health />
+          </div>
           {live && page !== "exams" && (
             <button className="outline" onClick={() => go("exams")}>
               {live.paused ? "Đang tạm dừng" : "Đang thi"} · Trở lại đề thi
