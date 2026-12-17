@@ -1,3 +1,4 @@
+import { pack, unpack, saveFile, type Payload } from "./files";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   uid,
@@ -180,8 +181,9 @@ export function Backup({
 }: {
   data: Library;
   disabled: boolean;
-  replace: (next: Library) => void;
+  replace: (next: Library, files: Payload[]) => Promise<void>;
 }) {
+  const [files, setFiles] = useState<Payload[]>([]);
   const [pending, preview] = useState<Library>();
   const [error, setError] = useState("");
   const [reading, setReading] = useState(false);
@@ -191,11 +193,18 @@ export function Backup({
     setError("");
     setReading(true);
     try {
+      setFiles([]);
+      if (file.name.endsWith(".uitpack")) {
+        const copy = await unpack(file);
+        setFiles(copy.files);
+        preview(copy.data);
+        return;
+      }
       if (file.size > maxBytes) throw Error();
       preview(parseLibrary(JSON.parse(await file.text())));
     } catch {
       setError(
-        "Không thể nhập tệp. Kiểm tra định dạng, mã trùng và giới hạn 5 MB. Kho hiện tại vẫn nguyên vẹn.",
+        "Không thể nhập tệp. Kiểm tra định dạng, mã trùng hoặc tệp bị hỏng. Kho hiện tại vẫn nguyên vẹn.",
       );
     } finally {
       setReading(false);
@@ -213,14 +222,39 @@ export function Backup({
         Tệp không mã hóa, hãy giữ riêng tư.
       </p>
       <button className="primary" onClick={() => download(data)}>
-        Xuất bản sao
+        {data.docs.some((d) => d.hash)
+          ? "Xuất JSON (không kèm tệp)"
+          : "Xuất bản sao"}
       </button>
+      <button
+        className="outline"
+        disabled={disabled || reading}
+        onClick={async () => {
+          setReading(true);
+          setError("");
+          try {
+            saveFile(await pack(data), "UITStudyHub.uitpack");
+          } catch {
+            setError(
+              "Không thể tạo bản sao. Kiểm tra tệp nguồn và dung lượng.",
+            );
+          } finally {
+            setReading(false);
+          }
+        }}
+      >
+        Xuất toàn bộ kèm tệp
+      </button>
+      <small>
+        Chọn .uitpack để chuyển thiết bị. JSON chỉ khôi phục được khi các tệp
+        gốc đã có trong kho.
+      </small>
       <label>
-        Khôi phục từ tệp JSON
+        Khôi phục từ JSON hoặc .uitpack
         <input
           ref={input}
           type="file"
-          accept=".json"
+          accept=".json,.uitpack"
           disabled={disabled || reading}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -237,7 +271,7 @@ export function Backup({
         <div className="case stack">
           <h2>
             Xem trước · {pending.courses.length} môn · {pending.notes.length}{" "}
-            bài
+            bài · {files.length} tệp
           </h2>
           <p>
             {pending.notes
@@ -261,7 +295,16 @@ export function Backup({
             <button
               className="primary"
               disabled={disabled}
-              onClick={() => replace(pending)}
+              onClick={async () => {
+                setError("");
+                try {
+                  await replace(pending, files);
+                } catch (e) {
+                  setError(
+                    e instanceof Error ? e.message : "Khôi phục thất bại.",
+                  );
+                }
+              }}
             >
               Xác nhận thay thế
             </button>

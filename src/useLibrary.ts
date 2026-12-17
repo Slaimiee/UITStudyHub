@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRepository } from "./storage";
 import type { Library } from "./study";
+import type { Payload } from "./files";
 
 const repo = createRepository();
 export function useLibrary() {
@@ -73,7 +74,22 @@ export function useLibrary() {
       document.removeEventListener("visibilitychange", hidden);
     };
   }, []);
-  return { data, error, saving, change, flush };
+  async function transact(next: Library, files: Payload[] = []) {
+    if (writing.current || pending.current)
+      throw Error("Hãy đợi lưu xong trước khi nhập.");
+    writing.current = true;
+    setSaving(true);
+    try {
+      const state = await repo.save(next, revision.current, files);
+      revision.current = state.revision;
+      setData(state.data);
+      setError("");
+    } finally {
+      writing.current = false;
+      setSaving(false);
+    }
+  }
+  return { data, error, saving, change, flush, transact };
 }
 export function download(data: Library) {
   const url = URL.createObjectURL(

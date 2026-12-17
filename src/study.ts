@@ -1,3 +1,4 @@
+import { parseExtra, type Extra } from "./resources";
 export type Chapter = { id: string; name: string };
 export type Course = {
   id: string;
@@ -21,14 +22,17 @@ export type Lesson = {
   cards: Card[];
   position: number;
 };
-export type Library = {
-  version: 3;
+export type Library = Extra & {
+  version: 4;
   courses: Course[];
   notes: Lesson[];
   current: string | null;
 };
 export const blank: Library = {
-  version: 3,
+  version: 4,
+  docs: [],
+  questions: [],
+  exams: [],
   courses: [],
   notes: [],
   current: null,
@@ -149,7 +153,7 @@ function migrate(input: Record<string, unknown>): Library {
   });
   const current = input.version === 1 ? (notes[0]?.id ?? null) : input.current;
   check(current === null || typeof current === "string");
-  return { version: 3, courses, notes, current };
+  return { ...blank, courses, notes, current };
 }
 
 export function parseLibrary(input: unknown): Library {
@@ -157,7 +161,7 @@ export function parseLibrary(input: unknown): Library {
   const value: Record<string, unknown> =
     input.version === 1 || input.version === 2 ? migrate(input) : input;
   check(
-    value.version === 3 &&
+    (value.version === 3 || value.version === 4) &&
       Array.isArray(value.notes) &&
       Array.isArray(value.courses),
   );
@@ -237,7 +241,11 @@ export function parseLibrary(input: unknown): Library {
   check(
     current === null || (typeof current === "string" && noteIds.has(current)),
   );
-  const data: Library = { version: 3, current, courses, notes };
+  const extra =
+    value.version === 3
+      ? { docs: [], questions: [], exams: [] }
+      : parseExtra(value, courses, notes);
+  const data: Library = { version: 4, current, courses, notes, ...extra };
   if (new Blob([JSON.stringify(data)]).size > maxBytes)
     throw Error(
       "Kho vượt giới hạn 5 MB. Hãy tải bản nháp trước khi rời trang.",

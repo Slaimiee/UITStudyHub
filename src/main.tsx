@@ -90,7 +90,7 @@ type Page =
   | "backup"
   | "archives";
 function App() {
-  const { data, error, change, saving, flush } = useLibrary();
+  const { data, error, change, saving, flush, transact } = useLibrary();
   const [page, setPage] = useState<Page>("home");
   const [courseId, selectCourse] = useState("");
   const [noteId, selectNote] = useState("");
@@ -827,8 +827,8 @@ function App() {
             <Backup
               data={lib}
               disabled={saving || !!error}
-              replace={(next) => {
-                change(next);
+              replace={async (next, files) => {
+                await transact(next, files);
                 go("home");
               }}
             />

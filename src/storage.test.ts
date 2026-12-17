@@ -53,7 +53,7 @@ test("giữ sáu bài, mười câu, vị trí đọc và sổ sai khi phục h�
 });
 test("nâng cấp định dạng cũ mà không sửa bản gốc", () => {
   expect(current).toMatchObject({
-    version: 3,
+    version: 4,
     current: "1",
     notes: [{ body: note.body }],
   });

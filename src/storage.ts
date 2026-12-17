@@ -1,4 +1,4 @@
-import { openDB } from "idb";
+import { connect, localProvider, type Payload } from "./files";
 import {
   blank as empty,
   parseLibrary as validate,
@@ -7,19 +7,14 @@ import {
 export type State = { revision: number; data: Snapshot };
 export interface Repository {
   load(): Promise<State>;
-  save(data: Snapshot, revision: number): Promise<State>;
+  save(data: Snapshot, revision: number, files?: Payload[]): Promise<State>;
 }
 
 export function createRepository(name = "uitstudyhub"): Repository {
-  const connect = () =>
-    openDB(name, 1, {
-      upgrade(db) {
-        db.createObjectStore("workspace");
-      },
-    });
+  const storage = localProvider(name);
   return {
     async load() {
-      const db = await connect();
+      const db = await connect(name);
       try {
         const row = await db.get("workspace", "local");
         if (row === undefined) return { revision: 0, data: empty };
@@ -30,28 +25,12 @@ export function createRepository(name = "uitstudyhub"): Repository {
         db.close();
       }
     },
-    async save(data, revision) {
-      const next = { revision: revision + 1, data: validate(data) };
-      const db = await connect();
-      try {
-        const tx = db.transaction("workspace", "readwrite");
-        const previous = await tx.store.get("local");
-        if ((previous?.revision ?? 0) !== revision) {
-          throw new Error(
-            "Dữ liệu đã thay đổi ở tab khác. Hãy xuất bản của bạn trước khi tải lại.",
-          );
-        }
-        try {
-          await tx.store.put(next, "local");
-          await tx.done;
-        } catch (error) {
-          await tx.done.catch(() => {});
-          throw error;
-        }
-        return next;
-      } finally {
-        db.close();
-      }
+    async save(data, revision, files = []) {
+      const checked = validate(data);
+      return {
+        revision: await storage.write(checked, revision, files),
+        data: checked,
+      };
     },
   };
 }

@@ -9,3 +9,4 @@ HANDOFF.md
 *.log
 private/
 *.studyhub.json
+*.uitpack
