@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+.playwright-mcp/
+HANDOFF.md
+*.local
+*.log
+private/
+*.studyhub.json
