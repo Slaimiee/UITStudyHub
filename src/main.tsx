@@ -1,3 +1,4 @@
+import { QuickFind } from "./QuickFind";
 import { dueCount } from "./practice";
 import { expire } from "./mock";
 import { Shelf } from "./Shelf";
@@ -32,6 +33,7 @@ import { Backup, Modal, CourseForm, CardForm } from "./forms";
 import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
+import "./workspace.css";
 const KnowledgePanel = lazy(() =>
   import("./KnowledgePanel").then((m) => ({ default: m.KnowledgePanel })),
 );
@@ -136,7 +138,13 @@ function App() {
   >(null);
   const [chapterId, selectChapter] = useState("");
   const [revealed, reveal] = useState(false);
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState(() => {
+    try {
+      return localStorage.getItem("uit-theme") === "night";
+    } catch {
+      return false;
+    }
+  });
   const [font, setFont] = useState(17);
   const [notice, setNotice] = useState("");
   const main = useRef<HTMLElement>(null);
@@ -370,10 +378,22 @@ function App() {
       inert={importing}
       aria-busy={importing}
     >
+      <a href="#workspace" className="skip">
+        Bỏ qua điều hướng
+      </a>
       <aside>
         {brand}
-        <nav>{nav}</nav>
-        <nav>
+        <nav aria-label="Chính">
+          {nav}
+          <button
+            className={page === "knowledge" ? "on" : ""}
+            onClick={() => go("knowledge")}
+          >
+            <Icon name="book" />
+            Tra cứu
+          </button>
+        </nav>
+        <nav aria-label="Môn học">
           <div className="cap">Môn học</div>
           {active.map((c) => (
             <button key={c.id} onClick={() => openCourse(c)}>
@@ -412,9 +432,15 @@ function App() {
                               : course?.code || "Bài học"}
           </div>
           <div className="row">
+            <QuickFind data={lib} open={openLesson} source={openSource} />
             <button
               aria-label={night ? "Giao diện sáng" : "Giao diện tối"}
-              onClick={() => setNight(!night)}
+              onClick={() => {
+                setNight(!night);
+                try {
+                  localStorage.setItem("uit-theme", night ? "day" : "night");
+                } catch {}
+              }}
             >
               <Icon name={night ? "sun" : "moon"} />
             </button>
@@ -423,7 +449,7 @@ function App() {
             </button>
           </div>
         </header>
-        <main tabIndex={-1} ref={main}>
+        <main id="workspace" tabIndex={-1} ref={main}>
           {live && page !== "exams" && (
             <button className="outline" onClick={() => go("exams")}>
               {live.paused ? "Đang tạm dừng" : "Đang thi"} · Trở lại đề thi
@@ -494,7 +520,16 @@ function App() {
           {page === "home" && (
             <>
               <div className="pageTitle">
-                <h1>Hôm nay</h1>
+                <div>
+                  <p className="cap">
+                    {new Intl.DateTimeFormat("vi-VN", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                    }).format(new Date())}
+                  </p>
+                  <h1>Hôm nay</h1>
+                </div>
                 {active.length ? (
                   <button className="outline" onClick={startNew}>
                     ＋ Tạo bài
