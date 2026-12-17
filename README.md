@@ -1,12 +1,21 @@
 # UITStudyHub
 
-Giai đoạn 4 · Sổ tay, thư viện và ngân hàng đề cá nhân. Ứng dụng dùng React, TypeScript, Vite và IndexedDB. Tệp được giữ trên máy. Không tự gửi tài liệu đến dịch vụ AI hay kho đám mây.
+Giai đoạn 5 · Sổ tay, thi thử và ôn cách quãng trên thiết bị. Ứng dụng dùng React, TypeScript, Vite và IndexedDB. Tệp được giữ trên máy. Không tự gửi tài liệu đến dịch vụ AI hay kho đám mây.
+
+## Luyện và đo · 0.5.0
+
+- **Đề thi** → Thêm câu hỏi → Trắc nghiệm một đáp án. Gắn tài liệu nguồn, nhập 2–6 lựa chọn khác nhau, chọn đáp án đúng và chỉ chọn Chính thức khi đã kiểm tra nguồn. Ứng dụng kiểm tra cấu trúc, người biên soạn chịu trách nhiệm đối chiếu nội dung. Tạo và chốt đề chỉ gồm các câu đủ điều kiện. Đề cũ chưa có lựa chọn cần soạn đề mới để thi.
+- Chọn 1–180 phút. Chỉ nút Tạm dừng mới dừng đồng hồ. Nếu đóng trang, khi mở lại sau hạn, bài được chốt theo thời điểm hết giờ. Mở lại từ Đề thi. Mỗi câu có trọng số bằng nhau, bỏ trống tính sai. Sau khi nộp, xem lời giải, mở nguồn và ghi nguyên nhân sai.
+- **Sổ tay** → mở bài → chọn một đoạn → Tạo thẻ từ đoạn đã chọn. Đoạn văn điền sẵn vào đáp án. Dùng Đánh dấu đã đọc để ghi tiến độ riêng.
+- **Ôn tập** gộp thẻ, câu sai ở lượt thi gần nhất của mỗi đề và hạn việc. Phiên ngắn dự trù một phút mỗi thẻ, hai phút mỗi câu thi. Quên thì ôn lại sau 10 phút, nhớ liên tiếp thì hẹn sau 1, 3, 7, 14 và 30 ngày. Ôn lại giữ nguyên điểm thi.
+- **Báo cáo** lọc theo môn và kỳ. Đọc bài, tự nhớ và điểm thi là ba chỉ số riêng. Mỗi chủ đề chỉ tính một lần trong mỗi đề đã chốt.
+- Đọc được bản sao v1–4. Sao lưu trước khi đổi phiên bản. Bản cũ không đọc được dữ liệu v5. Chỉ dùng cho tự luyện, đồng hồ dựa trên thiết bị.
 
 ## Thư viện và đề thi
 
 1. Mở **Thư viện → Thêm tài liệu** sau khi tạo môn. Chọn tệp hoặc liên kết HTTPS, ghi nguồn và quyền sử dụng. Gắn vào một bài nếu muốn quay lại từ sổ tay. Chỉ nhập học liệu được phép và đề đã công bố. Liên kết đến Drive, OneDrive, NotebookLM hoặc website khác giữ nguyên quyền của trang gốc, không tạo bản sao ngoại tuyến. Video YouTube chỉ kết nối khi chọn tải trình phát hoặc mở nguồn.
 2. PDF được đọc theo khoảng byte trên máy, hiển thị từng trang và tìm trong lớp chữ của tài liệu đang mở. Chọn **Ghim trang** để lưu mốc. PDF quét chưa có OCR. Word, PowerPoint giữ tệp gốc để tải về, chưa chuyển đổi sang HTML. Ảnh có bản xem thu nhỏ tạm. Tệp media hỗ trợ tùy codec trình duyệt. Kiểm tra đầu tệp không thay thế quét mã độc.
-3. Mở **Đề thi**, tạo câu hoặc lấy từ câu tự hỏi. Gắn chương, nguồn, trang, nhãn đáp án và lời giải. Có thể lọc câu đang thiếu đáp án. Tạo đề theo kỳ, lớp và loại thi, chọn câu từ kho. Khi chốt, đề giữ nguyên phiên bản câu và lời giải. Không thể gỡ tài liệu đang được dùng làm nguồn. Thi thử có điểm thuộc Phase 5.
+3. Mở **Đề thi**, tạo câu hoặc lấy từ câu tự hỏi. Gắn chương, nguồn, trang, nhãn đáp án và lời giải. Có thể lọc câu đang thiếu đáp án. Tạo đề theo kỳ, lớp và loại thi, chọn câu từ kho. Khi chốt, đề giữ nguyên phiên bản câu và lời giải. Không thể gỡ tài liệu đang được dùng làm nguồn. Đề đủ điều kiện sẽ có nút Bắt đầu thi thử.
 4. **Thư viện → Dung lượng** đếm tệp duy nhất theo SHA-256 trong hồ sơ trình duyệt. Tệp dùng ở hai môn được tính vào từng môn nhưng chỉ chiếm dung lượng một lần. Gỡ tham chiếu không xóa ngay tệp. Kiểm tra tệp không còn tham chiếu và sao lưu trước khi xác nhận xóa. Tệp đã gỡ hết tham chiếu không được đưa vào bản sao.
 5. Đồng hồ dung lượng cục bộ dùng số thực. Phần R2 là mô phỏng theo đầu vào, không lấy số liệu từ tài khoản. Ngưỡng 50%, 75%, 90% và 100% áp dụng riêng cho từng đồng hồ. Chi phí thực của dịch vụ cloud do ứng dụng sử dụng hiện bằng 0 USD.
 
@@ -26,7 +35,7 @@ Giai đoạn 4 · Sổ tay, thư viện và ngân hàng đề cá nhân. Ứng d
 ## Giữ dữ liệu
 
 - Ghi chú tự lưu sau khoảng 450 ms ngừng gõ. Đợi **Đã lưu trên máy** trước khi đóng. Nếu lỗi ghi, giữ trang mở và tải bản nháp. Kho IndexedDB gắn với trình duyệt, hồ sơ và địa chỉ cụ thể. Đổi tên máy chủ hoặc cổng sẽ thấy kho khác.
-- Chọn **Dữ liệu → Xuất toàn bộ kèm tệp** trước khi đổi máy, xóa dữ liệu trình duyệt hoặc khôi phục. Bản .uitpack v4 gồm danh mục và một bản mỗi tệp đang được tham chiếu. Khi nhập sẽ kiểm tra SHA-256, quan hệ môn và nguồn rồi chờ xác nhận. JSON chỉ chứa dữ liệu cấu trúc và cần tệp đã có tại đích. Cả hai định dạng đều không mã hóa. Không đưa bản sao vào Git.
+- Chọn **Dữ liệu → Xuất toàn bộ kèm tệp** trước khi đổi máy, xóa dữ liệu trình duyệt hoặc khôi phục. Bản .uitpack v5 gồm danh mục và một bản mỗi tệp đang được tham chiếu. Khi nhập sẽ kiểm tra SHA-256, quan hệ môn và nguồn rồi chờ xác nhận. JSON chỉ chứa dữ liệu cấu trúc và cần tệp đã có tại đích. Cả hai định dạng đều không mã hóa. Không đưa bản sao vào Git.
 - Giới hạn bản cục bộ là 5 MiB cho dữ liệu cấu trúc, 64 MiB mỗi tệp và 256 MiB cho tổng tệp gồm cả tệp không còn tham chiếu. Đây là trần thử nghiệm, trình duyệt có thể cấp ít hơn. Bản mới không tự xóa tệp cũ để nhường chỗ. Hãy dùng hồ sơ riêng trên máy dùng chung.
 - Nhập tệp chỉ hiện xem trước. **Xác nhận thay thế** sẽ thay toàn bộ kho hiện tại. Có thể hủy trước khi xác nhận. Dữ liệu v1 và v2 được đưa vào kỳ “Chưa xếp kỳ” theo tên môn cũ. Bản v3 chứa chương, vị trí đọc, câu hỏi, lượt chấm và môn lưu trữ. Nếu một tab khác đã lưu, tải bản nháp trước khi tải lại tab cũ.
 - Để dùng bản dựng có hỗ trợ ngoại tuyến, chạy `npm run build` rồi `npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort`. Mở [bản dựng](http://127.0.0.1:4173/) khi máy chủ chạy, chờ bộ nhớ đệm hoàn tất rồi tải lại. Cổng 4173 có kho khác cổng 5173. Dùng .uitpack để chuyển. Chế độ phát triển không lưu ngoại tuyến giao diện.

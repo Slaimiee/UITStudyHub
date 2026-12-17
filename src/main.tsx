@@ -1,10 +1,9 @@
-import { Practice } from "./PracticePanel";
-import { Reports } from "./ReportPanel";
 import { dueCount } from "./practice";
 import { expire } from "./mock";
 import { Shelf } from "./Shelf";
-import { Exams } from "./Exams";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -33,6 +32,13 @@ import { Backup, Modal, CourseForm, CardForm } from "./forms";
 import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
+const Exams = lazy(() => import("./Exams").then((m) => ({ default: m.Exams })));
+const Reports = lazy(() =>
+  import("./ReportPanel").then((m) => ({ default: m.Reports })),
+);
+const Practice = lazy(() =>
+  import("./PracticePanel").then((m) => ({ default: m.Practice })),
+);
 const paths = {
   home: "M3 10L12 3 21 10V21H15V14H9V21H3Z",
   book: "M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21",
@@ -434,25 +440,27 @@ function App() {
               ))}
             </div>
           )}
-          {page === "practice" && (
-            <Practice data={lib} change={change} openLesson={openLesson} />
-          )}
-          {page === "reports" && <Reports data={lib} />}
-          {page === "shelf" && (
-            <Shelf
-              key={sequence}
-              data={lib}
-              saving={saving}
-              transact={transact}
-              change={change}
-              source={source}
-              read={openLesson}
-              create={() => setModal("course")}
-            />
-          )}
-          {page === "exams" && (
-            <Exams data={lib} change={change} openSource={openSource} />
-          )}
+          <Suspense fallback={<p role="status">Đang mở…</p>}>
+            {page === "practice" && (
+              <Practice data={lib} change={change} openLesson={openLesson} />
+            )}
+            {page === "reports" && <Reports data={lib} />}
+            {page === "shelf" && (
+              <Shelf
+                key={sequence}
+                data={lib}
+                saving={saving}
+                transact={transact}
+                change={change}
+                source={source}
+                read={openLesson}
+                create={() => setModal("course")}
+              />
+            )}
+            {page === "exams" && (
+              <Exams data={lib} change={change} openSource={openSource} />
+            )}
+          </Suspense>
           {error && (
             <div role="alert" className="case alert">
               <p>{error}</p>

@@ -1,3 +1,4 @@
+import { advance, startRun, score } from "./mock";
 import "fake-indexeddb/auto";
 import { test, expect } from "vitest";
 import { localProvider, pack, unpack, prepare } from "./files";
@@ -86,6 +87,86 @@ test("đề chốt giữ phiên bản câu, từ chối tham chiếu chéo môn 
       ],
     }),
   ).toThrow();
+});
+test("đọc kho v4, khôi phục bài thi từ khóa đã chốt và từ chối lịch sử sai", async () => {
+  const d = withSamples(blank);
+  const { tasks, runs, readLessons, ...old } = d;
+  expect(parseLibrary({ ...old, version: 4 })).toEqual(d);
+  const course = d.courses[0].id;
+  d.docs = [
+    {
+      id: "source",
+      title: "SQL",
+      source: "QA",
+      course,
+      lesson: "",
+      name: "",
+      url: "https://example.org/",
+      hash: "",
+      size: 0,
+      type: "Liên kết",
+      rights: "Cá nhân",
+      page: 1,
+      start: 0,
+      end: 0,
+      resume: 0,
+      memo: "",
+    },
+  ];
+  const key: Question = {
+    id: "q",
+    course,
+    chapters: [],
+    prompt: "Lọc nhóm?",
+    answer: "HAVING",
+    choices: ["HAVING", "WHERE"],
+    correct: 0,
+    solution: "",
+    label: "Chính thức",
+    source: "source",
+    page: 1,
+    topic: "SQL",
+  };
+  d.questions = [{ ...key, correct: 1, answer: "WHERE" }];
+  d.exams = [
+    {
+      id: "exam",
+      course,
+      title: "SQL",
+      category: "Quiz",
+      group: "QA",
+      term: "HK1",
+      source: "source",
+      questions: ["q"],
+      frozen: [key],
+    },
+  ];
+  const r = advance(
+    advance(startRun(d.exams[0], 1, 100), { kind: "answer", value: 0 }, 200),
+    { kind: "submit" },
+    300,
+  );
+  d.runs = [r];
+  d.tasks = [{ id: "t", title: "SQL", due: 100, done: false }];
+  d.readLessons = [d.notes[0].id];
+  const { data } = await unpack(await pack(d));
+  expect(data).toEqual(d);
+  expect(score(data.runs[0], data.exams[0])).toBe(1);
+  for (const bad of [
+    { runs: [{ ...r, exam: "other" }] },
+    { runs: [{ ...r, answers: [2] }] },
+    { runs: [r, r] },
+    { readLessons: ["absent"] },
+    {
+      tasks: [
+        {
+          ...d.tasks[0],
+          review: { exam: r.exam, question: "q", run: r.id, attempts: [] },
+        },
+      ],
+    },
+  ])
+    expect(() => parseLibrary({ ...d, ...bad })).toThrow();
 });
 test("hạn mức bao gồm tệp mồ côi và từ chối nguyên giao dịch", async () => {
   const name = "full";
