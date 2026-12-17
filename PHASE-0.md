@@ -43,7 +43,7 @@ GitHub|Đề nghị thay đổi và duyệt|Chỉ hiện khác biệt nội dung
 
 ## 6. Danh mục ý tưởng
 
-120 ý tưởng, 12 nhóm, mỗi nhóm 10 lựa chọn ở mục 8. Có thể chọn theo nhu cầu thay vì triển khai cả nhóm.
+130 ý tưởng thuộc 13 nhóm ở mục 8. Có thể chọn theo nhu cầu thay vì triển khai cả nhóm.
 
 - Trước giờ học chọn DASH, NOTE và UI để chuyển môn và đọc tiếp.
 - Trong giờ học dùng EDIT và DOC để biến nguồn thành câu hỏi.
@@ -115,7 +115,7 @@ ID|Tên|Mô tả|Giá trị|Độ khó|Chi phí|Ưu tiên|Giai đoạn|Đề xu�
 ---|---|---|---|---|---|---|---|---
 DOC-001|Kho PDF|Nhập tệp riêng có hạn mức|Tập trung nguồn|V|V|S|4|Sau
 DOC-002|Đọc tại chỗ|Tải trang quanh vùng nhìn|Giảm RAM|V|V|S|4|Sau
-DOC-003|Dẫn trang|Gắn đoạn bài với trang tài liệu|Kiểm chứng nhanh|V|V|S|4|Sau
+DOC-003|Dẫn nguồn|Gắn nội dung với trang PDF, slide, đề mục hoặc đoạn video|Kiểm chứng nhanh|V|V|S|4|Sau
 DOC-004|Chống trùng|So dấu vân tay trong kho riêng|Tiết kiệm chỗ|V|V|S|4|Sau
 DOC-005|Tra nội dung|Lập chỉ mục văn bản theo trang|Tìm dẫn chứng|V|V|S|4|Sau
 DOC-006|OCR chọn vùng|Nhận chữ trang quét có sửa tay|Dùng bản scan|C|V|C|4|Tùy
@@ -123,6 +123,25 @@ DOC-007|Bút đánh dấu|Lưu chú thích theo tọa độ trang|Đọc chủ �
 DOC-008|Nhập Office|Giữ bản gốc và bản đọc chuyển đổi|Bớt đổi ứng dụng|C|V|C|4|Tùy
 DOC-009|Quản lý dung lượng|Xếp tệp lớn kèm bài đang dùng|Dọn an toàn|V|V|S|4|Sau
 DOC-010|Nguồn và quyền|Lưu xuất xứ và phạm vi sử dụng|Hạn chế chia sẻ sai|V|V|S|4|Sau
+DOC-011|Mốc video|Lưu liên kết, giây bắt đầu và kết thúc|Mở lại đúng đoạn|T|T|S|4|Sau
+DOC-012|Đối chiếu phụ đề|So ghi chú với lời giảng theo mốc, đánh dấu từ nghi ngờ|Giảm lỗi thuật ngữ|V|V|C|6|Tùy
+
+### Học qua video
+
+ID|Tên|Mô tả|Giá trị|Độ khó|Chi phí|Ưu tiên|Giai đoạn|Đề xuất
+---|---|---|---|---|---|---|---|---
+VIDEO-001|Xem trong bài|Nhúng khi được phép, dự phòng mở YouTube|Giữ ngữ cảnh|V|T|S|4|Sau
+VIDEO-002|Ghi chú khi xem|Chèn thời điểm hiện tại vào ghi chú bằng một thao tác|Đỡ tua tìm|V|T|S|4|Sau
+VIDEO-003|Mục lục tự động|Đề xuất các đoạn theo chủ đề để người học duyệt|Đi nhanh đến phần cần học|C|V|C|6|Nghiên cứu
+VIDEO-004|Xem tiếp|Lưu vị trí riêng cho từng người và video|Học nhiều buổi|V|T|S|4|Sau
+VIDEO-005|Tìm trong bài giảng|Tìm trên phụ đề được phép dùng và nhảy đến đoạn khớp|Tra thuật ngữ|V|V|C|6|Tùy
+VIDEO-006|Soạn bài từ phụ đề|Tạo dàn bài nháp kèm mốc dẫn chứng|Giảm chép tay|C|C|C|6|Tùy
+VIDEO-007|Tự kiểm theo đoạn|Dùng AI-004 và AI-005 với đoạn đã xác minh|Ôn lại đúng phần sai|V|C|C|6|Tùy
+VIDEO-008|Học lý thuyết cùng lab|Hiện slide và bước thực hành liên quan cạnh đoạn giảng|Nối lý thuyết với thực hành|V|T|S|4|Sau
+
+**Cách triển khai chung**. DOC-003 và DOC-011 lưu nguồn một lần cho VIDEO-001, 002 và 008. VIDEO-004 lưu tiến độ độc lập để xem tiếp không làm đổi mốc ghi chú. Chỉ thử VIDEO-003, 005, 006 và 007 khi có phụ đề được phép xử lý. DOC-012 cần DOC-011 và bước duyệt thuật ngữ trước khi tạo thẻ. Việc đọc được phụ đề trong trình duyệt chưa xác nhận khả năng lấy tự động.
+
+**Kiểm thử theo [học liệu mẫu](PHASE-0.5.md)**. Với IT003, DOC-006 cần nhận ra trang chỉ có ký tự trắng và cho đối chiếu công thức với bản gốc. Với IT005, DOC-004 báo hai bản Lab 4 trùng mà không xóa tệp. Với IT007, thử mở V03 tại 05:07, lưu vị trí xem khác rồi quay lại ghi chú. Khi video mất quyền truy cập vẫn đọc được ghi chú. Giữ liên kết không công khai ngoài Git.
 
 ### Ngân hàng
 
@@ -435,6 +454,10 @@ Có thể đi từ 3 sang 8 và 9 để phát hành bản cá nhân. Không bắ
 **Quy trình sau duyệt**. Dùng kế hoạch này làm đầu vào PRD ngắn, giữ một danh mục mã. Chỉ viết đặc tả riêng cho chấm điểm, quyền hoặc đồng bộ khi cần. Ghi quyết định kiến trúc lớn và xin duyệt trước thay đổi. Mỗi thay đổi nhỏ có kiểm thử hồi quy, rà mã, bàn phím, hiệu năng và quyền liên quan. Dùng HANDOFF.md cho tiến độ, CHANGELOG.md khi có bản phát hành. Nếu tách ROADMAP.md thì chuyển mục 19 sang đó để tránh hai bản.
 
 ## 20. Quyết định cần chọn
+
+**Sẵn sàng cho giai đoạn 1**. Đã có mẫu cho tám môn và ba video. Đề xuất dựng trước luồng Hôm nay → bài IT004 → tự hỏi → sổ sai trên máy tính và điện thoại. Dùng IT007 để kiểm tra cách dẫn nguồn ở bản mẫu mở rộng. Chưa cần thêm tài liệu để bắt đầu thiết kế.
+
+Ghi đề xuất mới vào mục 8, ưu tiên mở rộng mã hiện có nếu cùng mục đích. Giữ 12 mã bắt buộc ở mục 18 cho đến khi duyệt thay đổi phạm vi.
 
 - [ ] Phạm vi 12 mã M hay bản sớm 5–8 ngày. Có thể thêm hoặc hoãn bằng mã.
 - [ ] Hướng A theo đề xuất của bạn. Chọn thêm B hoặc F nếu muốn đối chiếu khi dựng mẫu.
