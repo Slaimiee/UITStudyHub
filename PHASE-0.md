@@ -1,14 +1,16 @@
 # UITStudyHub · Kế hoạch sản phẩm
 
-17/12/2026 · Bản 1.4 · Đã triển khai [thư viện và ngân hàng đề cục bộ](README.md#thư-viện-và-đề-thi). Xem [lưu trữ kết hợp](#hybrid-storage), [mẫu thiết kế](PHASE-1.md) và [quyết định NotebookLM](#knowledge).
+19/12/2026 · Bản 1.5 · Đã triển khai [thư viện và ngân hàng đề cục bộ](README.md#thư-viện-và-đề-thi). Xem [lưu trữ kết hợp](#hybrid-storage), [mẫu thiết kế](PHASE-1.md) và [quyết định NotebookLM](#knowledge).
+
+[Định hướng Personal-first](#personal-first) · [Không gian môn](#course-workspace) · [AI học tập](#learning-ai) · [Phase 11–16](#next-phases)
 
 [Chọn tính năng](#backlog) · [Sáu hướng thiết kế](#concepts) · [Dự toán](#cost) · [Nghiệm thu MVP](#mvp) · [Lộ trình](#roadmap) · [Quyết định](#decisions)
 
 ## 1. Tóm tắt điều hành
 
-**Mở sổ hôm nay, biết nên ôn gì và quay lại đúng chỗ đã vướng.** Thử trước với IT004 và phần lý thuyết IT007. Web cá nhân lưu tại máy, 12 tính năng bắt buộc, dự toán 0 USD dịch vụ mỗi tháng. Từ khi bắt đầu thiết kế đến bản dùng thử cần khoảng 10–16 ngày công, trong đó 8–13 ngày dành cho xây dựng và kiểm thử sau khi duyệt mẫu. Chưa có dữ liệu từ thử nghiệm với sinh viên. Điểm đánh giá, ngưỡng nghiệm thu và thời gian phát triển đều là đề xuất.
+**Mở sổ hôm nay, biết nên ôn gì và quay lại đúng chỗ đã vướng.** Hoàn thiện IT004 trước, sau đó tái sử dụng mẫu cho các môn khác. Các ước tính sau thuộc MVP ban đầu. Web cá nhân lưu tại máy, 12 tính năng bắt buộc, dự toán 0 USD dịch vụ mỗi tháng. Từ khi bắt đầu thiết kế đến bản dùng thử cần khoảng 10–16 ngày công, trong đó 8–13 ngày dành cho xây dựng và kiểm thử sau khi duyệt mẫu. Chưa có dữ liệu từ thử nghiệm với sinh viên. Điểm đánh giá, ngưỡng nghiệm thu và thời gian phát triển đều là đề xuất.
 
-**Quyết định trước mắt** là duyệt thiết kế luồng học cá nhân. Có thể xem lại [10 mẫu học liệu và 3 video](PHASE-0.5.md) để hiểu vì sao cần hỗ trợ nhiều loại nguồn. Thử nghiệm đầu chỉ dùng trích đoạn được phép hoặc nội dung tự soạn. Không cần nhập cả kho để kiểm chứng luồng học.
+**Ưu tiên hiện tại** là triển khai [lộ trình cá nhân và IT004](#next-phases). Có thể xem lại [10 mẫu học liệu và 3 video](PHASE-0.5.md) để hiểu vì sao cần hỗ trợ nhiều loại nguồn. Thử nghiệm đầu chỉ dùng trích đoạn được phép hoặc nội dung tự soạn. Không cần nhập cả kho để kiểm chứng luồng học.
 
 ## 2. Phân tích [sổ tay IT004](https://it004-so-tay-on-tap-uit.jerome-2112.chatgpt.site/)
 
@@ -554,6 +556,8 @@ UI-001, UI-002 | Thử ở chiều rộng 360, 768 và 1440 px, tăng cỡ chữ
 
 ## 19. Lộ trình
 
+Các phase 0–10 ghi lại kế hoạch ban đầu. Xem [lộ trình tiếp theo](#next-phases).
+
 Ngày công một người có Codex hỗ trợ, chưa tính chờ phản hồi, nhập học liệu và thời gian phê duyệt. Mốc 1–3 cộng 10–16 ngày. Mức ưu tiên và độ khó ghi riêng trong cùng cột.
 
 Giai đoạn và mục tiêu|Việc chính|Cần trước|Nghiệm thu và cách thử|Ưu tiên / khó|Rủi ro|Ngày
@@ -576,7 +580,7 @@ Có thể đi từ 3 sang 8 và 9 để phát hành bản cá nhân. Không bắ
 
 <a id="decisions"></a>
 
-## 20. Quyết định cần chọn
+## 20. Quyết định ở giai đoạn MVP
 
 **Đã duyệt Phase 4 cục bộ.** Thử với sinh viên theo mục 4 vẫn là việc cần làm trước khi mở rộng cho nhiều người. Chưa cấp quyền gửi lời mời, triển khai đám mây hay chuyển học liệu ra ngoài.
 
@@ -593,7 +597,7 @@ Ghi đề xuất mới vào mục 8, ưu tiên mở rộng mã hiện có nếu 
 - [x] Dùng mẫu A, React + TypeScript + Vite.
 - [x] Duyệt viết mã cho giai đoạn 2. Dịch vụ trả phí, chia sẻ học liệu và phát hành công khai cần quyết định riêng khi phát sinh.
 
-## 21. Khuyến nghị cuối
+## 21. Khuyến nghị MVP và lịch sử triển khai
 
 Chọn 12 mã M, hướng A, đối chiếu B khi đọc bài dài, lưu cục bộ và ngân sách dịch vụ 0 USD. Nếu phải học luân phiên điện thoại và máy tính hằng ngày, ưu tiên đồng bộ trước PDF và AI. Sau một tuần dùng thử, xem người học có tự quay lại câu sai và tìm được bài nguồn hay không trước khi tăng số mô-đun.
 
@@ -629,3 +633,136 @@ AUTH-001 có thể làm độc lập bằng dữ liệu thử. AUTH-003 và AUTH
 - **8 và 8.5** · Xem [số liệu tải](LOAD.md). Đã thử tìm nhanh, giao diện sáng tối và xác nhận mật khẩu ở 360, 768 và 1440 px. Chưa đo thiết bị thật.
 - **9** · Đã chuẩn bị [cấu hình Render](RENDER.md) và diễn tập quay lui cục bộ. Chủ dự án phụ trách xuất bản Render và Google OAuth. Chờ URL thật để kiểm tra HTTPS, header và các luồng sau triển khai.
 - **10** · Chọn hướng PWA. Đã thử ngắt mạng, tải lại và tra cứu HAVING sau khi service worker tiếp quản trang. Chưa thử cài đặt trên điện thoại thật.
+
+<a id="personal-first"></a>
+
+## 22. Định hướng đã chốt · Personal-first
+
+**Ngày 19/12/2026 · Một người học, một Owner.** UITStudyHub quản lý việc học xuyên suốt các học kỳ tại UIT. Mỗi môn là một không gian độc lập để học, thực hành và thi thử. Người học có thể bắt đầu bằng cách đưa tài liệu vào môn, không cần tự soạn từng bài hoặc câu hỏi. Hệ thống đề xuất nội dung và cho người học kiểm tra, sửa, lưu hoặc tạo lại.
+
+Mục 22–24 là cơ sở ưu tiên cho các đợt phát triển tiếp theo. Khi có khác biệt, các mục này thay thế thứ tự ưu tiên, giả định mở đăng ký và phạm vi phát hành trong kế hoạch cũ. Giữ lịch sử Phase 0–10 để đối chiếu. Các tiêu chí bên dưới là **yêu cầu cần triển khai và kiểm thử**.
+
+**Mốc hiện tại.** [Bản Render](https://uitstudyhub.onrender.com) có URL công khai. Đã có đăng nhập Google, hồ sơ, sổ tay, kho câu hỏi, thi trắc nghiệm, tra cứu theo nguồn và PWA. Kho tài liệu hiện dùng IndexedDB với giới hạn 256 MiB tổng và 64 MiB mỗi tệp. Đã có mã Worker, chưa nghiệm thu đồng bộ R2 thực tế. Đăng nhập thành công chưa chứng minh chế độ Private đã được áp dụng. Chưa nghiệm thu hệ thống AI tạo học phần tự động.
+
+| Ưu tiên | Phạm vi |
+|---|---|
+| Cao nhất | Không gian từng môn, AI đọc và phân tích nguồn, tạo bài học, lộ trình, bài tập, đề thi và chấm bài |
+| Cao | Công cụ thực hành theo môn, Supabase và R2, thư viện nội dung AI đã lưu |
+| Nghiên cứu sớm | Khả năng chạy AI cục bộ trên CPU/GPU hiện có, độ chính xác tiếng Việt, tốc độ và RAM |
+| Chuẩn bị | Phân quyền phía máy chủ, thống kê AI Credits, trang quản trị tối giản cho Owner |
+| Để sau | Mở rộng nhóm học tập, mời thành viên, đăng ký công khai, bán VIP, thanh toán, marketing và SEO |
+
+### 22.1. Quyền truy cập và ngân sách
+
+- **Private** là chế độ mục tiêu đầu tiên. Chỉ Owner vào không gian cá nhân và sử dụng AI. Gắn quyền với định danh Supabase đã xác nhận. Tắt đăng ký công khai, chặn tạo tài khoản ngoài danh sách cho phép qua cả email lẫn OAuth. Kiểm tra quyền tại máy chủ, RLS, Worker và dịch vụ AI. Nếu giao diện tĩnh trên Render vẫn tải được, màn hình trước đăng nhập chỉ hiển thị cổng truy cập. Tách dữ liệu, bản nháp và bộ nhớ ngoại tuyến theo tài khoản. Sao lưu trước khi gán kho cũ cho Owner.
+- **Invite Only** chỉ mở khi Owner quyết định thử với người được mời. Lời mời có hạn, thu hồi được. **Public** mở đăng ký sau quyết định riêng của Owner. Không tự chuyển chế độ theo ngày, số người dùng hay phiên bản. Nhóm hiện có tạm dừng mở rộng.
+- Supabase riêng của UITStudyHub là nguồn dữ liệu chuẩn khi đồng bộ. Tách khỏi Cinema Center. R2 giữ tệp gốc riêng tư, không bật URL công khai. IndexedDB giữ bản chưa đồng bộ và bản đã chọn để đọc ngoại tuyến. Cache Storage phục vụ giao diện PWA. Chỉ dọn bản sao có bản gốc đã xác minh. Khi xung đột phiên bản, giữ dữ liệu hai phía để người học xử lý.
+- Dành phần lớn hạn mức miễn phí cho Owner. Mục tiêu chi phí dịch vụ **0 USD**, dừng trước khi cần thẻ hoặc phát sinh phí chưa duyệt. Theo dõi cả dung lượng, thao tác lưu trữ và chi phí AI. Mức 8 GB trên mây, 256 MiB bộ nhớ đệm và 500 MB mỗi tệp từng được đề xuất chỉ là phương án thử. Đo tải theo phần, bộ nhớ, khả năng tiếp tục khi gián đoạn và chi phí trước khi tăng giới hạn ở cả web lẫn Worker.
+
+<a id="course-workspace"></a>
+
+### 22.2. Hai cấp điều hướng và mẫu môn học
+
+Giữ phong cách Modern Academic Workspace. Cấp toàn hệ thống quản lý Hôm nay, danh sách môn, lịch, ôn tập, thư viện, ngân hàng đề, tra cứu, dữ liệu và tài khoản. Chọn một môn sẽ đổi thanh bên, tiêu đề, kết quả tìm và tiến độ theo **môn + lớp học phần + học kỳ**. Có lối quay về tất cả môn, chuyển môn và tiếp tục đúng bài đang học.
+
+Khi tạo môn, chọn mẫu có sẵn hoặc tùy chỉnh, bật/tắt các công cụ phù hợp. Tạo cấu trúc trống ngay cả khi chưa có AI. Cho phép đổi mẫu sau này mà không mất dữ liệu. Các nhóm bên dưới có thể thu gọn, ẩn mục chưa dùng và điều hướng được trên điện thoại.
+
+| Mục trong môn | Nội dung và thao tác |
+|---|---|
+| Dashboard | Mục tiêu, ví dụ mở đầu, tiếp tục học, chẩn đoán, bài ưu tiên, tiến độ bài đã làm/tổng, điểm gần đây, điểm yếu, tài liệu gần đây, lịch thi và lối vào thi thử |
+| Thông tin học phần | Mã môn, tên, số tín chỉ, giảng viên, lớp, năm học, học kỳ, đề cương, thành phần điểm, trọng số và công thức tính điểm |
+| Phạm vi thi | Tách giữa kỳ, cuối kỳ, thực hành. Ghi hình thức, lịch, thời lượng, tài liệu cho phép, phần mềm, cách nộp, thông báo, nguồn xác nhận và ngày cập nhật. Tách dữ liệu đề cũ khỏi quy định hiện hành |
+| Học tập | Lộ trình, chương, mục, bài, ghi chú, công thức, thuật ngữ, sơ đồ liên kết kiến thức, thư viện và video theo mốc thời gian |
+| Luyện tập | Ngân hàng bài theo dạng, phòng thực hành, flashcard, quiz, sổ sai và lịch ôn cách quãng |
+| Thi cử | Đề các năm, đề biến thể, đề tự tạo, thi thử, lịch sử từng lượt, phân tích kết quả và ước tính điểm theo công thức học phần |
+| Trợ lý và nguồn | Hỏi đáp có dẫn chứng, AI Library, liên kết NotebookLM từng môn, mindmap, nội dung cần kiểm chứng |
+
+Tìm nhanh bằng Ctrl K theo mã câu, từ khóa hoặc dạng bài. Kết quả hiển thị môn, kỳ, nguồn và số câu để tránh trùng mã. Có đường dẫn đến từng bài, bài liên quan và bài kế tiếp. Phân biệt đã đọc, đã thử, đã làm đúng và mức ghi nhớ.
+
+### 22.3. Chẩn đoán và cá nhân hóa
+
+1. Mỗi môn có bài chẩn đoán riêng, lấy mẫu các nhóm kiến thức, có thời gian gợi ý từng câu, đồng hồ, nháp tự lưu và đối chiếu lời giải. Mỗi lỗi dẫn về đúng bài cần ôn.
+2. Báo cáo theo kỹ năng trong môn, kèm số câu đã thử, độ khó, lỗi lặp lại và bằng chứng. Chưa đủ dữ liệu thì ghi rõ, tránh coi chủ đề chưa thử là điểm 0. Giữ lịch sử để so trước và sau khi ôn.
+3. Dùng kết quả, lịch thi, kiến thức tiên quyết và tài liệu giảng viên để xếp thứ tự học, mức giải thích, bài luyện và lần chẩn đoán tiếp theo. Người học được điều chỉnh. Liên kết kiến thức giữa các môn và học kỳ nhưng không gộp điểm năng lực của các môn.
+
+<a id="learning-ai"></a>
+
+## 23. AI xây dựng học phần từ tài liệu
+
+### 23.1. Nhập và nhận diện tài liệu
+
+- Cho phép thả một tệp, nhiều tệp hoặc thư mục vào môn, Thư viện hoặc trực tiếp vào **Ngân hàng câu hỏi**. Hỗ trợ PDF văn bản và bản quét cần OCR, Word, PowerPoint, ảnh, mã nguồn, website và YouTube có transcript hợp lệ. Nếu không đọc được, nêu lý do và đề nghị bản khác, transcript hoặc phần trích được phép dùng.
+- Smart Import nhận diện môn, chương, giảng viên, kỳ, loại tài liệu, nguồn trùng và mức phù hợp. Phân biệt đề cương, slide, bài tập, đề thi, đáp án và dữ liệu thực hành. Hiển thị bản xem trước, lý do phân loại và chỗ chưa chắc chắn.
+- Nếu tài liệu lệch môn, cho phép giữ nguyên, thay tài liệu, chuyển sang môn đã có hoặc tạo môn mới. Xác nhận trước khi tạo hoặc chuyển, kể cả nhập hàng loạt. Cho phép nhiều môn tham chiếu một bản tệp với quyền độc lập.
+- Lưu nguồn gốc, phiên bản và vị trí theo trang, slide, mục web hoặc mốc video khi xác định được. Khi nguồn đổi, chỉ xử lý lại phần liên quan và đánh dấu kết quả cũ cần xem xét. Chỉ gửi dữ liệu ra dịch vụ bên ngoài khi được phép.
+
+### 23.2. Tạo bài học và ngân hàng câu hỏi
+
+1. AI đối chiếu nhiều nguồn, đề xuất mục tiêu, thứ tự chương, mục, bài, kiến thức tiên quyết, trọng tâm và lộ trình. Soạn bài theo khối có thể kéo thả, gồm khái niệm, công thức, ví dụ, bảng so sánh, phương pháp giải, lỗi hay gặp, mẫu viết khi thi, tự kiểm và tài liệu tham khảo.
+2. Trích đề và bài tập có sẵn, giữ mã câu và liên kết đến bản gốc. Người học chỉ cần cung cấp nguồn và có thể chọn dạng, độ khó, số lượng. Hỗ trợ trắc nghiệm, tự luận, bài tính, mã nguồn và thực hành. Sinh thêm nhiều câu cùng dạng với dữ kiện mới ngoài tài liệu, ghi rõ nội dung được tạo.
+3. Phân tích đề thật và đề thử qua nhiều năm. Gộp bản trùng, tách theo học kỳ và loại đề, thống kê số đề có dạng bài trên tổng số đề hợp lệ, dẫn đến các câu minh chứng. Không dùng câu AI sinh để nâng tần suất. Tần suất quá khứ không xác nhận phạm vi thi tương lai.
+4. Gắn hai nhóm nhãn độc lập. **Câu hỏi** gồm trích nguyên bản, AI biến thể, AI tự tạo. **Đáp án** gồm chính thức có nguồn, đã kiểm chứng kèm phương pháp, AI đã đối chiếu tài liệu, AI chưa kiểm chứng hoặc có mâu thuẫn. Giữ nhãn khi lưu, xuất và tạo đề.
+5. Với dữ kiện thiếu hoặc nguồn mâu thuẫn, chỉ rõ điểm vướng và yêu cầu bổ sung. Cho phép sửa, xác nhận, báo sai, tạo lại từng phần và khôi phục phiên bản. Không tự nâng phản hồi hay lời giải AI thành đáp án chính thức. Mọi nội dung trích xuất phải truy được nguồn, không bịa số trang hay mốc thời gian.
+
+### 23.3. Giải bài, kiểm chứng và thi thử
+
+- Luồng mặc định đi từ đề, câu hỏi định hướng, tự làm, gợi ý 1 về cách hiểu, gợi ý 2 về cách triển khai, kết quả kỳ vọng, lời giải khi thi, cách khác và lỗi dễ mất điểm. Người học chủ động mở từng phần. Chế độ thi có thể ẩn gợi ý đến khi nộp.
+- Dùng chung nháp tự lưu giữa chế độ viết tay và làm trên máy. Giữ từng lần giải, khôi phục sau tải lại, sao chép và tải bài làm ra tệp. Có dữ liệu tham chiếu bên cạnh và đường dẫn quay lại lý thuyết.
+- Đề có thể kết hợp trắc nghiệm, tự luận và thực hành. Tách đề gốc, tự biên và biến thể. Có PDF gốc, công cụ, tệp khởi đầu, thời gian từng phần, trọng số, tiêu chí chấm, nháp từng câu hoặc toàn đề. Đồng hồ có bắt đầu, tạm dừng và đặt lại khi luyện. Giữ lịch sử lần thi đã nộp.
+- Nhận đáp án người học, chấm theo khóa, phép tính, bộ kiểm thử hoặc tiêu chí từng phần. GenAI giải thích điểm đã đạt, bước sai, cách sửa và đề xuất bài tương tự. Cho phép tự chấm, điều chỉnh điểm theo tiêu chí và phân biệt điểm AI đề xuất với điểm đã xác nhận. Không tự trừ điểm khi thiếu căn cứ. Đưa lỗi vào sổ sai và cập nhật lộ trình riêng của môn.
+- Kiểm chứng bằng công cụ khi khả thi. Ví dụ chạy truy vấn trên dữ liệu mẫu trong môi trường cách ly, đối chiếu với kết quả độc lập gồm trường hợp NULL và dòng trùng. Với lập trình, chạy bộ kiểm thử có giới hạn tài nguyên. Với bài tính, tính lại bằng quy tắc. Với lý thuyết, đối chiếu nguồn. Lưu phiên bản công cụ, dữ liệu, số ca đạt và ca chưa thử. Vượt qua bộ kiểm thử không bảo đảm đúng tuyệt đối.
+
+### 23.4. AI Library và khả năng hoạt động khi mất dịch vụ
+
+- Nút **Lưu vào môn** giữ nội dung, nguồn, phiên bản, đáp án, gợi ý, tiêu chí chấm và tệp liên quan. Có chỉnh sửa, tạo lại, xuất và hủy. Lưu được chương, bài, lộ trình, bộ câu hỏi, flashcard, quiz, đề thi, lịch sử nhận xét, mindmap và audio đã tạo.
+- Khi AI ngừng hoạt động, vẫn đọc và làm lại nội dung đã lưu, thi thử và chấm theo đáp án hoặc quy tắc có sẵn. Không trừ AI Credits khi dùng lại. Tác vụ cần suy luận mới phải báo tạm ngừng, giữ bài làm và cho thử lại. Khi mất Internet, dùng các bản đã tải về thiết bị.
+- Tiếp nối [nghiên cứu NotebookLM](#knowledge). Supabase PostgreSQL quản lý cấu trúc, lịch sử, chỉ mục và quyền. RAG tìm đoạn theo nguồn và ngữ nghĩa bằng pgvector khi phù hợp. R2 lưu tệp lớn. NotebookLM là công cụ bổ trợ theo môn, chỉ dùng tích hợp chính thức đủ điều kiện.
+- Điều phối theo tác vụ, ưu tiên quy tắc, xử lý cục bộ rồi mới đến API được Owner cho phép. Thử Local AI sớm. Có thể thay nhà cung cấp mà giữ kho kiến thức. Không tự chuyển dữ liệu sang dịch vụ khác khi lỗi. Theo dõi phiên bản mô hình, chỉ dẫn, chất lượng trích dẫn, chi phí và lỗi. Kiểm thử hồi quy trước cập nhật, có thể quay lui. Phản hồi cần kiểm duyệt trước khi dùng cải thiện hệ thống.
+
+<a id="next-phases"></a>
+
+## 24. Lộ trình tiếp theo và nghiệm thu
+
+Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ thuật. Mỗi phase cần có bản dùng thử và kết quả kiểm tra. Chỉ Owner quyết định khi nào chuyển sang nhiều người dùng.
+
+| Phase | Kết quả cần có | Cách kiểm tra |
+|---|---|---|
+| 11 · Riêng tư và dữ liệu | Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local AI song song | Khách và tài khoản khác không đọc được dữ liệu, tệp hay gọi AI. Thử đổi máy, xung đột, mất mạng, khôi phục và dọn bản sao an toàn |
+| 12 · Không gian môn | Hai cấp điều hướng, mẫu môn, Dashboard, thông tin học phần, chẩn đoán ban đầu | Tạo IT004 và một môn đối chứng. Cùng mã câu nhưng tìm kiếm, tiến độ, nguồn và kết quả chẩn đoán tách biệt |
+| 13 · Nhập nguồn và tạo học phần | Smart Import, truy xuất có nguồn, tạo chương, mục, bài học và lộ trình có thể duyệt | Nhập bộ IT004 có bản trùng, tệp sai môn và nguồn thiếu. Chọn chuyển hoặc tạo môn, sửa một mục và mở đúng trang gốc |
+| 14 · Học và luyện bằng AI | Trích đề, thống kê dạng, tạo câu biến thể, chấm, kiểm chứng, AI Library, điều chỉnh lộ trình | Đi từ tệp đến lượt thi mà không nhập câu hỏi thủ công. Thử đáp án sai, mâu thuẫn và thiếu nguồn. Tắt AI và làm lại bộ đã lưu với chi phí gọi AI bằng 0 |
+| 15 · Hoàn thiện IT004 | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực | Hoàn thành kịch bản IT004 bên dưới bằng học liệu thật và ca kiểm thử độc lập |
+| 16 · Tái sử dụng | Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002, IT003, IT007 rồi các môn tiếp theo | Tạo môn từ mẫu mà không sửa luồng chung. Thay công cụ, giữ bài làm cũ và kiểm tra dữ liệu không lẫn môn |
+| Sau khi Owner duyệt | Invite Only, thử kín, đánh giá chi phí, rồi mới cân nhắc Public và kinh doanh | Kiểm tra cách ly tài khoản, thu hồi quyền, hạn mức và khôi phục trước mỗi lần mở rộng |
+
+### 24.1. IT004 là môn chuẩn đầu tiên
+
+Dùng học liệu, bài tập và đề mẫu trong thư mục IT004 dưới `D:/Downloads/` trên máy Owner. Lập danh mục tệp và quyền sử dụng trước khi thử. Giữ nguyên bản gốc, không đưa học liệu cá nhân vào Git. Tham khảo [sổ tay IT004](https://it004-so-tay-on-tap-uit.jerome-2112.chatgpt.site/#home) và phân tích ở mục 2. Các con số dưới đây là mốc thử từ website mẫu, cần đối chiếu tài liệu thực tế từng lớp.
+
+- **Đầu vào và Dashboard.** Từ trang môn mở chẩn đoán 25 phút, bốn bài về sắp xếp, truy vấn phủ định, CHECK/TRIGGER và tìm khóa. Mỗi lỗi dẫn đến chuyên đề, lộ trình thay đổi sau lần làm lại.
+- **Luyện SQL.** Dùng 21 bài tham chiếu để kiểm tra khả năng tổ chức theo mã và bốn nhóm gồm JOIN/lọc/sắp xếp, gom nhóm, điều kiện tồn tại và phép chia, cực trị và đồng hạng. Thử chuỗi III.17–19 trên cùng dữ liệu để phân biệt phạm vi năm, phủ định và mua đủ. Xem lược đồ, khóa và từng bảng ngay trong bài.
+- **Lý thuyết.** Có mẫu giải ràng buộc toàn vẹn, bảng ảnh hưởng INSERT/UPDATE/DELETE, phân biệt CHECK và TRIGGER, bao đóng, khóa ứng viên, 2NF/3NF/BCNF, ERD và đại số quan hệ. Gắn nhãn trọng tâm, bổ sung hoặc chờ xác nhận theo nguồn. Công cụ tính bao đóng, phủ tối thiểu, chuẩn hóa và vẽ ERD là hướng mở rộng.
+- **Lab.** Hỗ trợ SQL Server 2022 và SSMS. Tách hướng dẫn môi trường sạch, tệp SQL trống, schema, dữ liệu, kiểm thử và đáp án. Ban đầu thực thi trong SSMS, dán TSV kèm tiêu đề vào web. Kiểm tra tên và thứ tự cột, số dòng, giá trị, số lần lặp và thứ tự nếu đề yêu cầu. Chỉ rõ sai khác. Thử dữ liệu rỗng, NULL, đồng hạng và thao tác nhiều dòng. Chỉ gọi là chạy SQL trực tiếp khi đã có môi trường thực thi riêng.
+- **Thi thử.** Kiểm tra bốn đề khác nhau gồm lý thuyết 90 phút, hỗn hợp 30 phút, thực hành 302 và đề biến thể 75 phút. Tránh thẻ trùng. Đề 302 thử phân bổ 15/15/35/10 phút và thang 3 điểm tạo bảng, 2 điểm ràng buộc, 5 điểm truy vấn. Hỗ trợ bước 0,25 điểm và tính tổng trên 10. So sánh kết quả với đáp án có nguồn, lưu được bài làm và lịch sử sai.
+
+### 24.2. Môi trường theo môn
+
+| Mẫu môn | Công cụ dự kiến |
+|---|---|
+| IT001 | C/C++, tệp khởi đầu, biên dịch, so đầu vào/đầu ra, mô phỏng vòng lặp |
+| IT002 | C++, UML, lớp, kế thừa, đa hình và kiểm thử phương thức |
+| IT003 | Trực quan hóa thuật toán, cây, đồ thị, độ phức tạp và bộ dữ liệu thử |
+| IT004 | T-SQL, SQL Server 2022, SSMS, ERD, phụ thuộc hàm và so bảng |
+| IT005 và IT006 | Mạng, IPv4, subnet, giao thức hoặc hệ cơ số, thanh ghi và biểu diễn dữ liệu tùy môn |
+| IT007 | Video, lập lịch CPU, biểu đồ Gantt, quản lý bộ nhớ và deadlock |
+| Lập trình trực quan | C#, WPF, XAML, dự án mẫu và hướng dẫn chạy bằng công cụ Windows |
+| Môn khác | Toán có LaTeX và đồ thị, ngoại ngữ có từ vựng và luyện nghe, lý thuyết có bảng so sánh và tự luận, mẫu tùy chỉnh |
+
+Mỗi công cụ phải ghi rõ chạy trên web, mô phỏng hay cần phần mềm ngoài. Giữ quy trình tải tài nguyên, nhập kết quả, nhận phản hồi và lưu bài ngay cả khi chưa tích hợp môi trường chạy trực tiếp.
+
+### 24.3. Vận hành và quyền lợi dài hạn
+
+- **Hiện tại.** Owner dùng trang quản trị tối giản để xem trạng thái AI, lỗi, số lượt, token, AI Credits ước tính, dung lượng và trần chi phí. Tách chi phí thật khỏi điểm quy ước. Không áp hạn mức VIP cho Owner. Dừng tác vụ trước khi vượt ngân sách, kể cả khi thử lại. Không ghi khóa bí mật hoặc nguyên văn học liệu vào nhật ký vận hành.
+- **Kiến trúc.** Tách vai trò quản trị khỏi gói quyền lợi. Guest, Member, VIP và Owner là các nhóm sử dụng dự kiến. Quyền quản trị không mặc định cho phép đọc học liệu riêng tư. Chuẩn bị kiểm soát phía máy chủ cho từng tác vụ, hạn mức và dung lượng. Chưa mở tài khoản khách trong Private.
+- **Khi mở rộng.** Cân nhắc Member cơ bản và VIP có thêm AI, xử lý hàng loạt, audio và dung lượng. Owner cấp hoặc thu hồi VIP thủ công trước khi có thanh toán. Khi hết VIP, giữ sản phẩm đã lưu, lịch sử, quyền học lại và xuất dữ liệu. Nếu vượt hạn mức mới, tạm dừng tải thêm, không tự xóa tệp.
+- **Chưa chốt.** Giá, số Credits, dung lượng từng gói, thương hiệu trợ lý, nhà cung cấp và mô hình kinh doanh chỉ quyết định sau khi đo chi phí thực tế. Các phương án thuê bao, mua thêm lượt, dùng khóa riêng hoặc tự vận hành mô hình ở giai đoạn nghiên cứu. Chưa triển khai thanh toán, chiến dịch quảng bá hoặc SEO.
