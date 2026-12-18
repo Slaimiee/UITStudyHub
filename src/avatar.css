@@ -1,0 +1,42 @@
+.hub .avatarEditor {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.avatarCrop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.avatarCrop canvas {
+  display: block;
+  margin: auto;
+  border-radius: 50%;
+  width: min(100%, 280px);
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5px var(--line);
+}
+.avatarCrop canvas:active {
+  cursor: grabbing;
+}
+.hub .avatarEditor input[type="range"] {
+  padding: 0;
+  min-height: 32px;
+  width: 100%;
+  accent-color: var(--blue);
+}
+.hub .avatarEditor input[type="file"] {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .avatarCrop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

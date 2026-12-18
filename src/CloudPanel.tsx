@@ -87,7 +87,7 @@ export function CloudPanel({
   onOffline,
 }: {
   view: string;
-  onAvatar: (url: string) => void;
+  onAvatar: (avatar: { url: string; letter: string }) => void;
   openAccount: () => void;
   openGroups: () => void;
   data: Library;
@@ -105,6 +105,14 @@ export function CloudPanel({
       : null,
   );
   const [account, user] = useState<Identity & { token: string }>();
+  useEffect(() => {
+    onAvatar({
+      url: account?.avatar ?? "",
+      letter: account
+        ? Array.from(account.fullName || account.email || "U")[0].toUpperCase()
+        : "",
+    });
+  }, [account, onAvatar]);
   const [remote, show] = useState<State>();
   const [busy, working] = useState(false);
   const [message, tell] = useState("");
@@ -153,8 +161,12 @@ export function CloudPanel({
     a: Awaited<ReturnType<CloudClient["signIn"]>>,
     client: CloudClient,
   ) {
-    onAvatar(a.avatar);
-    user({ ...a, token: client.token() });
+    let avatar = a.avatar;
+    try {
+      const custom = localStorage.getItem("uit-avatar:" + a.id);
+      if (custom?.startsWith("data:image/jpeg;base64,")) avatar = custom;
+    } catch {}
+    user({ ...a, avatar, token: client.token() });
     stamp(undefined);
     try {
       stamp(
@@ -236,7 +248,7 @@ export function CloudPanel({
     return (
       <section className="tile stack">
         <h1>Nhóm học tập</h1>
-        <GroupsPanel key={account.id} data={data} token={account.token} />
+        <GroupsPanel key={account.id} data={data} token={client.token()} />
       </section>
     );
   if (view === "account")
@@ -246,7 +258,23 @@ export function CloudPanel({
         client={client}
         busy={busy}
         syncEnabled={syncEnabled}
-        rename={(name) => user({ ...account, fullName: name })}
+        rename={(name) =>
+          user((prev) =>
+            prev?.id === account.id ? { ...prev, fullName: name } : prev,
+          )
+        }
+        changeAvatar={async (blob) => {
+          const image = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+          });
+          localStorage.setItem("uit-avatar:" + account.id, image);
+          user((prev) =>
+            prev?.id === account.id ? { ...prev, avatar: image } : prev,
+          );
+        }}
         openGroups={openGroups}
         logout={() =>
           void act(async () => {
@@ -254,7 +282,7 @@ export function CloudPanel({
               await client.logout();
             } finally {
               user(undefined);
-              onAvatar("");
+
               show(undefined);
               stamp(undefined);
             }

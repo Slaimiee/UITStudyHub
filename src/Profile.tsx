@@ -1,3 +1,4 @@
+import { AvatarEditor } from "./AvatarEditor";
 import { useState, type ReactNode } from "react";
 import type { CloudClient, Identity } from "./cloudClient";
 import "./auth.css";
@@ -8,6 +9,7 @@ export function Profile({
   busy,
   syncEnabled,
   rename,
+  changeAvatar,
   openGroups,
   logout,
   children,
@@ -16,12 +18,13 @@ export function Profile({
   client: CloudClient;
   busy: boolean;
   syncEnabled: boolean;
+  changeAvatar: (blob: Blob) => Promise<void>;
   rename: (name: string) => void;
   openGroups: () => void;
   logout: () => void;
   children: ReactNode;
 }) {
-  const [edit, setEdit] = useState<"name" | "password" | null>(null);
+  const [edit, setEdit] = useState<"name" | "password" | "avatar" | null>(null);
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [notice, setNotice] = useState("");
@@ -71,6 +74,30 @@ export function Profile({
           </small>
         </div>
       </div>
+      {edit === "avatar" ? (
+        <AvatarEditor
+          cancel={() => select(null)}
+          save={async (blob) => {
+            await changeAvatar(blob);
+            setFailed(false);
+            select(null);
+            setNotice("Đã lưu ảnh đại diện trên trình duyệt này.");
+          }}
+        />
+      ) : (
+        <div className="profileRow">
+          <button
+            className="outline"
+            disabled={locked}
+            onClick={() => select("avatar")}
+          >
+            Đổi ảnh đại diện
+          </button>
+          <small>
+            Ảnh tùy chỉnh lưu riêng cho tài khoản trên trình duyệt này.
+          </small>
+        </div>
+      )}
       <div className="profileRow">
         <div>
           <strong>Họ tên</strong>

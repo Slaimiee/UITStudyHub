@@ -129,7 +129,10 @@ function App() {
   const returning =
     /[?&](code|error)=/.test(location.search) ||
     location.hash.startsWith("#error=");
-  const [avatar, setAvatar] = useState("");
+  const [avatar, setAvatar] = useState<{ url: string; letter: string }>({
+    url: "",
+    letter: "",
+  });
   const [accountOpened, openAccount] = useState(() => {
     try {
       return (
@@ -489,16 +492,24 @@ function App() {
               aria-current={page === "account" ? "page" : undefined}
               onClick={() => go("account")}
             >
-              {avatar ? (
+              {avatar.url ? (
                 <img
-                  src={avatar}
+                  src={avatar.url}
                   alt=""
                   referrerPolicy="no-referrer"
                   width="30"
                   height="30"
                   style={{ borderRadius: "50%" }}
-                  onError={() => setAvatar("")}
+                  onError={() =>
+                    setAvatar((v) =>
+                      v.url === avatar.url ? { ...v, url: "" } : v,
+                    )
+                  }
                 />
+              ) : avatar.letter ? (
+                <span aria-hidden="true" className="avatarInitial">
+                  {avatar.letter}
+                </span>
               ) : (
                 <Icon name="account" />
               )}

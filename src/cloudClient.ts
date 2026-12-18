@@ -132,7 +132,19 @@ export function createCloudClient(
     const providers: (string | undefined)[] = session.user.app_metadata
       ?.providers ?? [session.user.app_metadata?.provider];
     const google = providers.includes("google");
-    const photo = meta?.avatar_url ?? meta?.picture;
+    const googleIdentity = session.user.identities?.find(
+      (i) => i.provider === "google",
+    )?.identity_data;
+    const photo = [
+      meta?.avatar_url,
+      meta?.picture,
+      googleIdentity?.avatar_url,
+      googleIdentity?.picture,
+    ].find(
+      (url) =>
+        typeof url === "string" &&
+        /^https:\/\/lh[0-9]+\.googleusercontent\.com\//i.test(url),
+    );
     const fullName = [meta?.study_name, meta?.full_name, meta?.name].find(
       (value) => typeof value === "string" && value.trim(),
     );
@@ -141,12 +153,7 @@ export function createCloudClient(
       google,
       emailLogin: providers.includes("email"),
       verified: !!session.user.email_confirmed_at,
-      avatar:
-        google &&
-        typeof photo === "string" &&
-        /^https:\/\/lh[0-9]+\.googleusercontent\.com\//i.test(photo)
-          ? photo
-          : "",
+      avatar: photo ?? "",
       fullName: fullName?.trim() ?? "",
       email: session.user.email ?? "",
     };
