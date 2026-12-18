@@ -115,6 +115,8 @@ export function createCloudClient(
       },
     }).auth;
   let auth: ReturnType<typeof makeAuth> | undefined;
+  let identity: { id: string; email: string } | undefined;
+  let challenge: { id: string; email: string; gen: number } | undefined;
   let epoch = 0;
   let bearer = "";
   function getAuth() {
@@ -124,6 +126,8 @@ export function createCloudClient(
     if (gen !== epoch) throw Error(expired);
 
     bearer = session.access_token;
+    identity = { id: session.user.id, email: session.user.email ?? "" };
+    challenge = undefined;
     const meta = session.user.user_metadata;
     const providers: (string | undefined)[] = session.user.app_metadata
       ?.providers ?? [session.user.app_metadata?.provider];
@@ -219,19 +223,59 @@ export function createCloudClient(
       return value;
     },
     async sendCode() {
-      if (!auth || !bearer) throw Error(expired);
-      const { error } = await auth.reauthenticate();
-      if (error) throw error;
-    },
-    async password(next, nonce, current) {
-      if (!auth || !bearer) throw Error(expired);
-      if (!nonce.trim() || next.length < 8) throw Error(invalid);
-      const { error } = await auth.updateUser({
-        password: next,
-        nonce: nonce.trim(),
-        ...(current ? { current_password: current } : {}),
+      if (!auth || !bearer || !identity?.email) throw Error(expired);
+      const req = { ...identity, gen: epoch };
+      challenge = undefined;
+      const { error } = await auth.signInWithOtp({
+        email: req.email,
+        options: { shouldCreateUser: false },
       });
       if (error) throw error;
+      if (req.gen !== epoch) throw Error(expired);
+      challenge = req;
+    },
+    async password(next, nonce, current) {
+      const req = challenge;
+      if (!auth || !bearer || !req || req.gen !== epoch) throw Error(expired);
+      const token = nonce.trim();
+      if (!/^\d{6,10}$/.test(token) || next.length < 8) throw Error(invalid);
+      // Isolate the OTP session so an unexpected identity cannot replace the active user.
+      const proof = createClient(authUrl, anonKey, {
+        auth: {
+          storageKey: storageKey + "-proof",
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      }).auth;
+      const { data, error } = await proof.verifyOtp({
+        email: req.email,
+        token,
+        type: "email",
+      });
+      if (
+        error ||
+        !data.session ||
+        data.session.user.id !== req.id ||
+        data.user?.id !== req.id ||
+        req.gen !== epoch ||
+        challenge !== req
+      )
+        throw Error(invalid);
+      challenge = undefined;
+      const updated = await proof.updateUser({
+        password: next,
+        ...(current ? { current_password: current } : {}),
+      });
+      if (updated.error) throw updated.error;
+      if (updated.data.user?.id !== req.id || req.gen !== epoch)
+        throw Error(expired);
+      const restored = await auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+      if (restored.error || !restored.data.session) throw Error(expired);
+      accept(restored.data.session, req.gen);
     },
     async google() {
       const { error } = await getAuth().signInWithOAuth({
@@ -261,6 +305,8 @@ export function createCloudClient(
       return accept({ ...signed.data.session, user: signed.data.user }, gen);
     },
     async logout() {
+      identity = undefined;
+      challenge = undefined;
       epoch++;
       bearer = "";
       const client = auth;

@@ -161,12 +161,37 @@ test("đổi mã Google lấy phiên và đọc tên từ metadata", async () =>
     Reflect.deleteProperty(auth, "exchangeCodeForSession");
   }
 });
-test("bảo mật hồ sơ: không gửi mật khẩu nếu thiếu mã, báo lỗi Supabase", async () => {
-  const updateUser = vi.fn().mockResolvedValue({ error: null });
-  const reauthenticate = vi
+
+test("mã sai, mã khác người dùng và mã dùng lại đều bị chặn trước updateUser", async () => {
+  const updateUser = vi
     .fn()
-    .mockResolvedValue({ error: new Error("rate limit") });
-  Object.assign(auth, { updateUser, reauthenticate });
+    .mockResolvedValue({ data: { user: { id: "test" } }, error: null });
+  const signInWithOtp = vi
+    .fn()
+    .mockResolvedValueOnce({ error: new Error("rate limit") })
+    .mockResolvedValue({ error: null });
+  const proof = (id: string) => ({
+    data: {
+      user: { id },
+      session: {
+        user: { id, email: "test@example.invalid" },
+        access_token: "fake",
+        refresh_token: "refresh",
+      },
+    },
+    error: null,
+  });
+  const verifyOtp = vi
+    .fn()
+    .mockResolvedValueOnce({
+      data: { session: null },
+      error: new Error("bad code"),
+    })
+    .mockResolvedValueOnce(proof("other"))
+    .mockResolvedValue(proof("test"));
+  const setSession = vi.fn().mockResolvedValue(proof("test"));
+  const extra = { updateUser, signInWithOtp, verifyOtp, setSession };
+  Object.assign(auth, extra);
   try {
     const client = createCloudClient(
       "https://auth.example.invalid",
@@ -175,7 +200,15 @@ test("bảo mật hồ sơ: không gửi mật khẩu nếu thiếu mã, báo l�
     );
     await client.signIn("test@example.invalid", "mock");
     await expect(client.sendCode()).rejects.toThrow("rate limit");
-    await expect(client.password("example-only", " ")).rejects.toThrow();
+    await client.sendCode();
+    expect(signInWithOtp).toHaveBeenCalledWith({
+      email: "test@example.invalid",
+      options: { shouldCreateUser: false },
+    });
+    await expect(client.password("example-only", "abv")).rejects.toThrow();
+    expect(verifyOtp).not.toHaveBeenCalled();
+    for (const token of ["123456", "22222222"])
+      await expect(client.password("example-only", token)).rejects.toThrow();
     expect(updateUser).not.toHaveBeenCalled();
     updateUser.mockResolvedValueOnce({
       error: new Error("incorrect password"),
@@ -183,17 +216,19 @@ test("bảo mật hồ sơ: không gửi mật khẩu nếu thiếu mã, báo l�
     await expect(
       client.password("example-only", "123456", "old-mock"),
     ).rejects.toThrow("incorrect password");
-    expect(updateUser).toHaveBeenCalledWith({
+    await client.sendCode();
+    await client.password("example-only", "01234567", "current");
+    expect(updateUser).toHaveBeenLastCalledWith({
       password: "example-only",
-      nonce: "123456",
-      current_password: "old-mock",
+      current_password: "current",
     });
+    await expect(client.password("example-only", "01234567")).rejects.toThrow();
+    expect(updateUser).toHaveBeenCalledTimes(2);
     await client.rename(" An ");
     expect(updateUser).toHaveBeenLastCalledWith({
       data: { study_name: "An", full_name: "An" },
     });
   } finally {
-    Reflect.deleteProperty(auth, "updateUser");
-    Reflect.deleteProperty(auth, "reauthenticate");
+    for (const key of Object.keys(extra)) Reflect.deleteProperty(auth, key);
   }
 });

@@ -160,15 +160,18 @@ export function Profile({
                 next = String(fields.get("next"));
               if (next !== fields.get("confirm"))
                 return setNotice("Hai mật khẩu mới chưa khớp.");
+              const code = String(fields.get("code")).trim();
+              if (!/^\d{6,10}$/.test(code))
+                return setNotice("Mã xác minh phải gồm 6 đến 10 chữ số.");
               void perform(async () => {
                 await client.password(
                   next,
-                  String(fields.get("code")),
+                  code,
                   String(fields.get("current") || ""),
                 );
                 select(null);
                 setNotice("Đã cập nhật mật khẩu UITStudyHub.");
-              }, "Chưa đổi được mật khẩu. Hãy kiểm tra mã xác minh, mật khẩu và phiên đăng nhập.");
+              }, "Không thể xác nhận thay đổi. Kiểm tra mã và mật khẩu hiện tại. Nếu mã đã dùng hoặc hết hạn, hãy yêu cầu mã mới.");
             }}
           >
             <p>Yêu cầu mã xác minh gửi đến {account.email}.</p>
@@ -178,6 +181,7 @@ export function Profile({
               className="outline"
               onClick={() =>
                 void perform(async () => {
+                  setSent(false);
                   await client.sendCode();
                   setSent(true);
                   setNotice("Đã yêu cầu mã. Hãy kiểm tra hộp thư và thư rác.");
