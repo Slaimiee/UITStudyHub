@@ -1,6 +1,14 @@
 # UITStudyHub
 
-Giai đoạn 5 · Sổ tay, thi thử và ôn cách quãng trên thiết bị. Ứng dụng dùng React, TypeScript, Vite và IndexedDB. Tệp được giữ trên máy. Không tự gửi tài liệu đến dịch vụ AI hay kho đám mây.
+## Bản thử nghiệm 0.10.0-rc.1
+
+Sổ tay lưu theo địa chỉ web và hồ sơ trình duyệt. Trước khi chuyển từ localhost sang Render, vào **Dữ liệu → Xuất toàn bộ kèm tệp** rồi thử khôi phục ở địa chỉ mới. Bản sao chứa dữ liệu riêng tư, chưa mã hóa.
+
+- **Hôm nay → Tra cứu theo nguồn** tìm đoạn trong bài hoặc PDF có văn bản. Mô hình cục bộ chỉ xếp hạng nếu trình duyệt hỗ trợ và người dùng bật. Gắn URL NotebookLM trong Thư viện để mở notebook của môn.
+- **Dữ liệu** có giao diện đăng nhập, đăng ký và tùy chọn dùng ngoại tuyến. Chỉ đăng nhập email đã có kết nối khi cấu hình Supabase. Đăng ký, Google và đặt lại mật khẩu đang chờ cấu hình. Đồng bộ tệp cần Worker và chủ kho đã xác minh.
+- Chạy `npm ci`, `npm test`, `npm run build`, `npm run preview`. Mở bản preview khi có mạng để lưu ứng dụng ngoại tuyến. Xem **Dữ liệu → Trạng thái ứng dụng** để kiểm tra.
+
+[Đưa lên Render](RENDER.md) · [Kết nối dịch vụ](CLOUD.md) · [Kiểm thử tải](LOAD.md) · [Phát hành và quay lui](RELEASE.md)
 
 ## Luyện và đo · 0.5.0
 

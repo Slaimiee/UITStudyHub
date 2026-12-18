@@ -621,3 +621,11 @@ Kiểm tra ngày 17/12/2026 gồm build, 27 kiểm thử tự động, chuyển 
 | AUTH-004 · Kiểm thử sau | Codex và chủ dự án | Thử tài khoản mới và cũ, đổi tài khoản, kiểm tra cách ly dữ liệu, chặn truy cập chéo và yêu cầu xác nhận trước khi đồng bộ sổ cục bộ. Chỉ gắn quyền chủ kho R2 sau khi xác minh danh tính. |
 
 AUTH-001 có thể làm độc lập bằng dữ liệu thử. AUTH-003 và AUTH-004 chờ cấu hình và quyết định mở đăng ký. Không tự cấp quyền quản trị hoặc quyền chủ kho cho người đăng ký đầu tiên.
+
+### Kiểm tra bản thử nghiệm 0.10.0-rc.1
+
+- **5.5 và 7** · Đã áp dụng hai migration trên UITStudy, xác minh 5 bảng có RLS. AUTH-001 đã triển khai trong Dữ liệu. Kiểm thử quyền nhóm bằng PostgreSQL cục bộ. Chờ tài khoản thật, cấu hình Worker cho bucket riêng và kiểm tra chéo hai tài khoản.
+- **6** · Tìm đoạn có nguồn và trang, mở liên kết NotebookLM, tùy chọn xếp hạng ngay trên máy. Đã thử 50 trường hợp có nguồn, thiếu nguồn và chỉ dẫn độc hại. Mô hình chỉ được kiểm thử bằng giả lập. Chưa bật Gemini hoặc đồng bộ notebook.
+- **8 và 8.5** · Xem [số liệu tải](LOAD.md). Đã thử tìm nhanh, giao diện sáng tối và xác nhận mật khẩu ở 360, 768 và 1440 px. Chưa đo thiết bị thật.
+- **9** · Đã chuẩn bị [cấu hình Render](RENDER.md) và diễn tập quay lui cục bộ. Chủ dự án phụ trách xuất bản Render và Google OAuth. Chờ URL thật để kiểm tra HTTPS, header và các luồng sau triển khai.
+- **10** · Chọn hướng PWA. Đã thử ngắt mạng, tải lại và tra cứu HAVING sau khi service worker tiếp quản trang. Chưa thử cài đặt trên điện thoại thật.
