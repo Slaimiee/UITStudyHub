@@ -1,8 +1,10 @@
 # UITStudyHub · Mẫu thiết kế đầu tiên
 
+[Kế hoạch](../../PLAN.md) · [Lộ trình](../../ROADMAP.md) · [Lịch sử](../../CHANGELOG.md)
+
 17/12/2026 · Giai đoạn 1 đang diễn ra · Chờ đánh giá mẫu trước khi lập trình.
 
-Mục tiêu là kiểm tra xem người học có thể trở về đúng bài, tự kiểm tra và luyện lại câu quên mà không cần tìm qua nhiều cấp hay không. Dùng hai bài tự soạn từ chủ đề đã khảo sát trong [báo cáo học liệu](PHASE-0.5.md). Phạm vi sản phẩm theo [kế hoạch chính](PHASE-0.md#mvp).
+Mục tiêu là kiểm tra xem người học có thể trở về đúng bài, tự kiểm tra và luyện lại câu quên mà không cần tìm qua nhiều cấp hay không. Dùng hai bài tự soạn từ chủ đề đã khảo sát trong [báo cáo học liệu](PHASE-00.5.md). Phạm vi sản phẩm theo [kế hoạch chính](PHASE-00.md#mvp).
 
 ## Xem và thử
 

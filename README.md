@@ -1,11 +1,13 @@
 # UITStudyHub
 
+[Kế hoạch](PLAN.md) · [Lộ trình và từng phase](ROADMAP.md) · [Lịch sử](CHANGELOG.md) · [Kiến trúc](docs/architecture/DATABASE.md)
+
 ## Bản thử nghiệm 0.10.0-rc.1
 
 Sổ tay lưu theo địa chỉ web và hồ sơ trình duyệt. Trước khi chuyển từ localhost sang Render, vào **Dữ liệu → Xuất toàn bộ kèm tệp** rồi thử khôi phục ở địa chỉ mới. Bản sao chứa dữ liệu riêng tư, chưa mã hóa.
 
 - **Hôm nay → Tra cứu theo nguồn** tìm đoạn trong bài hoặc PDF có văn bản. Mô hình cục bộ chỉ xếp hạng nếu trình duyệt hỗ trợ và người dùng bật. Gắn URL NotebookLM trong Thư viện để mở notebook của môn.
-- **Dữ liệu** có giao diện đăng nhập, đăng ký và tùy chọn dùng ngoại tuyến. Chỉ đăng nhập email đã có kết nối khi cấu hình Supabase. Đăng ký, Google và đặt lại mật khẩu đang chờ cấu hình. Đồng bộ tệp cần Worker và chủ kho đã xác minh.
+- Mở **Tài khoản** để đăng nhập bằng email hoặc Google. Đồng bộ tệp trong **Dữ liệu** cần Worker và chủ kho đã xác minh.
 - Chạy `npm ci`, `npm test`, `npm run build`, `npm run preview`. Mở bản preview khi có mạng để lưu ứng dụng ngoại tuyến. Xem **Dữ liệu → Trạng thái ứng dụng** để kiểm tra.
 
 [Đưa lên Render](RENDER.md) · [Kết nối dịch vụ](CLOUD.md) · [Kiểm thử tải](LOAD.md) · [Phát hành và quay lui](RELEASE.md)
@@ -47,7 +49,7 @@ Sổ tay lưu theo địa chỉ web và hồ sơ trình duyệt. Trước khi ch
 - Giới hạn bản cục bộ là 5 MiB cho dữ liệu cấu trúc, 64 MiB mỗi tệp và 256 MiB cho tổng tệp gồm cả tệp không còn tham chiếu. Đây là trần thử nghiệm, trình duyệt có thể cấp ít hơn. Bản mới không tự xóa tệp cũ để nhường chỗ. Hãy dùng hồ sơ riêng trên máy dùng chung.
 - Nhập tệp chỉ hiện xem trước. **Xác nhận thay thế** sẽ thay toàn bộ kho hiện tại. Có thể hủy trước khi xác nhận. Dữ liệu v1 và v2 được đưa vào kỳ “Chưa xếp kỳ” theo tên môn cũ. Bản v3 chứa chương, vị trí đọc, câu hỏi, lượt chấm và môn lưu trữ. Nếu một tab khác đã lưu, tải bản nháp trước khi tải lại tab cũ.
 - Để dùng bản dựng có hỗ trợ ngoại tuyến, chạy `npm run build` rồi `npm exec --offline -- vite preview --host 127.0.0.1 --port 4173 --strictPort`. Mở [bản dựng](http://127.0.0.1:4173/) khi máy chủ chạy, chờ bộ nhớ đệm hoàn tất rồi tải lại. Cổng 4173 có kho khác cổng 5173. Dùng .uitpack để chuyển. Chế độ phát triển không lưu ngoại tuyến giao diện.
-- Chưa đăng ký hoặc triển khai Supabase, R2, đồng bộ, xác thực nhiều người, URL ký hay tải lên nhiều phần. Xem [kiến trúc dự kiến và chi phí](PHASE-0.md#hybrid-storage).
+- Supabase đã có dự án riêng. Kiểm tra đồng bộ R2 thực tế ở [Phase 11](docs/phases/PHASE-11.md). Xem [kiến trúc và chi phí](docs/architecture/STORAGE.md#hybrid-storage).
 
 ## Kiểm chứng giai đoạn 4
 
@@ -62,11 +64,11 @@ Ngày 17/12/2026, bản 0.4.0 qua kiểm tra TypeScript, dựng Vite và 16 bài
 | Quản lý kho | Tệp mất tham chiếu được liệt kê và chỉ xóa sau xác nhận. Mô phỏng vượt hạn mức A hiển thị cảnh báo |
 | Hồi quy | Thử lại luồng tự ôn, xuất nhập JSON không kèm tệp và dữ liệu sai phiên bản. Không có lỗi console trong các luồng kiểm tra |
 
-Chưa kiểm thử tải nhiều năm, dịch vụ từ xa, thiết bị thật hoặc sự tương thích của mọi mã hóa âm thanh và video. Số liệu R2 là dự toán theo [bảng giá và giả định](PHASE-0.md#hybrid-storage).
+Chưa kiểm thử tải nhiều năm, dịch vụ từ xa, thiết bị thật hoặc sự tương thích của mọi mã hóa âm thanh và video. Số liệu R2 là dự toán theo [bảng giá và giả định](docs/architecture/STORAGE.md#hybrid-storage).
 
 ## Kiểm chứng giai đoạn 3
 
-Các bài thử tự động nằm trong src/study.test.ts và src/storage.test.ts. Đối chiếu [tiêu chí nghiệm thu](PHASE-0.md#mvp) với các kiểm tra Playwright ngày 17/12/2026 trên hồ sơ tách biệt.
+Các bài thử tự động nằm trong src/study.test.ts và src/storage.test.ts. Đối chiếu [tiêu chí nghiệm thu](docs/phases/PHASE-00.md#mvp) với các kiểm tra Playwright ngày 17/12/2026 trên hồ sơ tách biệt.
 
 | Nhóm | Kết quả quan sát |
 |---|---|
@@ -79,4 +81,4 @@ Các bài thử tự động nằm trong src/study.test.ts và src/storage.test.
 
 Chưa thử trên điện thoại thật hoặc với 5 sinh viên. Trước khi mở rộng kho tài liệu, cần đánh giá khả năng tự hoàn thành hai luồng ở mục 4 của kế hoạch. Không dùng kết quả tự động để suy ra tỷ lệ người dùng thành công.
 
-[Kế hoạch](PHASE-0.md) · [NotebookLM và kho tri thức](PHASE-0.md#knowledge) · [Học liệu](PHASE-0.5.md) · [Thiết kế](PHASE-1.md)
+[Kế hoạch](PLAN.md) · [NotebookLM và kho tri thức](docs/architecture/AI.md#knowledge) · [Học liệu](docs/phases/PHASE-00.5.md) · [Thiết kế](docs/phases/PHASE-01.md)

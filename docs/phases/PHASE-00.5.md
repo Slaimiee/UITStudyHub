@@ -1,5 +1,7 @@
 # Học liệu thử nghiệm UITStudyHub · 17/12/2026
 
+[Kế hoạch](../../PLAN.md) · [Lộ trình](../../ROADMAP.md) · [Lịch sử](../../CHANGELOG.md)
+
 Đã chọn 10 mẫu từ 8 môn tại máy. Bảng là danh mục tham chiếu để tìm lại bản gốc theo môn và tên rút gọn. Chỉ kiểm tra trích đoạn và khả năng đọc, chưa duyệt tính chính xác của toàn bộ bài. Không đưa bản gốc, thông tin người nộp hay đường dẫn cá nhân vào Git.
 
 ## Mẫu và cách chuyển thành bài học

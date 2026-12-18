@@ -1,0 +1,30 @@
+# Phase 5.5 · Tài khoản và đồng bộ
+
+[Kế hoạch](../../PLAN.md) · [Lộ trình](../../ROADMAP.md) · [Lịch sử](../../CHANGELOG.md)
+
+Đã tích hợp hồ sơ và Google OAuth. Đồng bộ riêng tiếp tục tại [Phase 11](PHASE-11.md).
+
+## Kiểm tra khi thay đổi
+
+- [ ] Thử xác minh email thật, cách ly tài khoản và khôi phục dữ liệu từ R2.
+
+[Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/0053951)
+
+## Kế hoạch xác thực gốc
+
+Các mốc dưới đây ghi lại phân công ban đầu. Xem [lịch sử cập nhật](../../CHANGELOG.md) và [hướng dẫn hiện hành](../../CLOUD.md).
+
+<a id="auth-plan"></a>
+
+### Phase 5.5 · Đăng nhập và đăng ký trên website
+
+**Quyết định 18/12/2026.** Đã có biểu mẫu đăng nhập email trong mục Dữ liệu. Lên kế hoạch cho giao diện riêng ngay bây giờ, hoãn tạo tài khoản và thử xác thực thật. Người học không cần vào dashboard Supabase.
+
+| Mốc | Người phụ trách | Công việc và tiêu chí nghiệm thu |
+|---|---|---|
+| AUTH-001 · Giao diện | Codex | Thiết kế hai màn hình Đăng nhập và Đăng ký theo Modern Academic Workspace. Có email, mật khẩu, hiện/ẩn mật khẩu, xác nhận mật khẩu khi đăng ký, quên mật khẩu, tiếp tục với Google và dùng ngoại tuyến. Kiểm tra bàn phím, sáng/tối và bố cục 360, 768, 1440 px. |
+| AUTH-002 · Cấu hình | Chủ dự án | Triển khai Render, cung cấp URL ứng dụng và cấu hình Google OAuth cho đúng dự án UITStudy. Đối chiếu địa chỉ callback của nhà cung cấp và địa chỉ quay về ứng dụng cho môi trường thử và thật. Giữ Client Secret ngoài frontend, Git và chat. |
+| AUTH-003 · Tích hợp sau | Codex | Gọi Supabase Auth từ website cho đăng ký, đăng nhập, xác minh email, đặt lại mật khẩu, Google OAuth và đăng xuất. Xử lý tải, lỗi, hủy OAuth và phiên hết hạn. Khi chưa cấu hình, giải thích trạng thái và cho dùng cục bộ, không giả lập đăng nhập thành công trên bản phát hành. |
+| AUTH-004 · Kiểm thử sau | Codex và chủ dự án | Thử tài khoản mới và cũ, đổi tài khoản, kiểm tra cách ly dữ liệu, chặn truy cập chéo và yêu cầu xác nhận trước khi đồng bộ sổ cục bộ. Chỉ gắn quyền chủ kho R2 sau khi xác minh danh tính. |
+
+AUTH-001 có thể làm độc lập bằng dữ liệu thử. AUTH-003 và AUTH-004 chờ cấu hình và quyết định mở đăng ký. Không tự cấp quyền quản trị hoặc quyền chủ kho cho người đăng ký đầu tiên.
