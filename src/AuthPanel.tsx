@@ -6,6 +6,7 @@ type Props = {
   clear: () => void;
   busy: boolean;
   message: string;
+  google?: () => void;
   signIn?: (email: string, password: string) => void;
 };
 
@@ -44,13 +45,20 @@ function Secret({
   );
 }
 
-export function AuthPanel({ busy, onOffline, signIn, message, clear }: Props) {
+export function AuthPanel({
+  busy,
+  onOffline,
+  google,
+  signIn,
+  message,
+  clear,
+}: Props) {
   const [signup, setSignup] = useState(false);
   const [notice, notify] = useState("");
   const disabled = signup || !signIn;
   const heading = signup ? "Đăng ký" : "Đăng nhập";
   const info = signup
-    ? "Chưa mở đăng ký. Chỉ dùng dữ liệu thử, không nhập mật khẩu thật."
+    ? "Chưa mở đăng ký bằng email. Chỉ dùng dữ liệu thử, không nhập mật khẩu thật."
     : "Chưa cấu hình đăng nhập. Chỉ dùng dữ liệu thử, không nhập mật khẩu thật.";
   function switchMode(next: boolean) {
     if (next === signup) return;
@@ -182,11 +190,11 @@ export function AuthPanel({ busy, onOffline, signIn, message, clear }: Props) {
             <button
               className="outline"
               type="button"
-              onClick={() =>
-                notify(
-                  "Đăng nhập bằng Google chưa được bật. Bạn vẫn có thể dùng ngoại tuyến.",
-                )
-              }
+              disabled={!google}
+              onClick={() => {
+                notify("");
+                google?.();
+              }}
             >
               Tiếp tục với Google
             </button>

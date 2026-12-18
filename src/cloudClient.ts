@@ -1,10 +1,14 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type Session } from "@supabase/supabase-js";
 import { local, prepare, type Payload } from "./files";
 import type { Resource } from "./resources";
 import { parseLibrary, type Library } from "./study";
 
 type Remote = { revision: number; data: Library | null };
 export interface CloudClient {
+  google(): Promise<void>;
+  resume(
+    code: string | null,
+  ): Promise<Awaited<ReturnType<CloudClient["signIn"]>> | null>;
   token(): string;
   signIn(
     email: string,
@@ -88,10 +92,15 @@ export function createCloudClient(
     throw Error("Chỉ dùng khóa công khai Supabase.");
   const authUrl = base(supabaseUrl),
     api = base(apiUrl);
+  const storageKey = "uit-auth-" + new URL(authUrl).hostname;
   const makeAuth = () =>
     createClient(authUrl, anonKey, {
       auth: {
-        persistSession: false,
+        flowType: "pkce",
+        storageKey,
+        storage:
+          typeof window === "undefined" ? undefined : window.sessionStorage,
+        persistSession: typeof window !== "undefined",
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
@@ -99,11 +108,28 @@ export function createCloudClient(
   let auth: ReturnType<typeof makeAuth> | undefined;
   let epoch = 0;
   let bearer = "";
+  function getAuth() {
+    return (auth ??= makeAuth());
+  }
+  function accept(session: Session, gen: number) {
+    if (gen !== epoch) throw Error(expired);
+
+    bearer = session.access_token;
+    const meta = session.user.user_metadata;
+    const fullName = [meta?.full_name, meta?.name].find(
+      (value) => typeof value === "string" && value.trim(),
+    );
+    return {
+      id: session.user.id,
+      fullName: fullName?.trim() ?? "",
+      email: session.user.email ?? "",
+    };
+  }
   function connection() {
     const client = auth;
     const gen = epoch;
     function active() {
-      if (!client || gen !== epoch) throw Error(expired);
+      if (!client || !bearer || gen !== epoch) throw Error(expired);
     }
     async function request(path: string, body?: string | Blob) {
       active();
@@ -160,38 +186,43 @@ export function createCloudClient(
       if (!auth || !bearer) throw Error(expired);
       return bearer;
     },
+    async google() {
+      const { error } = await getAuth().signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/" },
+      });
+      if (error) throw error;
+    },
+    async resume(code) {
+      const gen = ++epoch;
+      const client = getAuth();
+      const result = code
+        ? await client.exchangeCodeForSession(code)
+        : await client.getSession();
+      if (result.error) throw result.error;
+      return result.data.session ? accept(result.data.session, gen) : null;
+    },
     async signIn(email, password) {
       const gen = ++epoch;
       bearer = "";
-      auth = undefined;
-      const client = makeAuth();
+      const client = getAuth();
       const signed = await client
         .signInWithPassword({ email: email.trim(), password })
         .catch(() => null);
       if (!signed?.data.session || !signed.data.user || signed.error)
         throw Error("Không thể đăng nhập. Kiểm tra tài khoản và kết nối.");
-      if (gen !== epoch) throw Error(expired);
-      auth = client;
-      bearer = signed.data.session.access_token;
-      const meta = signed.data.user.user_metadata;
-      const fullName = [meta?.full_name, meta?.name].find(
-        (value) => typeof value === "string" && value.trim(),
-      );
-      return {
-        id: signed.data.user.id,
-        fullName: fullName?.trim() ?? "",
-        email: signed.data.user.email ?? email.trim(),
-      };
+      return accept({ ...signed.data.session, user: signed.data.user }, gen);
     },
     async logout() {
       epoch++;
       bearer = "";
       const client = auth;
-      auth = undefined;
       if (client) {
         const result = await client
           .signOut({ scope: "local" })
           .catch(() => null);
+        if (typeof window !== "undefined")
+          window.sessionStorage.removeItem(storageKey);
         if (!result || result.error)
           throw Error(
             "Đã xóa phiên trên máy nhưng chưa xác nhận đăng xuất từ máy chủ.",

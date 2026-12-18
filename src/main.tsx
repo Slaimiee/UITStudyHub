@@ -123,8 +123,11 @@ type Page =
 function App() {
   const { data, error, change, saving, flush, transact, importing } =
     useLibrary();
-  const [accountOpened, openAccount] = useState(false);
-  const [page, setPage] = useState<Page>("home");
+  const returning =
+    /[?&](code|error)=/.test(location.search) ||
+    location.hash.startsWith("#error=");
+  const [accountOpened, openAccount] = useState(returning);
+  const [page, setPage] = useState<Page>(returning ? "account" : "home");
   const [source, setSource] = useState<{ id: string; page?: number }>({
     id: "",
   });

@@ -1,6 +1,6 @@
 import { GroupsPanel } from "./GroupsPanel";
 import { AuthPanel } from "./AuthPanel";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createCloudClient, type CloudClient } from "./cloudClient";
 import { type Library, parseLibrary } from "./study";
 import { bucketLimit } from "./resources";
@@ -146,6 +146,45 @@ export function CloudPanel({
       remember(account.id, remote.revision, await fingerprint(copy.data));
     }
   }
+  async function enter(
+    a: Awaited<ReturnType<CloudClient["signIn"]>>,
+    client: CloudClient,
+  ) {
+    user({ ...a, token: client.token() });
+    stamp(undefined);
+    try {
+      stamp(
+        JSON.parse(sessionStorage.getItem(endpoint + "/" + a.id) ?? "null"),
+      );
+    } catch {}
+    if (syncEnabled)
+      try {
+        show(await client.get());
+      } catch {
+        tell(
+          "Kho cá nhân không khả dụng cho phiên này. Bạn vẫn có thể vào nhóm.",
+        );
+      }
+  }
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !client) return;
+    started.current = true;
+    const query = new URLSearchParams(location.search);
+    const code = query.get("code");
+    const failed = query.has("error") || location.hash.startsWith("#error=");
+    if (code || failed) history.replaceState(null, "", location.pathname);
+    void act(async () => {
+      if (failed) {
+        tell(
+          "Đăng nhập Google đã bị hủy hoặc không thành công. Bạn có thể thử lại.",
+        );
+        return;
+      }
+      const saved = await client.resume(code);
+      if (saved) await enter(saved, client);
+    });
+  }, [client]);
   const stale = !!remote?.revision && remote.revision !== base?.revision;
   if (!active) return null;
   if (!account || !client)
@@ -155,28 +194,13 @@ export function CloudPanel({
         message={message}
         onOffline={onOffline}
         clear={() => tell("")}
+        google={client ? () => void act(() => client.google()) : undefined}
         signIn={
           client
             ? (email, password) =>
                 void act(async () => {
                   const a = await client.signIn(email, password);
-                  user({ ...a, token: client.token() });
-                  stamp(undefined);
-                  try {
-                    stamp(
-                      JSON.parse(
-                        sessionStorage.getItem(endpoint + "/" + a.id) ?? "null",
-                      ),
-                    );
-                  } catch {}
-                  if (syncEnabled)
-                    try {
-                      show(await client.get());
-                    } catch {
-                      tell(
-                        "Kho cá nhân không khả dụng cho phiên này. Bạn vẫn có thể vào nhóm.",
-                      );
-                    }
+                  await enter(a, client);
                 })
             : undefined
         }
@@ -194,8 +218,8 @@ export function CloudPanel({
       <StorageUsage />
       <div className="tools">
         <span>
-          Phiên đăng nhập kết thúc khi tải lại hoặc đóng trang. Dữ liệu trên máy
-          vẫn được giữ lại.
+          Phiên đăng nhập được giữ khi tải lại tab này. Hãy đăng xuất trước khi
+          rời máy dùng chung.
         </span>
         <button
           disabled={busy}

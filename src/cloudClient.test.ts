@@ -128,3 +128,36 @@ test("khôi phục một tệp duy nhất, không ghi tự động và đăng xu
   await expect(client.get()).rejects.toThrow("đăng nhập lại");
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+test("đổi mã Google lấy phiên và đọc tên từ metadata", async () => {
+  const exchangeCodeForSession = vi.fn(async () => ({
+    data: {
+      session: {
+        access_token: "test-access",
+        user: {
+          id: "qa",
+          email: "qa@example.invalid",
+          user_metadata: { name: "An" },
+        },
+      },
+    },
+    error: null,
+  }));
+  Object.assign(auth, { exchangeCodeForSession });
+  try {
+    const client = createCloudClient(
+      "https://auth.example.invalid",
+      "sb_publishable_mock",
+      "https://api.example.invalid",
+    );
+    expect(await client.resume("qa-code")).toEqual({
+      id: "qa",
+      fullName: "An",
+      email: "qa@example.invalid",
+    });
+    expect(exchangeCodeForSession).toHaveBeenCalledWith("qa-code");
+    expect(client.token()).toBe("test-access");
+  } finally {
+    Reflect.deleteProperty(auth, "exchangeCodeForSession");
+  }
+});
