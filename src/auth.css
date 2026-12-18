@@ -131,3 +131,83 @@
     justify-self: start;
   }
 }
+.hub .profilePage {
+  max-width: 760px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.profileHero,
+.profileRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.profileRow {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.profileHero {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--wash);
+}
+.profileHero > img,
+.profileHero > span {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 26px;
+}
+.profileHero small {
+  color: var(--green);
+}
+.profilePage small {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.profileBlock {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.profilePage input {
+  width: 100%;
+  min-width: 0;
+}
+.hub .profilePage button.profileLogout {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  background: #ffe9e9;
+  color: #a51c27;
+  border: 1px solid #f6baba;
+  width: 100%;
+  min-height: 46px;
+}
+.hub.night .profilePage button.profileLogout {
+  background: #44252f;
+  color: #ffb9be;
+  border-color: #89414d;
+}
+.hub .profilePage button.profileLogout:hover {
+  background: #aa1e32;
+  color: white;
+}
+@media (max-width: 480px) {
+  .profileHero {
+    padding: 14px;
+    gap: 10px;
+  }
+  .profileHero > img,
+  .profileHero > span {
+    width: 44px;
+    height: 44px;
+  }
+}

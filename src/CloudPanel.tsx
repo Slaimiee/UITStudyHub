@@ -1,3 +1,5 @@
+import { Profile } from "./Profile";
+import type { Identity } from "./cloudClient";
 import { GroupsPanel } from "./GroupsPanel";
 import { AuthPanel } from "./AuthPanel";
 import { useEffect, useRef, useState } from "react";
@@ -75,13 +77,19 @@ function StorageUsage() {
   );
 }
 export function CloudPanel({
-  active,
+  view,
+  onAvatar,
+  openAccount,
+  openGroups,
   data,
   disabled,
   replace,
   onOffline,
 }: {
-  active: boolean;
+  view: string;
+  onAvatar: (url: string) => void;
+  openAccount: () => void;
+  openGroups: () => void;
   data: Library;
   disabled: boolean;
   replace: (next: Library, files: Payload[]) => Promise<void>;
@@ -96,12 +104,7 @@ export function CloudPanel({
         )
       : null,
   );
-  const [account, user] = useState<{
-    id: string;
-    fullName: string;
-    email: string;
-    token: string;
-  }>();
+  const [account, user] = useState<Identity & { token: string }>();
   const [remote, show] = useState<State>();
   const [busy, working] = useState(false);
   const [message, tell] = useState("");
@@ -150,6 +153,7 @@ export function CloudPanel({
     a: Awaited<ReturnType<CloudClient["signIn"]>>,
     client: CloudClient,
   ) {
+    onAvatar(a.avatar);
     user({ ...a, token: client.token() });
     stamp(undefined);
     try {
@@ -186,7 +190,29 @@ export function CloudPanel({
     });
   }, [client]);
   const stale = !!remote?.revision && remote.revision !== base?.revision;
-  if (!active) return null;
+  useEffect(() => {
+    ask(undefined);
+  }, [view]);
+  if (!["account", "backup", "groups"].includes(view)) return null;
+  if (view !== "account" && (!account || !client))
+    return (
+      <section className="tile stack">
+        <h2>{view === "groups" ? "Nhóm học tập" : "Đồng bộ cá nhân"}</h2>
+        <p>
+          {busy
+            ? "Đang kiểm tra tài khoản…"
+            : "Đăng nhập để sử dụng tính năng này."}
+        </p>
+        <button className="outline" onClick={openAccount}>
+          Mở tài khoản
+        </button>
+        {view === "backup" && (
+          <button className="phone outline" onClick={openGroups}>
+            Nhóm học tập
+          </button>
+        )}
+      </section>
+    );
   if (!account || !client)
     return (
       <AuthPanel
@@ -206,41 +232,46 @@ export function CloudPanel({
         }
       />
     );
+  if (view === "groups")
+    return (
+      <section className="tile stack">
+        <h1>Nhóm học tập</h1>
+        <GroupsPanel key={account.id} data={data} token={account.token} />
+      </section>
+    );
+  if (view === "account")
+    return (
+      <Profile
+        account={account}
+        client={client}
+        busy={busy}
+        syncEnabled={syncEnabled}
+        rename={(name) => user({ ...account, fullName: name })}
+        openGroups={openGroups}
+        logout={() =>
+          void act(async () => {
+            try {
+              await client.logout();
+            } finally {
+              user(undefined);
+              onAvatar("");
+              show(undefined);
+              stamp(undefined);
+            }
+          })
+        }
+      >
+        <StorageUsage />
+      </Profile>
+    );
   return (
     <section className="tile reader stack" aria-busy={busy}>
-      <h1>Trang cá nhân</h1>
-      <dl className="profileInfo">
-        <dt>Họ tên</dt>
-        <dd>{account.fullName || "Chưa cập nhật"}</dd>
-        <dt>Email</dt>
-        <dd>{account.email}</dd>
-      </dl>
-      <StorageUsage />
-      <div className="tools">
-        <span>
-          Phiên đăng nhập được giữ khi tải lại tab này. Hãy đăng xuất trước khi
-          rời máy dùng chung.
-        </span>
-        <button
-          disabled={busy}
-          onClick={() =>
-            act(async () => {
-              try {
-                await client.logout();
-              } finally {
-                user(undefined);
-                show(undefined);
-                stamp(undefined);
-              }
-            })
-          }
-        >
-          Đăng xuất
-        </button>
-      </div>
+      <button className="phone outline" onClick={openGroups}>
+        Nhóm học tập
+      </button>
       <h2>Đồng bộ cá nhân</h2>
       <p>Trên máy · {describe(data)}</p>
-      <GroupsPanel key={account.id} data={data} token={account.token} />
+
       {syncEnabled ? (
         <button
           className="outline"

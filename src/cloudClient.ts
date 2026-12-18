@@ -4,16 +4,25 @@ import type { Resource } from "./resources";
 import { parseLibrary, type Library } from "./study";
 
 type Remote = { revision: number; data: Library | null };
+export type Identity = {
+  id: string;
+  fullName: string;
+  email: string;
+  avatar: string;
+  google: boolean;
+  verified: boolean;
+  emailLogin: boolean;
+};
 export interface CloudClient {
+  rename(name: string): Promise<string>;
+  sendCode(): Promise<void>;
+  password(next: string, nonce: string, current?: string): Promise<void>;
   google(): Promise<void>;
   resume(
     code: string | null,
   ): Promise<Awaited<ReturnType<CloudClient["signIn"]>> | null>;
   token(): string;
-  signIn(
-    email: string,
-    password: string,
-  ): Promise<{ id: string; fullName: string; email: string }>;
+  signIn(email: string, password: string): Promise<Identity>;
   logout(): Promise<void>;
   get(): Promise<Remote>;
   push(data: Library, expected: number): Promise<number>;
@@ -116,11 +125,24 @@ export function createCloudClient(
 
     bearer = session.access_token;
     const meta = session.user.user_metadata;
-    const fullName = [meta?.full_name, meta?.name].find(
+    const providers: (string | undefined)[] = session.user.app_metadata
+      ?.providers ?? [session.user.app_metadata?.provider];
+    const google = providers.includes("google");
+    const photo = meta?.avatar_url ?? meta?.picture;
+    const fullName = [meta?.study_name, meta?.full_name, meta?.name].find(
       (value) => typeof value === "string" && value.trim(),
     );
     return {
       id: session.user.id,
+      google,
+      emailLogin: providers.includes("email"),
+      verified: !!session.user.email_confirmed_at,
+      avatar:
+        google &&
+        typeof photo === "string" &&
+        /^https:\/\/lh[0-9]+\.googleusercontent\.com\//i.test(photo)
+          ? photo
+          : "",
       fullName: fullName?.trim() ?? "",
       email: session.user.email ?? "",
     };
@@ -185,6 +207,31 @@ export function createCloudClient(
     token() {
       if (!auth || !bearer) throw Error(expired);
       return bearer;
+    },
+    async rename(name) {
+      if (!auth || !bearer) throw Error(expired);
+      const value = name.trim();
+      if (!value || value.length > 100) throw Error(invalid);
+      const { error } = await auth.updateUser({
+        data: { study_name: value, full_name: value },
+      });
+      if (error) throw error;
+      return value;
+    },
+    async sendCode() {
+      if (!auth || !bearer) throw Error(expired);
+      const { error } = await auth.reauthenticate();
+      if (error) throw error;
+    },
+    async password(next, nonce, current) {
+      if (!auth || !bearer) throw Error(expired);
+      if (!nonce.trim() || next.length < 8) throw Error(invalid);
+      const { error } = await auth.updateUser({
+        password: next,
+        nonce: nonce.trim(),
+        ...(current ? { current_password: current } : {}),
+      });
+      if (error) throw error;
     },
     async google() {
       const { error } = await getAuth().signInWithOAuth({

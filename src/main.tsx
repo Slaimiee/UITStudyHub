@@ -63,6 +63,8 @@ const paths = {
   cpu: "M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22",
   check: "M4 12L9 17 20 6",
   chev: "M9 6L15 12 9 18",
+  groups:
+    "M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a8 7 0 0 1 16 0M18 5a4 4 0 0 1 0 7M19 15q4 1 4 6",
   account: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
   layers: "M2 7L12 2 22 7 12 12ZM2 12L12 17 22 12M2 17L12 22 22 17",
   eye: "M2 12Q12 -3 22 12Q12 27 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
@@ -118,6 +120,7 @@ type Page =
   | "wrong"
   | "quiz"
   | "backup"
+  | "groups"
   | "account"
   | "archives";
 function App() {
@@ -126,7 +129,19 @@ function App() {
   const returning =
     /[?&](code|error)=/.test(location.search) ||
     location.hash.startsWith("#error=");
-  const [accountOpened, openAccount] = useState(returning);
+  const [avatar, setAvatar] = useState("");
+  const [accountOpened, openAccount] = useState(() => {
+    try {
+      return (
+        returning ||
+        !!sessionStorage.getItem(
+          "uit-auth-" + new URL(import.meta.env.VITE_SUPABASE_URL).hostname,
+        )
+      );
+    } catch {
+      return returning;
+    }
+  });
   const [page, setPage] = useState<Page>(returning ? "account" : "home");
   const [source, setSource] = useState<{ id: string; page?: number }>({
     id: "",
@@ -209,7 +224,7 @@ function App() {
   const wrong = mistakes(lib);
   const latestCourse = latest && courseFor(lib, latest);
   function go(dest: Page, message = "") {
-    if (dest === "account") openAccount(true);
+    if (["account", "backup", "groups"].includes(dest)) openAccount(true);
     setPage(dest);
     bump((v) => v + 1);
     setModal(null);
@@ -397,6 +412,13 @@ function App() {
         <nav aria-label="Chính">
           {nav}
           <button
+            className={page === "groups" ? "on" : ""}
+            onClick={() => go("groups")}
+          >
+            <Icon name="groups" />
+            Nhóm học tập
+          </button>
+          <button
             className={page === "knowledge" ? "on" : ""}
             onClick={() => go("knowledge")}
           >
@@ -422,27 +444,29 @@ function App() {
           <div className="phone">{brand}</div>
           <div className="desk sub">
             Sổ tay cá nhân　/{"　"}
-            {page === "account"
-              ? "Tài khoản"
-              : page === "knowledge"
-                ? "Tra cứu"
-                : page === "practice"
-                  ? "Ôn tập"
-                  : page === "reports"
-                    ? "Báo cáo"
-                    : page === "shelf"
-                      ? "Thư viện"
-                      : page === "exams"
-                        ? "Ngân hàng đề"
-                        : page === "home"
-                          ? "Hôm nay"
-                          : page === "wrong"
-                            ? "Sổ sai"
-                            : page === "backup"
-                              ? "Dữ liệu"
-                              : page === "archives"
-                                ? "Lưu trữ"
-                                : course?.code || "Bài học"}
+            {page === "groups"
+              ? "Nhóm học tập"
+              : page === "account"
+                ? "Tài khoản"
+                : page === "knowledge"
+                  ? "Tra cứu"
+                  : page === "practice"
+                    ? "Ôn tập"
+                    : page === "reports"
+                      ? "Báo cáo"
+                      : page === "shelf"
+                        ? "Thư viện"
+                        : page === "exams"
+                          ? "Ngân hàng đề"
+                          : page === "home"
+                            ? "Hôm nay"
+                            : page === "wrong"
+                              ? "Sổ sai"
+                              : page === "backup"
+                                ? "Dữ liệu"
+                                : page === "archives"
+                                  ? "Lưu trữ"
+                                  : course?.code || "Bài học"}
           </div>
           <div className="row">
             <Suspense fallback={null}>
@@ -465,7 +489,19 @@ function App() {
               aria-current={page === "account" ? "page" : undefined}
               onClick={() => go("account")}
             >
-              <Icon name="account" />
+              {avatar ? (
+                <img
+                  src={avatar}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  width="30"
+                  height="30"
+                  style={{ borderRadius: "50%" }}
+                  onError={() => setAvatar("")}
+                />
+              ) : (
+                <Icon name="account" />
+              )}
             </button>
           </div>
         </header>
@@ -1087,9 +1123,18 @@ function App() {
             </div>
           )}
           {accountOpened && (
-            <Suspense fallback={<p role="status">Đang mở tài khoản…</p>}>
+            <Suspense
+              fallback={
+                page === "account" ? (
+                  <p role="status">Đang mở tài khoản…</p>
+                ) : null
+              }
+            >
               <CloudPanel
-                active={page === "account"}
+                view={page}
+                onAvatar={setAvatar}
+                openAccount={() => go("account")}
+                openGroups={() => go("groups")}
                 onOffline={() => go("home")}
                 data={lib}
                 replace={transact}

@@ -150,7 +150,7 @@ test("đổi mã Google lấy phiên và đọc tên từ metadata", async () =>
       "sb_publishable_mock",
       "https://api.example.invalid",
     );
-    expect(await client.resume("qa-code")).toEqual({
+    expect(await client.resume("qa-code")).toMatchObject({
       id: "qa",
       fullName: "An",
       email: "qa@example.invalid",
@@ -159,5 +159,41 @@ test("đổi mã Google lấy phiên và đọc tên từ metadata", async () =>
     expect(client.token()).toBe("test-access");
   } finally {
     Reflect.deleteProperty(auth, "exchangeCodeForSession");
+  }
+});
+test("bảo mật hồ sơ: không gửi mật khẩu nếu thiếu mã, báo lỗi Supabase", async () => {
+  const updateUser = vi.fn().mockResolvedValue({ error: null });
+  const reauthenticate = vi
+    .fn()
+    .mockResolvedValue({ error: new Error("rate limit") });
+  Object.assign(auth, { updateUser, reauthenticate });
+  try {
+    const client = createCloudClient(
+      "https://auth.example.invalid",
+      "sb_publishable_mock",
+      "https://api.example.invalid",
+    );
+    await client.signIn("test@example.invalid", "mock");
+    await expect(client.sendCode()).rejects.toThrow("rate limit");
+    await expect(client.password("example-only", " ")).rejects.toThrow();
+    expect(updateUser).not.toHaveBeenCalled();
+    updateUser.mockResolvedValueOnce({
+      error: new Error("incorrect password"),
+    });
+    await expect(
+      client.password("example-only", "123456", "old-mock"),
+    ).rejects.toThrow("incorrect password");
+    expect(updateUser).toHaveBeenCalledWith({
+      password: "example-only",
+      nonce: "123456",
+      current_password: "old-mock",
+    });
+    await client.rename(" An ");
+    expect(updateUser).toHaveBeenLastCalledWith({
+      data: { study_name: "An", full_name: "An" },
+    });
+  } finally {
+    Reflect.deleteProperty(auth, "updateUser");
+    Reflect.deleteProperty(auth, "reauthenticate");
   }
 });
