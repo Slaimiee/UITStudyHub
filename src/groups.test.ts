@@ -143,3 +143,33 @@ test("Báo cáo ẩn ngay, chỉ chủ được khôi phục hoặc gỡ", async
     ).rows,
   ).toEqual([{ outcome: "removed" }]);
 });
+test("Thu hồi quyền sửa loại đề xuất cũ, mời lại không khôi phục quyền cũ", async () => {
+  const id = await publish();
+  const independent = await publish();
+  await join(id, editor);
+  await join(independent, editor);
+  await rpc(editor, "propose", { id, base: 1, body: "Chưa duyệt" });
+  const { edits, passes } = await rpc(owner, "read", { id });
+  await expect(
+    rpc(owner, "revoke", { id: independent, item: passes[0].id }),
+  ).rejects.toThrow("denied");
+  await rpc(owner, "revoke", { id, item: passes[0].id });
+  expect(await rpc(editor, "list")).not.toContainEqual(
+    expect.objectContaining({ id }),
+  );
+  expect(await rpc(editor, "read", { id: independent })).toMatchObject({
+    body: "Bản đầu",
+  });
+  await expect(
+    rpc(editor, "propose", { id, base: 1, body: "Sau thu hồi" }),
+  ).rejects.toThrow("denied");
+  await join(id, editor, "viewer");
+  expect((await rpc(owner, "read", { id })).edits).toEqual([]);
+  await expect(
+    rpc(owner, "approve", { id, item: edits[0].id }),
+  ).rejects.toThrow();
+  expect((await rpc(editor, "read", { id })).body).toBe("Bản đầu");
+  await expect(
+    rpc(editor, "propose", { id, base: 1, body: "Quyền đọc" }),
+  ).rejects.toThrow("denied");
+});

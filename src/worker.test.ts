@@ -1,15 +1,17 @@
+import { PGlite } from "@electric-sql/pglite";
+import migration from "../supabase/migrations/20261217000100_private_library.sql?raw";
 import { afterEach, expect, test, vi } from "vitest";
 import worker, { type Env } from "../cloud/worker";
 import { blank } from "./study";
 import { bucketLimit, fileLimit } from "./resources";
 
-const owner = "owner",
+const owner = "00000000-0000-4000-8000-000000000001",
   origin = "https://study.invalid";
 const hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 const path = "/files/" + hash;
 afterEach(() => vi.unstubAllGlobals());
 
-function fixture() {
+function fixture(db?: PGlite) {
   const store = new Map<string, Blob>();
   const backend = vi.fn(async (input: URL, init: RequestInit) => {
     const headers = new Headers(init.headers);
@@ -24,6 +26,21 @@ function fixture() {
       throw Error("auth");
     const payload = JSON.parse(String(init.body));
     if (payload.p_owner !== owner) throw Error("owner");
+    if (db) {
+      const result = input.pathname.endsWith("studyhub_read")
+        ? await db.query<{ v: unknown }>("select public.studyhub_read($1) v", [
+            payload.p_owner,
+          ])
+        : await db.query<{ v: unknown }>(
+            "select public.studyhub_save($1,$2,$3) v",
+            [
+              payload.p_owner,
+              payload.p_expected,
+              JSON.stringify(payload.p_data),
+            ],
+          );
+      return Response.json(result.rows[0].v);
+    }
     if (input.pathname.endsWith("studyhub_read"))
       return Response.json({ revision: 0, data: null });
     return Response.json({ revision: payload.p_expected === 0 ? 1 : null });
@@ -89,7 +106,7 @@ function fixture() {
       }),
       env,
     );
-  return { store, send, backend };
+  return { store, send, backend, bucket: env.BUCKET };
 }
 test("CORS chính xác, xác thực máy chủ và chỉ chủ sở hữu", async () => {
   const { send, backend } = fixture();
@@ -157,9 +174,8 @@ test("giữ khóa khi tải đồng thời, đếm cả tệp mồ côi qua nhi�
   expect(store.has(lock)).toBe(false);
   expect(store.has(owner + "/" + hash)).toBe(false);
 });
-test("không chốt metadata nếu thiếu tệp hoặc kích thước lệch", async () => {
-  const { send, store } = fixture();
-  const data = {
+function withDocument() {
+  return {
     ...blank,
     courses: [
       {
@@ -192,6 +208,10 @@ test("không chốt metadata nếu thiếu tệp hoặc kích thước lệch", 
       },
     ],
   };
+}
+test("không chốt metadata nếu thiếu tệp hoặc kích thước lệch", async () => {
+  const { send, store } = fixture();
+  const data = withDocument();
   const save = () =>
     send("PUT", "/state", JSON.stringify({ expected: 0, data }));
   expect((await save()).status).toBe(422);
@@ -200,3 +220,70 @@ test("không chốt metadata nếu thiếu tệp hoặc kích thước lệch", 
   store.set(owner + "/" + hash, new Blob(["abc"]));
   expect((await save()).status).toBe(200);
 });
+
+test("khóa tải thật sự chặn yêu cầu đang chồng lấn và mở lại sau lỗi", async () => {
+  const { bucket, send, store } = fixture();
+  let nested = 0;
+  const head = bucket.head;
+  vi.spyOn(bucket, "head").mockImplementationOnce(async (key) => {
+    nested = (await send("PUT", path, "abc")).status;
+    expect(store.has(owner + "/.upload-lock")).toBe(true);
+    return head(key);
+  });
+  expect((await send("PUT", path, "abc")).ok).toBe(true);
+  expect(nested).toBe(423);
+  vi.spyOn(bucket, "head").mockRejectedValueOnce(Error("storage unavailable"));
+  expect((await send("PUT", path, "abc")).status).toBe(502);
+  expect(store.has(owner + "/.upload-lock")).toBe(false);
+  expect((await send("PUT", path, "abc")).ok).toBe(true);
+});
+
+test("Worker và PostgreSQL khôi phục tài liệu, chặn tài khoản khác và hai lần ghi cùng phiên bản", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role;
+ create schema auth; create table auth.users(id uuid primary key);
+ insert into auth.users values ('${owner}');`);
+    await db.exec(migration);
+    await db.exec("set role service_role");
+    const { send, backend, store } = fixture(db);
+    const doc = withDocument();
+    const save = (expected: number, data: unknown) =>
+      send("PUT", "/state", JSON.stringify({ expected, data }));
+    expect((await send("PUT", path, "abc")).ok).toBe(true);
+    expect((await save(0, doc)).ok).toBe(true);
+    const snapshot = await (await send("GET")).json();
+    expect(snapshot).toEqual({ revision: 1, data: doc });
+    backend.mockClear();
+    for (const route of [path, "/state"]) {
+      for (const method of ["GET", "PUT"]) {
+        const r = await send(
+          method,
+          route,
+          method === "GET" ? undefined : "abc",
+          { Authorization: "Bearer other" },
+        );
+        expect(r.status).toBe(403);
+        expect(r.headers.get("Cache-Control")).toContain("no-store");
+      }
+    }
+    expect(
+      backend.mock.calls.every(([url]) => url.pathname === "/auth/v1/user"),
+    ).toBe(true);
+    expect([...store.keys()]).toEqual([owner + "/" + hash]);
+    const attempts = await Promise.all([save(1, blank), save(1, doc)]);
+    expect(attempts.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await (await send("GET")).json()).toEqual({
+      revision: 2,
+      data: attempts[0].ok ? blank : doc,
+    });
+    expect((await save(2, snapshot.data)).ok).toBe(true);
+    expect(await (await send("GET")).json()).toEqual({
+      revision: 3,
+      data: doc,
+    });
+    expect(await (await send("GET", path)).text()).toBe("abc");
+  } finally {
+    await db.close();
+  }
+}, 60000);
