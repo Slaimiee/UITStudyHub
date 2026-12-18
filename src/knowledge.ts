@@ -1,11 +1,44 @@
+import type { Library } from "./study";
+
 export type Passage = {
   kind: "note" | "pdf";
   id: string;
   title: string;
   page?: number;
+  hash?: string;
   text: string;
 };
 export type Citation = Passage & { start: number; end: number; quote: string };
+export function currentCitations(
+  hits: Citation[],
+  data: Library,
+  course: string,
+  selected: string[],
+) {
+  const current = data.courses.find((c) => !c.archived && c.id === course);
+  if (!current) return [];
+  return hits.filter((h) =>
+    h.kind === "note"
+      ? selected.includes("n:" + h.id) &&
+        data.notes.some(
+          (n) =>
+            n.id === h.id &&
+            n.body === h.text &&
+            n.title === h.title &&
+            current.chapters.some((ch) => ch.id === n.chapter),
+        )
+      : selected.includes("p:" + h.id) &&
+        !!h.hash &&
+        data.docs.some(
+          (d) =>
+            d.id === h.id &&
+            d.type === "PDF" &&
+            d.course === course &&
+            d.title === h.title &&
+            d.hash === h.hash,
+        ),
+  );
+}
 export const localBudget = 5;
 export const maxPages = 300;
 const fold = (s: string) =>
@@ -124,4 +157,17 @@ export async function rerank(
   } finally {
     session.destroy();
   }
+}
+
+export async function rankWithFallback(
+  query: string,
+  hits: Citation[],
+  consent: boolean,
+  used: number,
+  model = localModel(),
+) {
+  const ordered = consent
+    ? await rerank(query, hits, used, model).catch(() => null)
+    : null;
+  return { result: ordered ?? hits, reordered: !!ordered };
 }

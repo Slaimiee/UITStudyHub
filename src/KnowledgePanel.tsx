@@ -4,7 +4,8 @@ import type { Library, Lesson } from "./study";
 import {
   localModel,
   rank,
-  rerank,
+  currentCitations,
+  rankWithFallback,
   unsafe,
   localBudget,
   maxPages,
@@ -30,11 +31,12 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
   const [consent, opt] = useState(false);
   const [ready, setReady] = useState(false);
   const job = useRef(0);
+  const visible = currentCitations(hits, data, course, selected);
   const current = courses.find((c) => c.id === course);
   const notes = data.notes.filter((n) =>
     current?.chapters.some((h) => h.id === n.chapter),
   );
-  const docs = data.docs.filter((d) => d.course === course);
+  const docs = data.docs.filter((d) => current && d.course === course);
   const pdfs = docs.filter((d) => d.type === "PDF" && d.hash);
   const notebook = docs.find(
     (d) =>
@@ -53,6 +55,9 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
     setStatus("");
     setBusy(false);
   }
+  useEffect(() => {
+    reset();
+  }, [data.notes, data.docs, data.courses]);
   useEffect(() => {
     let alive = true;
     const model = localModel();
@@ -122,6 +127,7 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
             input.push({
               kind: "pdf",
               id: doc.id,
+              hash: doc.hash,
               page,
               title: doc.title,
               text,
@@ -140,10 +146,10 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
       if (ranked.length && consent && ready && used < localBudget) {
         const attempt = used++;
         setStatus("Đang xếp hạng trên thiết bị…");
-        const ordered = await rerank(query, ranked, attempt).catch(() => null);
+        const ordered = await rankWithFallback(query, ranked, consent, attempt);
         if (id !== job.current) return;
-        if (ordered) {
-          result = ordered;
+        result = ordered.result;
+        if (ordered.reordered) {
           mode = "AI trên máy đã sắp thứ tự đoạn trích.";
         } else
           mode = "AI không trả về thứ tự hợp lệ. Đang dùng kết quả từ khóa.";
@@ -292,7 +298,7 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
             )}
           </form>
           <p role="status">{status}</p>
-          {hits.map((hit, i) => (
+          {visible.map((hit, i) => (
             <article className="tile stack" key={i}>
               <h2>
                 {i + 1}. {hit.title}

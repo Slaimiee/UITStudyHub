@@ -118,3 +118,91 @@ test("không tải mô hình, không vượt trần, hủy phiên ngay khi xong"
   expect(await rerank("SQL", hits, 0, model)).toEqual(hits);
   expect(destroy).toHaveBeenCalledTimes(1);
 });
+import { blank } from "./study";
+import { withSamples } from "./samples";
+import { currentCitations, rankWithFallback } from "./knowledge";
+
+test("ẩn trích dẫn đã bỏ chọn, thay đổi, xóa, lưu trữ hoặc thuộc lớp khác", () => {
+  const data = withSamples(blank),
+    [course, other] = data.courses;
+  const n = data.notes.find(
+    (n) =>
+      course.chapters.some((ch) => ch.id === n.chapter) &&
+      n.body.includes("HAVING"),
+  )!;
+  const hits = rank("HAVING", [{ ...note(n.body), title: n.title, id: n.id }]);
+  const keys = ["n:" + n.id];
+  expect(hits.length).toBeGreaterThan(0);
+  expect(currentCitations(hits, data, course.id, keys)).toEqual(hits);
+  expect(currentCitations(hits, data, course.id, [])).toEqual([]);
+  expect(currentCitations(hits, data, other.id, keys)).toEqual([]);
+  expect(
+    currentCitations(
+      hits,
+      { ...data, courses: [{ ...course, archived: true }] },
+      course.id,
+      keys,
+    ),
+  ).toEqual([]);
+  expect(
+    currentCitations(hits, { ...data, notes: [] }, course.id, keys),
+  ).toEqual([]);
+  expect(
+    currentCitations(
+      hits,
+      { ...data, notes: [{ ...n, body: n.body + " mới" }] },
+      course.id,
+      keys,
+    ),
+  ).toEqual([]);
+});
+test("ẩn PDF trùng mã bị thay nội dung hoặc chuyển môn", () => {
+  const data = withSamples(blank),
+    [course, other] = data.courses;
+  const doc = {
+    id: "pdf",
+    title: "Lý thuyết",
+    course: course.id,
+    hash: "a".repeat(64),
+    type: "PDF" as const,
+    lesson: "",
+    source: "QA",
+    rights: "Cá nhân" as const,
+    size: 120,
+    name: "qa.pdf",
+    url: "",
+    page: 1,
+    start: 0,
+    end: 0,
+    resume: 0,
+    memo: "",
+  };
+  const hits = rank("HAVING", [
+    { ...doc, kind: "pdf", page: 9, text: "Trang in 4. HAVING lọc nhóm." },
+  ]);
+  const visible = (docs: typeof data.docs) =>
+    currentCitations(hits, { ...data, docs }, course.id, ["p:pdf"]);
+  expect(visible([doc])[0].page).toBe(9);
+  expect(visible([])).toEqual([]);
+  expect(visible([{ ...doc, hash: "b".repeat(64) }])).toEqual([]);
+  expect(visible([{ ...doc, course: other.id }])).toEqual([]);
+});
+test("không gọi mô hình trước khi đồng ý, giữ kết quả gốc nếu lỗi 429", async () => {
+  const hits = rank("SQL", [note("SQL truy vấn dữ liệu.")]);
+  const destroy = vi.fn(),
+    prompt = vi.fn(async () => {
+      throw Error("429");
+    });
+  const model = {
+    availability: vi.fn(async () => "available"),
+    create: vi.fn(async () => ({ destroy, prompt })),
+  };
+  const fallback = { result: hits, reordered: false };
+  expect(await rankWithFallback("SQL", hits, false, 0, model)).toEqual(
+    fallback,
+  );
+  expect(model.create).not.toHaveBeenCalled();
+  expect(await rankWithFallback("SQL", hits, true, 0, model)).toEqual(fallback);
+  expect(prompt).toHaveBeenCalledTimes(1);
+  expect(destroy).toHaveBeenCalledTimes(1);
+});
