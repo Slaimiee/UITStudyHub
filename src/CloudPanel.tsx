@@ -182,6 +182,21 @@ export function CloudPanel({
         );
       }
   }
+  useEffect(
+    () =>
+      client?.watchSession((token) => {
+        if (token) {
+          user((prev) => (prev ? { ...prev, token } : prev));
+          return;
+        }
+        user(undefined);
+        show(undefined);
+        stamp(undefined);
+        ask(undefined);
+        tell("Phiên đã hết hạn. Vui lòng đăng nhập lại.");
+      }),
+    [client],
+  );
   const started = useRef(false);
   useEffect(() => {
     if (started.current || !client) return;
@@ -232,6 +247,17 @@ export function CloudPanel({
         message={message}
         onOffline={onOffline}
         clear={() => tell("")}
+        recover={
+          client
+            ? (email) =>
+                void act(async () => {
+                  await client.recover(email);
+                  tell(
+                    "Nếu email khớp tài khoản, bạn sẽ nhận được liên kết khôi phục. Kiểm tra cả thư rác.",
+                  );
+                })
+            : undefined
+        }
         google={client ? () => void act(() => client.google()) : undefined}
         signIn={
           client
@@ -248,7 +274,7 @@ export function CloudPanel({
     return (
       <section className="tile stack">
         <h1>Nhóm học tập</h1>
-        <GroupsPanel key={account.id} data={data} token={client.token()} />
+        <GroupsPanel key={account.id} data={data} token={account.token} />
       </section>
     );
   if (view === "account")

@@ -56,7 +56,7 @@ export function Profile({
     : "Thiết lập / đổi mật khẩu";
   return (
     <section className="tile reader stack profilePage">
-      <h1>Trang cá nhân</h1>
+      <h1>{client.isRecovery() ? "Đặt lại mật khẩu" : "Trang cá nhân"}</h1>
       <div className="profileHero">
         {account.avatar && !failed ? (
           <img
@@ -246,7 +246,7 @@ export function Profile({
                     />
                   </label>
                 )}
-                {account.emailLogin && (
+                {account.emailLogin && !client.isRecovery() && (
                   <label>
                     Mật khẩu hiện tại
                     <input

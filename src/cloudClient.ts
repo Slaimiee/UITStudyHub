@@ -16,6 +16,9 @@ export type Identity = {
 export interface CloudClient {
   rename(name: string): Promise<string>;
   linkVerified(): boolean;
+  recover(email: string): Promise<void>;
+  isRecovery(): boolean;
+  watchSession(listener: (token: string | null) => void): () => void;
   sendCode(): Promise<void>;
   password(next: string, nonce: string, current?: string): Promise<void>;
   google(): Promise<void>;
@@ -111,7 +114,7 @@ export function createCloudClient(
         storage:
           typeof window === "undefined" ? undefined : window.sessionStorage,
         persistSession: typeof window !== "undefined",
-        autoRefreshToken: false,
+        autoRefreshToken: typeof window !== "undefined",
         detectSessionInUrl: false,
       },
     }).auth;
@@ -147,6 +150,7 @@ export function createCloudClient(
     }
   }
   let verifiedUntil = 0;
+  let recovery = false;
   let epoch = 0;
   let bearer = "";
   function getAuth() {
@@ -155,6 +159,7 @@ export function createCloudClient(
   function accept(session: Session, gen: number) {
     if (gen !== epoch) throw Error(expired);
 
+    recovery = false;
     bearer = session.access_token;
     identity = { id: session.user.id, email: session.user.email ?? "" };
     challenge = undefined;
@@ -259,6 +264,52 @@ export function createCloudClient(
       if (error) throw error;
       return value;
     },
+    watchSession(listener) {
+      const {
+        data: { subscription },
+      } = getAuth().onAuthStateChange((event, session) => {
+        if (!identity) return;
+        if (
+          event === "SIGNED_OUT" ||
+          (event === "TOKEN_REFRESHED" && session?.user.id !== identity.id)
+        ) {
+          epoch++;
+          bearer = "";
+          identity = undefined;
+          challenge = undefined;
+          verifiedUntil = 0;
+          recovery = false;
+          listener(null);
+        } else if (event === "TOKEN_REFRESHED" && session) {
+          bearer = session.access_token;
+          listener(bearer);
+        }
+      });
+      return () => subscription.unsubscribe();
+    },
+    isRecovery() {
+      return recovery && verifiedUntil > Date.now();
+    },
+    async recover(email) {
+      const address = email.trim().toLowerCase();
+      if (!address || bearer) throw Error(invalid);
+      clearLink();
+      const { error } = await makeLinkAuth().resetPasswordForEmail(address, {
+        redirectTo: window.location.origin + "/",
+      });
+      if (error) throw error;
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(address),
+      );
+      localStorage.setItem(
+        linkKey,
+        JSON.stringify({
+          emailHash: Array.from(new Uint8Array(hash)).join("-"),
+          until: Date.now() + 900000,
+        }),
+      );
+    },
     linkVerified() {
       return verifiedUntil > Date.now();
     },
@@ -361,13 +412,32 @@ export function createCloudClient(
         localStorage.getItem(linkKey)
       ) {
         const pending = JSON.parse(localStorage.getItem(linkKey)!);
-        if (!pending.id || !(pending.until > Date.now())) {
+        if (
+          (!pending.id && !pending.emailHash) ||
+          !(pending.until > Date.now())
+        ) {
           clearLink();
           throw Error(expired);
         }
         const verified = await makeLinkAuth().exchangeCodeForSession(code);
         clearLink();
         const session = verified.data.session;
+        const reset = !!pending.emailHash;
+        if (reset) {
+          if (
+            !session?.user.email ||
+            !("redirectType" in verified.data) ||
+            verified.data.redirectType !== "recovery"
+          )
+            throw Error(invalid);
+          const hash = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(session.user.email.trim().toLowerCase()),
+          );
+          if (Array.from(new Uint8Array(hash)).join("-") !== pending.emailHash)
+            throw Error(invalid);
+          pending.id = session.user.id;
+        }
         if (
           verified.error ||
           !session ||
@@ -386,6 +456,7 @@ export function createCloudClient(
         )
           throw Error(expired);
         const profile = accept(stored.data.session, gen);
+        recovery = reset;
         verifiedUntil = Date.now() + 300000;
         return profile;
       }

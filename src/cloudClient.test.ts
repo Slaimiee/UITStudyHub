@@ -232,3 +232,85 @@ test("mã sai, mã khác người dùng và mã dùng lại đều bị chặn t
     for (const key of Object.keys(extra)) Reflect.deleteProperty(auth, key);
   }
 });
+
+test("khôi phục mật khẩu chỉ qua liên kết đúng loại, email và còn hạn", async () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("window", { location: { origin: "https://example.invalid" } });
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => storage.get(k),
+    setItem: (k: string, v: string) => storage.set(k, v),
+    removeItem: (k: string) => storage.delete(k),
+  });
+  const session = {
+    user: { id: "test", email: "test@example.invalid" },
+    access_token: "a",
+    refresh_token: "r",
+  };
+  const extra = {
+    resetPasswordForEmail: vi.fn().mockResolvedValue({ error: null }),
+    exchangeCodeForSession: vi
+      .fn()
+      .mockResolvedValueOnce({ data: { session, redirectType: null } })
+      .mockResolvedValue({ data: { session, redirectType: "recovery" } }),
+    setSession: vi.fn().mockResolvedValue({ data: { session } }),
+    updateUser: vi.fn().mockResolvedValue({ data: { user: session.user } }),
+  };
+  Object.assign(auth, extra);
+  try {
+    const client = createCloudClient(
+      "https://auth.example.invalid",
+      "sb_publishable_mock",
+      "https://api.example.invalid",
+    );
+    await client.recover("test@example.invalid");
+    await expect(client.resume("wrong-type")).rejects.toThrow();
+    await client.recover("other@example.invalid");
+    await expect(client.resume("wrong-address")).rejects.toThrow();
+    await client.recover("test@example.invalid");
+    vi.spyOn(Date, "now").mockReturnValueOnce(Date.now() + 901000);
+    await expect(client.resume("expired")).rejects.toThrow();
+    expect(extra.setSession).not.toHaveBeenCalled();
+    await client.recover(" Test@Example.invalid ");
+    expect(extra.resetPasswordForEmail).toHaveBeenLastCalledWith(
+      session.user.email,
+      { redirectTo: "https://example.invalid/" },
+    );
+    expect(JSON.stringify([...storage])).not.toContain("test@example.invalid");
+    await client.resume("valid");
+    expect(client.isRecovery()).toBe(true);
+    await client.password("mock-password", "");
+    expect(client.isRecovery()).toBe(false);
+    await expect(client.password("mock-password", "")).rejects.toThrow();
+    expect(extra.updateUser).toHaveBeenCalledTimes(1);
+  } finally {
+    for (const k of Object.keys(extra)) Reflect.deleteProperty(auth, k);
+  }
+});
+
+test("thay token khi gia hạn, xóa quyền sau khi Supabase hủy phiên", async () => {
+  const unsubscribe = vi.fn();
+  const subscribe = vi
+    .fn()
+    .mockReturnValue({ data: { subscription: { unsubscribe } } });
+  Object.assign(auth, { onAuthStateChange: subscribe });
+  try {
+    const client = createCloudClient(
+      "https://auth.example.invalid",
+      "sb_publishable_mock",
+      "https://api.example.invalid",
+    );
+    const listener = vi.fn(),
+      stop = client.watchSession(listener);
+    await client.signIn("test@example.invalid", "mock");
+    const dispatch = subscribe.mock.calls[0][0];
+    dispatch("TOKEN_REFRESHED", { user: { id: "test" }, access_token: "new" });
+    expect(client.token()).toBe("new");
+    dispatch("SIGNED_OUT", null);
+    expect(listener).toHaveBeenLastCalledWith(null);
+    expect(() => client.token()).toThrow();
+    stop();
+    expect(unsubscribe).toHaveBeenCalled();
+  } finally {
+    Reflect.deleteProperty(auth, "onAuthStateChange");
+  }
+});

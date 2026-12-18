@@ -7,6 +7,7 @@ type Props = {
   busy: boolean;
   message: string;
   google?: () => void;
+  recover?: (email: string) => void;
   signIn?: (email: string, password: string) => void;
 };
 
@@ -49,19 +50,25 @@ export function AuthPanel({
   busy,
   onOffline,
   google,
+  recover,
   signIn,
   message,
   clear,
 }: Props) {
+  const [forgot, setForgot] = useState(false);
   const [signup, setSignup] = useState(false);
   const [notice, notify] = useState("");
   const disabled = signup || !signIn;
-  const heading = signup ? "Đăng ký" : "Đăng nhập";
+  const heading = forgot
+    ? "Khôi phục mật khẩu"
+    : signup
+      ? "Đăng ký"
+      : "Đăng nhập";
   const info = signup
     ? "Chưa mở đăng ký bằng email. Chỉ dùng dữ liệu thử, không nhập mật khẩu thật."
     : "Chưa cấu hình đăng nhập. Chỉ dùng dữ liệu thử, không nhập mật khẩu thật.";
   function switchMode(next: boolean) {
-    if (next === signup) return;
+    setForgot(false);
     clear();
     notify("");
     setSignup(next);
@@ -115,11 +122,19 @@ export function AuthPanel({
             Đăng ký
           </button>
         </div>
-        <h2>{signup ? "Tạo tài khoản" : "Đăng nhập bằng email"}</h2>
+        <h2>
+          {forgot
+            ? "Khôi phục mật khẩu"
+            : signup
+              ? "Tạo tài khoản"
+              : "Đăng nhập bằng email"}
+        </h2>
         <p className="sub">
-          {disabled
-            ? info
-            : "Chỉ dùng trên thiết bị cá nhân. Đăng xuất không xóa dữ liệu đã lưu trên máy."}
+          {forgot
+            ? "Nhập email tài khoản UITStudyHub. Mở liên kết trong cùng trình duyệt trong vòng 15 phút."
+            : disabled
+              ? info
+              : "Chỉ dùng trên thiết bị cá nhân. Đăng xuất không xóa dữ liệu đã lưu trên máy."}
         </p>
         <form
           className="authForm"
@@ -130,6 +145,11 @@ export function AuthPanel({
             e.preventDefault();
             if (busy) return;
             const f = new FormData(e.currentTarget);
+            if (forgot) {
+              notify("");
+              recover?.(String(f.get("email")));
+              return;
+            }
             if (signup && f.get("password") !== f.get("confirmation")) {
               notify("Mật khẩu xác nhận chưa khớp.");
               e.currentTarget
@@ -151,7 +171,7 @@ export function AuthPanel({
             signIn(String(f.get("email")).trim(), String(f.get("password")));
           }}
         >
-          <fieldset disabled={busy}>
+          <fieldset disabled={busy || disabled}>
             <label>
               Email
               <input
@@ -164,40 +184,54 @@ export function AuthPanel({
                 spellCheck={false}
               />
             </label>
-            <Secret signup={signup} />
-            {signup ? (
-              <Secret signup repeat />
+            {forgot ? (
+              <>
+                <button className="primary" type="submit">
+                  Gửi liên kết khôi phục
+                </button>
+                <button type="button" onClick={() => switchMode(false)}>
+                  Quay lại đăng nhập
+                </button>
+              </>
             ) : (
-              <button
-                className="authForgot"
-                type="button"
-                onClick={() =>
-                  notify(
-                    "Chưa hỗ trợ đặt lại mật khẩu. Không có email nào được gửi.",
-                  )
-                }
-              >
-                Quên mật khẩu?
-              </button>
+              <>
+                <Secret signup={signup} />
+                {signup ? (
+                  <Secret signup repeat />
+                ) : (
+                  <button
+                    className="authForgot"
+                    type="button"
+                    disabled={!recover}
+                    onClick={() => {
+                      clear();
+                      notify("");
+                      setForgot(true);
+                    }}
+                  >
+                    Quên mật khẩu?
+                  </button>
+                )}
+                <button type="submit" className="primary">
+                  {busy
+                    ? "Đang đăng nhập…"
+                    : signup
+                      ? "Tạo tài khoản"
+                      : "Đăng nhập bằng email"}
+                </button>
+                <button
+                  className="outline"
+                  type="button"
+                  disabled={!google}
+                  onClick={() => {
+                    notify("");
+                    google?.();
+                  }}
+                >
+                  Tiếp tục với Google
+                </button>
+              </>
             )}
-            <button type="submit" className="primary">
-              {busy
-                ? "Đang đăng nhập…"
-                : signup
-                  ? "Tạo tài khoản"
-                  : "Đăng nhập bằng email"}
-            </button>
-            <button
-              className="outline"
-              type="button"
-              disabled={!google}
-              onClick={() => {
-                notify("");
-                google?.();
-              }}
-            >
-              Tiếp tục với Google
-            </button>
           </fieldset>
         </form>
         <div role="status" className="authStatus">
