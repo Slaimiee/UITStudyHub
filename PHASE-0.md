@@ -606,3 +606,18 @@ Kiểm tra ngày 17/12/2026 gồm build, 27 kiểm thử tự động, chuyển 
 ### Lộ trình mở rộng sau 5.0
 
 5.5 tách Supabase sang tổ chức riêng, dùng một Worker với R2 riêng tư và đăng nhập tự nguyện. Không dùng tổ chức của ứng dụng khác. Dừng khi cần thẻ hoặc phát sinh phí. Kiểm tra xung đột phiên bản trước khi gửi. Tiếp theo là tra cứu theo nguồn (6), nhóm (7), củng cố (8), hoàn thiện trải nghiệm (8.5), thử kín và phát hành (9), bản cài PWA (10). Dữ liệu cá nhân chỉ rời máy sau xác nhận.
+
+<a id="auth-plan"></a>
+
+### Phase 5.5 · Đăng nhập và đăng ký trên website
+
+**Quyết định 18/12/2026.** Đã có biểu mẫu đăng nhập email trong mục Dữ liệu. Lên kế hoạch cho giao diện riêng ngay bây giờ, hoãn tạo tài khoản và thử xác thực thật. Người học không cần vào dashboard Supabase.
+
+| Mốc | Người phụ trách | Công việc và tiêu chí nghiệm thu |
+|---|---|---|
+| AUTH-001 · Giao diện | Codex | Thiết kế hai màn hình Đăng nhập và Đăng ký theo Modern Academic Workspace. Có email, mật khẩu, hiện/ẩn mật khẩu, xác nhận mật khẩu khi đăng ký, quên mật khẩu, tiếp tục với Google và dùng ngoại tuyến. Kiểm tra bàn phím, sáng/tối và bố cục 360, 768, 1440 px. |
+| AUTH-002 · Cấu hình | Chủ dự án | Triển khai Render, cung cấp URL ứng dụng và cấu hình Google OAuth cho đúng dự án UITStudy. Đối chiếu địa chỉ callback của nhà cung cấp và địa chỉ quay về ứng dụng cho môi trường thử và thật. Giữ Client Secret ngoài frontend, Git và chat. |
+| AUTH-003 · Tích hợp sau | Codex | Gọi Supabase Auth từ website cho đăng ký, đăng nhập, xác minh email, đặt lại mật khẩu, Google OAuth và đăng xuất. Xử lý tải, lỗi, hủy OAuth và phiên hết hạn. Khi chưa cấu hình, giải thích trạng thái và cho dùng cục bộ, không giả lập đăng nhập thành công trên bản phát hành. |
+| AUTH-004 · Kiểm thử sau | Codex và chủ dự án | Thử tài khoản mới và cũ, đổi tài khoản, kiểm tra cách ly dữ liệu, chặn truy cập chéo và yêu cầu xác nhận trước khi đồng bộ sổ cục bộ. Chỉ gắn quyền chủ kho R2 sau khi xác minh danh tính. |
+
+AUTH-001 có thể làm độc lập bằng dữ liệu thử. AUTH-003 và AUTH-004 chờ cấu hình và quyết định mở đăng ký. Không tự cấp quyền quản trị hoặc quyền chủ kho cho người đăng ký đầu tiên.
