@@ -80,7 +80,7 @@ export function AuthPanel({ busy, onOffline, signIn, message, clear }: Props) {
             disabled={busy}
             onClick={onOffline}
           >
-            Dùng ngoại tuyến
+            Tiếp tục với tư cách khách
           </button>
         </div>
       </div>
