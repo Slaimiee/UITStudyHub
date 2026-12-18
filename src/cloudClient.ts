@@ -9,7 +9,7 @@ export interface CloudClient {
   signIn(
     email: string,
     password: string,
-  ): Promise<{ id: string; email: string }>;
+  ): Promise<{ id: string; fullName: string; email: string }>;
   logout(): Promise<void>;
   get(): Promise<Remote>;
   push(data: Library, expected: number): Promise<number>;
@@ -173,8 +173,13 @@ export function createCloudClient(
       if (gen !== epoch) throw Error(expired);
       auth = client;
       bearer = signed.data.session.access_token;
+      const meta = signed.data.user.user_metadata;
+      const fullName = [meta?.full_name, meta?.name].find(
+        (value) => typeof value === "string" && value.trim(),
+      );
       return {
         id: signed.data.user.id,
+        fullName: fullName?.trim() ?? "",
         email: signed.data.user.email ?? email.trim(),
       };
     },

@@ -1,9 +1,10 @@
 import { GroupsPanel } from "./GroupsPanel";
 import { AuthPanel } from "./AuthPanel";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createCloudClient, type CloudClient } from "./cloudClient";
 import { type Library, parseLibrary } from "./study";
-import type { Payload } from "./files";
+import { bucketLimit } from "./resources";
+import { formatBytes, local, type Payload } from "./files";
 
 const {
   VITE_SUPABASE_URL: url,
@@ -35,12 +36,52 @@ async function fingerprint(d: Library) {
     ),
   ).join("-");
 }
+function StorageUsage() {
+  const [used, setUsed] = useState<number | null>();
+  useEffect(() => {
+    let active = true;
+    local
+      .list()
+      .then((files) => {
+        if (active) setUsed(files.reduce((sum, file) => sum + file.size, 0));
+      })
+      .catch(() => {
+        if (active) setUsed(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return (
+    <div className="profileUsage">
+      <strong>Dung lượng tệp trên trình duyệt này</strong>
+      {typeof used === "number" ? (
+        <>
+          <span>
+            {formatBytes(used)} / {formatBytes(bucketLimit)}
+          </span>
+          <progress
+            aria-label="Dung lượng tệp đã dùng"
+            value={used}
+            max={bucketLimit}
+          />
+        </>
+      ) : (
+        <span>
+          {used === null ? "Không đọc được dung lượng" : "Đang tính…"}
+        </span>
+      )}
+    </div>
+  );
+}
 export function CloudPanel({
+  active,
   data,
   disabled,
   replace,
   onOffline,
 }: {
+  active: boolean;
   data: Library;
   disabled: boolean;
   replace: (next: Library, files: Payload[]) => Promise<void>;
@@ -57,6 +98,7 @@ export function CloudPanel({
   );
   const [account, user] = useState<{
     id: string;
+    fullName: string;
     email: string;
     token: string;
   }>();
@@ -105,6 +147,7 @@ export function CloudPanel({
     }
   }
   const stale = !!remote?.revision && remote.revision !== base?.revision;
+  if (!active) return null;
   if (!account || !client)
     return (
       <AuthPanel
@@ -141,15 +184,19 @@ export function CloudPanel({
     );
   return (
     <section className="tile reader stack" aria-busy={busy}>
-      <span className="cap">Supabase · Cloudflare R2</span>
-      <h2>Đồng bộ cá nhân</h2>
-      <p>
-        Kho trên máy dùng chung cho trình duyệt này. Đăng xuất không xóa dữ
-        liệu. Chỉ dùng trên thiết bị cá nhân. Rời màn hình này sẽ đóng phiên cục
-        bộ.
-      </p>
+      <h1>Trang cá nhân</h1>
+      <dl className="profileInfo">
+        <dt>Họ tên</dt>
+        <dd>{account.fullName || "Chưa cập nhật"}</dd>
+        <dt>Email</dt>
+        <dd>{account.email}</dd>
+      </dl>
+      <StorageUsage />
       <div className="tools">
-        <strong>{account.email}</strong>
+        <span>
+          Phiên đăng nhập kết thúc khi tải lại hoặc đóng trang. Dữ liệu trên máy
+          vẫn được giữ lại.
+        </span>
         <button
           disabled={busy}
           onClick={() =>
@@ -167,6 +214,7 @@ export function CloudPanel({
           Đăng xuất
         </button>
       </div>
+      <h2>Đồng bộ cá nhân</h2>
       <p>Trên máy · {describe(data)}</p>
       <GroupsPanel key={account.id} data={data} token={account.token} />
       {syncEnabled ? (

@@ -63,6 +63,7 @@ const paths = {
   cpu: "M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22",
   check: "M4 12L9 17 20 6",
   chev: "M9 6L15 12 9 18",
+  account: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
   layers: "M2 7L12 2 22 7 12 12ZM2 12L12 17 22 12M2 17L12 22 22 17",
   eye: "M2 12Q12 -3 22 12Q12 27 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
   more: "M4 6H20M4 12H20M4 18H20",
@@ -117,10 +118,12 @@ type Page =
   | "wrong"
   | "quiz"
   | "backup"
+  | "account"
   | "archives";
 function App() {
   const { data, error, change, saving, flush, transact, importing } =
     useLibrary();
+  const [accountOpened, openAccount] = useState(false);
   const [page, setPage] = useState<Page>("home");
   const [source, setSource] = useState<{ id: string; page?: number }>({
     id: "",
@@ -203,6 +206,7 @@ function App() {
   const wrong = mistakes(lib);
   const latestCourse = latest && courseFor(lib, latest);
   function go(dest: Page, message = "") {
+    if (dest === "account") openAccount(true);
     setPage(dest);
     bump((v) => v + 1);
     setModal(null);
@@ -415,25 +419,27 @@ function App() {
           <div className="phone">{brand}</div>
           <div className="desk sub">
             Sổ tay cá nhân　/{"　"}
-            {page === "knowledge"
-              ? "Tra cứu"
-              : page === "practice"
-                ? "Ôn tập"
-                : page === "reports"
-                  ? "Báo cáo"
-                  : page === "shelf"
-                    ? "Thư viện"
-                    : page === "exams"
-                      ? "Ngân hàng đề"
-                      : page === "home"
-                        ? "Hôm nay"
-                        : page === "wrong"
-                          ? "Sổ sai"
-                          : page === "backup"
-                            ? "Dữ liệu"
-                            : page === "archives"
-                              ? "Lưu trữ"
-                              : course?.code || "Bài học"}
+            {page === "account"
+              ? "Tài khoản"
+              : page === "knowledge"
+                ? "Tra cứu"
+                : page === "practice"
+                  ? "Ôn tập"
+                  : page === "reports"
+                    ? "Báo cáo"
+                    : page === "shelf"
+                      ? "Thư viện"
+                      : page === "exams"
+                        ? "Ngân hàng đề"
+                        : page === "home"
+                          ? "Hôm nay"
+                          : page === "wrong"
+                            ? "Sổ sai"
+                            : page === "backup"
+                              ? "Dữ liệu"
+                              : page === "archives"
+                                ? "Lưu trữ"
+                                : course?.code || "Bài học"}
           </div>
           <div className="row">
             <Suspense fallback={null}>
@@ -450,8 +456,13 @@ function App() {
             >
               <Icon name={night ? "sun" : "moon"} />
             </button>
-            <button aria-label="Môn đã lưu trữ" onClick={() => go("archives")}>
-              <Icon name="layers" />
+            <button
+              aria-label="Tài khoản"
+              title="Tài khoản"
+              aria-current={page === "account" ? "page" : undefined}
+              onClick={() => go("account")}
+            >
+              <Icon name="account" />
             </button>
           </div>
         </header>
@@ -1072,25 +1083,26 @@ function App() {
               )}
             </div>
           )}
-          {page === "backup" && (
-            <>
-              <Suspense fallback={<p>Đang mở đồng bộ…</p>}>
-                <CloudPanel
-                  onOffline={() => go("home")}
-                  data={lib}
-                  replace={transact}
-                  disabled={saving || !!error || !!live}
-                />
-              </Suspense>
-              <Backup
+          {accountOpened && (
+            <Suspense fallback={<p role="status">Đang mở tài khoản…</p>}>
+              <CloudPanel
+                active={page === "account"}
+                onOffline={() => go("home")}
                 data={lib}
-                disabled={saving || !!error}
-                replace={async (next, files) => {
-                  await transact(next, files);
-                  go("home");
-                }}
+                replace={transact}
+                disabled={saving || !!error || !!live}
               />
-            </>
+            </Suspense>
+          )}
+          {page === "backup" && (
+            <Backup
+              data={lib}
+              disabled={saving || !!error}
+              replace={async (next, files) => {
+                await transact(next, files);
+                go("home");
+              }}
+            />
           )}
         </main>
         <nav className="phone dock">{nav}</nav>

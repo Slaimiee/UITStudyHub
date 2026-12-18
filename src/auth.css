@@ -102,3 +102,32 @@
     font-size: 14px;
   }
 }
+
+.profileInfo,
+.profileUsage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 24px;
+  overflow-wrap: anywhere;
+}
+.profileInfo dd {
+  margin: 0;
+  font-weight: 600;
+}
+.profileUsage span {
+  justify-self: end;
+}
+.profileUsage progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--blue);
+}
+@media (max-width: 620px) {
+  .profileUsage {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .profileUsage span {
+    justify-self: start;
+  }
+}

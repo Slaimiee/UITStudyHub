@@ -9,7 +9,11 @@ const auth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(async () => ({
     data: {
       session: { access_token: "fake" },
-      user: { id: "test", email: "test@example.invalid" },
+      user: {
+        user_metadata: { full_name: " Nguyễn An " },
+        id: "test",
+        email: "test@example.invalid",
+      },
     },
   })),
   signOut: vi.fn(async () => ({ error: null })),
@@ -33,7 +37,9 @@ async function fixture() {
     "sb_publishable_mock",
     "https://api.example.invalid/",
   );
-  await client.signIn("test@example.invalid", "mock");
+  expect((await client.signIn("test@example.invalid", "mock")).fullName).toBe(
+    "Nguyễn An",
+  );
   const data = withSamples(blank);
   const blob = new Blob(["%PDF-example"]);
   const { hash, size } = await prepare(blob, "source.pdf");
