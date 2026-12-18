@@ -1,6 +1,6 @@
 # UITStudyHub trên Render Static Site
 
-Đây là hướng dẫn cho chủ dự án. Bản cấu hình chỉ xuất bản ứng dụng web ở đường dẫn gốc. Không tạo cơ sở dữ liệu, Worker hay bucket. Chưa tạo dịch vụ Render, chưa đăng nhập hay xuất bản. Trang web sau khi xuất bản có thể truy cập công khai dù kho Git riêng tư.
+Đây là hướng dẫn cho chủ dự án. Bản cấu hình chỉ xuất bản ứng dụng web ở đường dẫn gốc. Không tạo cơ sở dữ liệu, Worker hay bucket. Dịch vụ hiện tại là [uitstudyhub](https://uitstudyhub.onrender.com). Trang web sau khi xuất bản có thể truy cập công khai dù kho Git riêng tư.
 
 ## Trước khi triển khai
 
@@ -12,9 +12,9 @@ Chạy `npm run preview` sau khi dựng. Preview dùng quy tắc header từ `re
 
 ## Tạo lần đầu
 
-Trong Dashboard chọn **New → Blueprint**, kết nối riêng kho UITStudyHub, chọn `main` và tệp `render.yaml` ở gốc. Kiểm tra bản xem trước chỉ có một Static Site rồi mới áp dụng. Lần áp dụng đầu có thể xuất bản ngay. `autoDeployTrigger: "off"` tắt tự phát hành theo commit mới. Kiểm tra riêng cài đặt đồng bộ Blueprint vì thay đổi cấu hình vẫn có thể được áp dụng. Xem [hướng dẫn Blueprint](https://render.com/docs/infrastructure-as-code) và [tham chiếu YAML](https://render.com/docs/blueprint-spec).
+Trong Dashboard chọn **New → Blueprint**, kết nối riêng kho UITStudyHub, chọn `main` và tệp `render.yaml` ở gốc. Kiểm tra bản xem trước chỉ có một Static Site rồi mới áp dụng. Lần áp dụng đầu có thể xuất bản ngay. `autoDeployTrigger: commit` bật tự động triển khai khi push hoặc merge vào nhánh `main`. Kiểm tra riêng cài đặt đồng bộ Blueprint vì thay đổi cấu hình vẫn có thể được áp dụng. Xem [hướng dẫn Blueprint](https://render.com/docs/infrastructure-as-code) và [tham chiếu YAML](https://render.com/docs/blueprint-spec).
 
-Nếu tạo thủ công, chọn [New → Static Site](https://render.com/docs/static-sites) thay cho Blueprint. Để trống Root Directory, chọn nhánh `main`, đặt Build Command là `npm ci && npm run build`, Publish Directory là `dist`, tắt Auto-Deploy và khai báo [NODE_VERSION](https://render.com/docs/node-version) như trong YAML. Sao chép đủ [quy tắc header](https://render.com/docs/static-site-headers). Không đồng thời tạo cả hai dịch vụ. Không cần chuyển mọi đường dẫn về HTML vì điều hướng hiện hoạt động từ gốc.
+Nếu tạo thủ công, chọn [New → Static Site](https://render.com/docs/static-sites) thay cho Blueprint. Để trống Root Directory, chọn nhánh `main`, đặt Build Command là `npm ci && npm run build`, Publish Directory là `dist`, chọn Auto-Deploy **On Commit** và khai báo [NODE_VERSION](https://render.com/docs/node-version) như trong YAML. Sao chép đủ [quy tắc header](https://render.com/docs/static-site-headers). Không đồng thời tạo cả hai dịch vụ. Không cần chuyển mọi đường dẫn về HTML vì điều hướng hiện hoạt động từ gốc.
 
 ## Biến môi trường và quyền
 
@@ -27,4 +27,4 @@ Nếu tạo thủ công, chọn [New → Static Site](https://render.com/docs/st
 1. Mở URL HTTPS bằng hồ sơ thử. Kiểm tra trang chủ, tạo bài, tải lại, nhập PDF mẫu, xem ảnh, phát âm thanh và thử xuất nhập. Kiểm tra bàn phím, màn hình nhỏ và nhật ký trình duyệt. Chỉ thử tính năng trực tuyến có sẵn và được phép.
 2. Kiểm tra Network tại `/`, `/index.html`, `/sw.js` và `/registerSW.js` có `Cache-Control: no-store`. Kiểm tra HTML có CSP, JS và tệp worker PDF có MIME phù hợp. Nếu bị lặp header, kiểm tra các quy tắc cũ trong Dashboard trước khi thêm quy tắc mới.
 3. Sau lần tải thành công, kiểm tra service worker đã kích hoạt. Đóng và mở lại ứng dụng, chuyển sang ngoại tuyến rồi thử đọc bài. Cache ngoại tuyến do ứng dụng quản lý tách biệt với cache HTTP. Không xóa dữ liệu trang để cập nhật.
-4. Mỗi lần phát hành chọn thủ công commit đã kiểm thử. Nếu có lỗi, tạm dừng phát hành và quay về bản triển khai đã xác minh ở Dashboard. Đóng hết tab cũ rồi kiểm tra lại khi có mạng. Quay lui giao diện không đảo ngược phiên bản IndexedDB. Nếu định dạng dữ liệu đã đổi, giữ nguyên hồ sơ đang dùng và thử bản sao tương thích ở hồ sơ khác trước.
+4. Kiểm thử trước khi push vào `main`. Trong Deploys, đối chiếu mã commit với GitHub và kiểm tra trạng thái Live. Nếu có lỗi, tạm dừng phát hành và quay về bản triển khai đã xác minh ở Dashboard. Đóng hết tab cũ rồi kiểm tra lại khi có mạng. Quay lui giao diện không đảo ngược phiên bản IndexedDB. Nếu định dạng dữ liệu đã đổi, giữ nguyên hồ sơ đang dùng và thử bản sao tương thích ở hồ sơ khác trước.
