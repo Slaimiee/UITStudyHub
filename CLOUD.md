@@ -8,3 +8,11 @@ Mặc định chỉ dùng IndexedDB trong origin của trang. Cổng, tên miề
 4. Đăng nhập từ Dữ liệu bằng tài khoản thử riêng. Phiên ở bộ nhớ của màn hình. Dùng dữ liệu giả để thử Gửi lên, Tải về ở hồ sơ thứ hai và xung đột khi hai máy cùng sửa. Mỗi lần gửi thay bản trực tuyến, mỗi lần tải thay bản trên máy sau xác nhận. Không tự gộp. Khác phiên bản thì xuất .uitpack trước, tải bản chuẩn và đối chiếu thủ công. Đăng xuất không xóa bản trên máy.
 5. Worker kiểm tra danh tính và truyền tệp riêng theo SHA-256. PostgreSQL giữ JSONB có cấu trúc và phiên bản, không giữ byte tệp. Kho cá nhân giới hạn 256 MiB và 64 MiB mỗi tệp, tính cả tệp bỏ dở. Xóa tham chiếu không tự xóa đối tượng. Nếu Worker dừng khi ghi, chỉ quản trị viên gỡ khóa .upload-lock sau khi xác minh không còn lượt tải đang chạy. Chưa có cam kết giới hạn hóa đơn do số yêu cầu hoặc bảo đảm sao lưu từ nhà cung cấp.
 6. Khi lỗi, tắt Worker, bỏ cấu hình frontend, dựng lại bản cục bộ. Giữ nguyên bảng và bucket để đối soát. Khôi phục từ .uitpack vào hồ sơ trống trước khi thay dữ liệu. Thu hồi phiên và xoay secret nếu lộ. Không xóa tài nguyên để xử lý lỗi kết nối.
+
+## Email xác minh khi đổi mật khẩu
+
+Trong dự án UITStudy, vào Authentication → Emails → SMTP Settings. Nếu muốn hiển thị UITStudyHub ở dòng người gửi, cấu hình SMTP riêng với địa chỉ đã được nhà cung cấp xác minh và đặt Sender name thành UITStudyHub. Nhập thông tin đăng nhập SMTP trực tiếp trong Dashboard. Không đưa vào Git, Render Static Site hoặc chat. Dừng nếu nhà cung cấp yêu cầu thẻ hoặc phát sinh phí.
+
+Mẫu mặc định Magic link or OTP gửi liên kết Sign in. Mở trong cùng trình duyệt và cùng hồ sơ trên đúng tên miền đã gửi yêu cầu trong vòng 15 phút. Sau khi xác minh, lưu mật khẩu trong tab mới trong vòng 5 phút. Việc tải lại sẽ kết thúc quyền đổi mật khẩu từ liên kết. Kiểm tra Site URL và Redirect URLs trỏ về https://uitstudyhub.onrender.com/ trước khi thử.
+
+Nếu muốn chuyển sang mã số sau khi có SMTP riêng, mở Templates → Magic link or OTP, đặt tiêu đề “Mã xác minh UITStudyHub” và dùng [mẫu mã số](supabase/templates/magic-link.html). Kiểm tra bằng tài khoản thử. Cả mã và liên kết đều có thể cấp quyền đăng nhập, không chia sẻ chúng. Ứng dụng kiểm tra xác minh trước khi gửi mật khẩu. Chính sách bảo mật cho yêu cầu Auth trực tiếp do Supabase kiểm soát riêng.

@@ -15,6 +15,7 @@ export type Identity = {
 };
 export interface CloudClient {
   rename(name: string): Promise<string>;
+  linkVerified(): boolean;
   sendCode(): Promise<void>;
   password(next: string, nonce: string, current?: string): Promise<void>;
   google(): Promise<void>;
@@ -117,6 +118,35 @@ export function createCloudClient(
   let auth: ReturnType<typeof makeAuth> | undefined;
   let identity: { id: string; email: string } | undefined;
   let challenge: { id: string; email: string; gen: number } | undefined;
+  // Share only the one-time PKCE verifier across tabs. Session tokens stay in the tab.
+  const linkKey = storageKey + "-email";
+  const verifier = linkKey + "-code-verifier";
+  const makeLinkAuth = () =>
+    createClient(authUrl, anonKey, {
+      auth: {
+        flowType: "pkce",
+        storageKey: linkKey,
+        persistSession: true,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storage: {
+          getItem: (k) => (k === verifier ? localStorage.getItem(k) : null),
+          setItem: (k, v) => {
+            if (k === verifier) localStorage.setItem(k, v);
+          },
+          removeItem: (k) => {
+            if (k === verifier) localStorage.removeItem(k);
+          },
+        },
+      },
+    }).auth;
+  function clearLink() {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(linkKey);
+      localStorage.removeItem(verifier);
+    }
+  }
+  let verifiedUntil = 0;
   let epoch = 0;
   let bearer = "";
   function getAuth() {
@@ -229,19 +259,47 @@ export function createCloudClient(
       if (error) throw error;
       return value;
     },
+    linkVerified() {
+      return verifiedUntil > Date.now();
+    },
     async sendCode() {
       if (!auth || !bearer || !identity?.email) throw Error(expired);
       const req = { ...identity, gen: epoch };
       challenge = undefined;
-      const { error } = await auth.signInWithOtp({
+      verifiedUntil = 0;
+      clearLink();
+      const { error } = await makeLinkAuth().signInWithOtp({
         email: req.email,
-        options: { shouldCreateUser: false },
+        options: {
+          shouldCreateUser: false,
+          ...(typeof window === "undefined"
+            ? {}
+            : { emailRedirectTo: location.origin + "/" }),
+        },
       });
       if (error) throw error;
       if (req.gen !== epoch) throw Error(expired);
+      if (typeof window !== "undefined")
+        localStorage.setItem(
+          linkKey,
+          JSON.stringify({ id: req.id, until: Date.now() + 900000 }),
+        );
       challenge = req;
     },
     async password(next, nonce, current) {
+      if (verifiedUntil > Date.now() && auth && bearer && identity && !nonce) {
+        if (next.length < 8) throw Error(invalid);
+        const id = identity.id;
+        const result = await auth.updateUser({
+          password: next,
+          ...(current ? { current_password: current } : {}),
+        });
+        if (result.error) throw result.error;
+        if (result.data.user?.id !== id || identity?.id !== id)
+          throw Error(expired);
+        verifiedUntil = 0;
+        return;
+      }
       const req = challenge;
       if (!auth || !bearer || !req || req.gen !== epoch) throw Error(expired);
       const token = nonce.trim();
@@ -270,6 +328,7 @@ export function createCloudClient(
       )
         throw Error(invalid);
       challenge = undefined;
+      clearLink();
       const updated = await proof.updateUser({
         password: next,
         ...(current ? { current_password: current } : {}),
@@ -285,6 +344,7 @@ export function createCloudClient(
       accept(restored.data.session, req.gen);
     },
     async google() {
+      clearLink();
       const { error } = await getAuth().signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.origin + "/" },
@@ -294,6 +354,41 @@ export function createCloudClient(
     async resume(code) {
       const gen = ++epoch;
       const client = getAuth();
+      verifiedUntil = 0;
+      if (
+        code &&
+        typeof window !== "undefined" &&
+        localStorage.getItem(linkKey)
+      ) {
+        const pending = JSON.parse(localStorage.getItem(linkKey)!);
+        if (!pending.id || !(pending.until > Date.now())) {
+          clearLink();
+          throw Error(expired);
+        }
+        const verified = await makeLinkAuth().exchangeCodeForSession(code);
+        clearLink();
+        const session = verified.data.session;
+        if (
+          verified.error ||
+          !session ||
+          session.user.id !== pending.id ||
+          epoch !== gen
+        )
+          throw Error(invalid);
+        const stored = await client.setSession({
+          access_token: session.access_token,
+          refresh_token: session.refresh_token,
+        });
+        if (
+          stored.error ||
+          !stored.data.session ||
+          stored.data.session.user.id !== pending.id
+        )
+          throw Error(expired);
+        const profile = accept(stored.data.session, gen);
+        verifiedUntil = Date.now() + 300000;
+        return profile;
+      }
       const result = code
         ? await client.exchangeCodeForSession(code)
         : await client.getSession();
@@ -312,6 +407,10 @@ export function createCloudClient(
       return accept({ ...signed.data.session, user: signed.data.user }, gen);
     },
     async logout() {
+      verifiedUntil = 0;
+      try {
+        clearLink();
+      } catch {}
       identity = undefined;
       challenge = undefined;
       epoch++;

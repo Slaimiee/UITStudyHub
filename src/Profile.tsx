@@ -24,7 +24,10 @@ export function Profile({
   logout: () => void;
   children: ReactNode;
 }) {
-  const [edit, setEdit] = useState<"name" | "password" | "avatar" | null>(null);
+  const [edit, setEdit] = useState<"name" | "password" | "avatar" | null>(
+    client.linkVerified() ? "password" : null,
+  );
+  const linked = client.linkVerified();
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [notice, setNotice] = useState("");
@@ -182,13 +185,15 @@ export function Profile({
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!sent) return;
+              if (!sent && !linked) return;
               const fields = new FormData(e.currentTarget),
                 next = String(fields.get("next"));
               if (next !== fields.get("confirm"))
                 return setNotice("Hai mật khẩu mới chưa khớp.");
-              const code = String(fields.get("code")).trim();
-              if (!/^\d{6,10}$/.test(code))
+              const code = linked
+                ? ""
+                : String(fields.get("code") ?? "").trim();
+              if (!linked && !/^\d{6,10}$/.test(code))
                 return setNotice("Mã xác minh phải gồm 6 đến 10 chữ số.");
               void perform(async () => {
                 await client.password(
@@ -201,33 +206,46 @@ export function Profile({
               }, "Không thể xác nhận thay đổi. Kiểm tra mã và mật khẩu hiện tại. Nếu mã đã dùng hoặc hết hạn, hãy yêu cầu mã mới.");
             }}
           >
-            <p>Yêu cầu mã xác minh gửi đến {account.email}.</p>
-            <button
-              disabled={locked}
-              type="button"
-              className="outline"
-              onClick={() =>
-                void perform(async () => {
-                  setSent(false);
-                  await client.sendCode();
-                  setSent(true);
-                  setNotice("Đã yêu cầu mã. Hãy kiểm tra hộp thư và thư rác.");
-                }, "Chưa gửi được mã. Hãy đợi một lát rồi thử lại.")
-              }
-            >
-              {sent ? "Gửi lại mã" : "Gửi mã xác minh"}
-            </button>
-            {sent && (
+            {linked ? (
+              <p>Đã xác minh email. Hãy lưu mật khẩu trong vòng 5 phút.</p>
+            ) : (
               <>
-                <label>
-                  Mã xác minh
-                  <input
-                    name="code"
-                    required
-                    autoComplete="one-time-code"
-                    inputMode="numeric"
-                  />
-                </label>
+                <p>
+                  Gửi liên kết xác minh đến {account.email}. Mở liên kết bằng
+                  trình duyệt này trong vòng 15 phút.
+                </p>
+                <button
+                  disabled={locked}
+                  type="button"
+                  className="outline"
+                  onClick={() =>
+                    void perform(async () => {
+                      setSent(false);
+                      await client.sendCode();
+                      setSent(true);
+                      setNotice(
+                        "Hãy mở email và chọn Sign in. Nếu email chứa mã số, bạn có thể nhập mã bên dưới.",
+                      );
+                    }, "Chưa gửi được email. Hãy đợi một lát rồi thử lại.")
+                  }
+                >
+                  {sent ? "Gửi lại email" : "Gửi email xác minh"}
+                </button>
+              </>
+            )}
+            {(linked || sent) && (
+              <>
+                {!linked && (
+                  <label>
+                    Mã xác minh (nếu email có mã)
+                    <input
+                      name="code"
+                      required
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                    />
+                  </label>
+                )}
                 {account.emailLogin && (
                   <label>
                     Mật khẩu hiện tại
