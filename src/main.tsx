@@ -1076,6 +1076,7 @@ function App() {
             <>
               <Suspense fallback={<p>Đang mở đồng bộ…</p>}>
                 <CloudPanel
+                  onOffline={() => go("home")}
                   data={lib}
                   replace={transact}
                   disabled={saving || !!error || !!live}

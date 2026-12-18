@@ -1,4 +1,5 @@
 import { GroupsPanel } from "./GroupsPanel";
+import { AuthPanel } from "./AuthPanel";
 import { useState } from "react";
 import { createCloudClient, type CloudClient } from "./cloudClient";
 import { type Library, parseLibrary } from "./study";
@@ -38,10 +39,12 @@ export function CloudPanel({
   data,
   disabled,
   replace,
+  onOffline,
 }: {
   data: Library;
   disabled: boolean;
   replace: (next: Library, files: Payload[]) => Promise<void>;
+  onOffline: () => void;
 }) {
   const [client] = useState(() =>
     ready
@@ -62,17 +65,6 @@ export function CloudPanel({
   const [message, tell] = useState("");
   const [intent, ask] = useState<"push" | "pull">();
   const [base, stamp] = useState<{ revision: number; hash: string }>();
-  if (!client)
-    return (
-      <section className="tile reader stack">
-        <span className="cap">Lưu trữ · IndexedDB</span>
-        <h2>Chỉ lưu trên trình duyệt này</h2>
-        <p>
-          Supabase và Cloudflare R2 chưa được cấu hình. Xuất bản sao kèm tệp bên
-          dưới trước khi đổi máy hoặc xóa dữ liệu trang web.
-        </p>
-      </section>
-    );
   async function act(f: () => Promise<void>) {
     if (busy) return;
     working(true);
@@ -113,6 +105,40 @@ export function CloudPanel({
     }
   }
   const stale = !!remote?.revision && remote.revision !== base?.revision;
+  if (!account || !client)
+    return (
+      <AuthPanel
+        busy={busy}
+        message={message}
+        onOffline={onOffline}
+        clear={() => tell("")}
+        signIn={
+          client
+            ? (email, password) =>
+                void act(async () => {
+                  const a = await client.signIn(email, password);
+                  user({ ...a, token: client.token() });
+                  stamp(undefined);
+                  try {
+                    stamp(
+                      JSON.parse(
+                        sessionStorage.getItem(endpoint + "/" + a.id) ?? "null",
+                      ),
+                    );
+                  } catch {}
+                  if (syncEnabled)
+                    try {
+                      show(await client.get());
+                    } catch {
+                      tell(
+                        "Kho cá nhân không khả dụng cho phiên này. Bạn vẫn có thể vào nhóm.",
+                      );
+                    }
+                })
+            : undefined
+        }
+      />
+    );
   return (
     <section className="tile reader stack" aria-busy={busy}>
       <span className="cap">Supabase · Cloudflare R2</span>
@@ -122,139 +148,86 @@ export function CloudPanel({
         liệu. Chỉ dùng trên thiết bị cá nhân. Rời màn hình này sẽ đóng phiên cục
         bộ.
       </p>
-      {!account ? (
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            e.currentTarget.reset();
-            void act(async () => {
-              const a = await client.signIn(
-                String(f.get("email")),
-                String(f.get("password")),
-              );
-              user({ ...a, token: client.token() });
-              stamp(undefined);
+      <div className="tools">
+        <strong>{account.email}</strong>
+        <button
+          disabled={busy}
+          onClick={() =>
+            act(async () => {
               try {
-                stamp(
-                  JSON.parse(
-                    sessionStorage.getItem(endpoint + "/" + a.id) ?? "null",
-                  ),
-                );
-              } catch {}
-              if (syncEnabled)
-                try {
-                  show(await client.get());
-                } catch {
-                  tell(
-                    "Kho cá nhân không khả dụng cho phiên này. Bạn vẫn có thể vào nhóm.",
-                  );
-                }
-            });
-          }}
-        >
-          <label>
-            Email
-            <input required type="email" name="email" autoComplete="username" />
-          </label>
-          <label>
-            Mật khẩu
-            <input
-              required
-              name="password"
-              type="password"
-              autoComplete="current-password"
-            />
-          </label>
-          <button className="primary" disabled={busy}>
-            Đăng nhập
-          </button>
-        </form>
-      ) : (
-        <>
-          <div className="tools">
-            <strong>{account.email}</strong>
-            <button
-              disabled={busy}
-              onClick={() =>
-                act(async () => {
-                  try {
-                    await client.logout();
-                  } finally {
-                    user(undefined);
-                    show(undefined);
-                    stamp(undefined);
-                  }
-                })
+                await client.logout();
+              } finally {
+                user(undefined);
+                show(undefined);
+                stamp(undefined);
               }
+            })
+          }
+        >
+          Đăng xuất
+        </button>
+      </div>
+      <p>Trên máy · {describe(data)}</p>
+      <GroupsPanel key={account.id} data={data} token={account.token} />
+      {syncEnabled ? (
+        <button
+          className="outline"
+          disabled={busy}
+          onClick={() => act(async () => show(await client.get()))}
+        >
+          Kiểm tra phiên bản
+        </button>
+      ) : (
+        <p>Đồng bộ tệp riêng đang tắt.</p>
+      )}
+      {remote && (
+        <>
+          <p>
+            Trực tuyến ·{" "}
+            {remote.data
+              ? "v" + remote.revision + " · " + describe(remote.data)
+              : "Chưa có dữ liệu"}
+          </p>
+          {stale && (
+            <p role="alert">
+              Bản trực tuyến chưa đồng bộ với máy này. Hãy xuất bản sao trên máy
+              trước khi tải về. Đã khóa gửi để tránh ghi đè.
+            </p>
+          )}
+          <div className="tools">
+            <button
+              disabled={busy || disabled || stale}
+              className="outline"
+              onClick={() => ask("push")}
             >
-              Đăng xuất
+              Gửi lên
+            </button>
+            <button
+              disabled={busy || disabled || !remote.data}
+              className="outline"
+              onClick={() => ask("pull")}
+            >
+              Tải về
             </button>
           </div>
-          <p>Trên máy · {describe(data)}</p>
-          <GroupsPanel key={account.id} data={data} token={account.token} />
-          {syncEnabled ? (
-            <button
-              className="outline"
-              disabled={busy}
-              onClick={() => act(async () => show(await client.get()))}
-            >
-              Kiểm tra phiên bản
-            </button>
-          ) : (
-            <p>Đồng bộ tệp riêng đang tắt.</p>
-          )}
-          {remote && (
-            <>
+          {intent && (
+            <div className="case stack">
               <p>
-                Trực tuyến ·{" "}
-                {remote.data
-                  ? "v" + remote.revision + " · " + describe(remote.data)
-                  : "Chưa có dữ liệu"}
+                {intent === "pull"
+                  ? "Thay toàn bộ sổ trên máy bằng bản trực tuyến? Hãy xuất bản sao trước."
+                  : "Gửi toàn bộ sổ cá nhân, liên kết và tệp đính kèm để thay bản trực tuyến?"}
               </p>
-              {stale && (
-                <p role="alert">
-                  Bản trực tuyến chưa đồng bộ với máy này. Hãy xuất bản sao trên
-                  máy trước khi tải về. Đã khóa gửi để tránh ghi đè.
-                </p>
-              )}
               <div className="tools">
+                <button onClick={() => ask(undefined)}>Hủy</button>
                 <button
-                  disabled={busy || disabled || stale}
-                  className="outline"
-                  onClick={() => ask("push")}
+                  disabled={busy || disabled}
+                  className="primary"
+                  onClick={() => act(sync)}
                 >
-                  Gửi lên
-                </button>
-                <button
-                  disabled={busy || disabled || !remote.data}
-                  className="outline"
-                  onClick={() => ask("pull")}
-                >
-                  Tải về
+                  Xác nhận {intent === "pull" ? "tải về" : "gửi lên"}
                 </button>
               </div>
-              {intent && (
-                <div className="case stack">
-                  <p>
-                    {intent === "pull"
-                      ? "Thay toàn bộ sổ trên máy bằng bản trực tuyến? Hãy xuất bản sao trước."
-                      : "Gửi toàn bộ sổ cá nhân, liên kết và tệp đính kèm để thay bản trực tuyến?"}
-                  </p>
-                  <div className="tools">
-                    <button onClick={() => ask(undefined)}>Hủy</button>
-                    <button
-                      disabled={busy || disabled}
-                      className="primary"
-                      onClick={() => act(sync)}
-                    >
-                      Xác nhận {intent === "pull" ? "tải về" : "gửi lên"}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
+            </div>
           )}
         </>
       )}

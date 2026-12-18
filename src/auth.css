@@ -1,0 +1,104 @@
+.hub .authPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
+  padding: 0;
+  max-width: 900px;
+  margin: 0 auto 24px;
+  overflow-wrap: anywhere;
+}
+.hub .authAside,
+.hub .authContent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 36px);
+  min-width: 0;
+}
+.hub .authAside {
+  justify-content: space-between;
+  background: var(--wash);
+  border-radius: 15px 0 0 15px;
+  gap: 32px;
+}
+.hub .authAside .cap,
+.hub .authForm .authForgot {
+  color: var(--blue);
+}
+.hub .authAside h2 {
+  margin: 14px 0 8px;
+  font-size: 27px;
+}
+.hub .authAside button {
+  margin-top: 14px;
+  width: 100%;
+}
+.hub .authChoice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 4px;
+  border: 1px solid var(--line);
+}
+.hub .authChoice [aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--blue);
+  box-shadow: 0 2px 5px #16233e14;
+}
+.hub .authForm fieldset,
+.hub .authField {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.hub .authField {
+  gap: 6px;
+}
+.hub .authSecret {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+}
+.hub .authForm .authForgot {
+  justify-self: end;
+  padding: 0 4px;
+  margin: -10px 0;
+  font-size: 14px;
+}
+.hub .authStatus:not(:empty) {
+  background: var(--sand);
+  color: var(--rust);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+}
+.hub .authStatus:empty {
+  margin-top: -14px;
+}
+@media (max-width: 850px) {
+  .hub .authPanel {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 540px;
+  }
+  .hub .authAside {
+    gap: 12px;
+    border-radius: 15px 15px 0 0;
+  }
+  .hub .authAside h2,
+  .hub .authAside .cap,
+  .hub .authAside .sub {
+    display: none;
+  }
+  .hub .authAside button {
+    margin: 0;
+  }
+  .hub .authChoice button {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
