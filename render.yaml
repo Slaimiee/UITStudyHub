@@ -3,7 +3,7 @@ services:
     name: uitstudyhub
     runtime: static
     branch: main
-    autoDeployTrigger: true
+    autoDeployTrigger: commit
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     envVars:
