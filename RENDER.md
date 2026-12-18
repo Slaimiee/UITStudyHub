@@ -4,6 +4,8 @@
 
 ## Trước khi triển khai
 
+Chạy `npm run preview` sau khi dựng. Preview dùng quy tắc header từ `render.yaml` cho trang gốc và tài nguyên. Tải một PDF thử có ít nhất hai trang, ghim trang 2, ngắt mạng, tải lại và mở lại PDF từ Thư viện. Kiểm tra trang 2 còn được chọn và bảng điều khiển không báo lỗi CSP. Thử trong hồ sơ mới để tránh bản lưu trước. Preview không kiểm tra được TLS, CDN, giới hạn hoặc cách Render áp dụng header thực tế.
+
 1. Ở **Dữ liệu**, xuất bản sao đầy đủ và thử khôi phục trên hồ sơ trình duyệt khác. Mỗi địa chỉ có IndexedDB riêng. Bản trên Render sẽ không tự thấy dữ liệu tại localhost. Giữ tệp sao lưu ngoài Git và ngoài thư mục xuất bản.
 2. Kiểm tra nhánh `main` và ghi lại mã commit sẽ phát hành. Trong thư mục gốc, dùng Node.js 26.13.1 để chạy `npm ci`, `npm test`, `npm run build`. Chỉ tiếp tục nếu các bước đạt. Rà `dist/` để chắc chắn không có dữ liệu cá nhân, đề thi, bản sao, URL riêng tư hoặc khóa bí mật.
 3. Đối chiếu hạn mức build, băng thông và phương thức thanh toán trên tài khoản thực tế. Dừng nếu thấy phát sinh chi phí chưa phê duyệt.

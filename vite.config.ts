@@ -1,9 +1,33 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 import { VitePWA } from "vite-plugin-pwa";
+import { loadRenderHeaders } from "./renderHeaders.ts";
 export default defineConfig({
   plugins: [
+    {
+      name: "preview-render-headers",
+      configurePreviewServer(server) {
+        const headers = loadRenderHeaders();
+        server.middlewares.use((req, res, next) => {
+          for (const rule of headers(req.url ?? "/"))
+            res.setHeader(rule.name, rule.value);
+          // Vite's HTML fallback overwrites the no-store rule with no-cache.
+          if (
+            (req.method === "GET" || req.method === "HEAD") &&
+            /^\/(index\.html)?(\?|$)/.test(req.url ?? "")
+          ) {
+            const { root, build } = server.config;
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.end(readFileSync(resolve(root, build.outDir, "index.html")));
+            return;
+          }
+          next();
+        });
+      },
+    },
     react(),
     VitePWA({
       manifest: {
