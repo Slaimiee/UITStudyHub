@@ -1,5 +1,5 @@
 import { Health } from "./Health";
-import { QuickFind } from "./QuickFind";
+
 import { dueCount } from "./practice";
 import { expire } from "./mock";
 import { Shelf } from "./Shelf";
@@ -35,6 +35,9 @@ import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
 import "./workspace.css";
+const QuickFind = lazy(() =>
+  import("./QuickFind").then((m) => ({ default: m.QuickFind })),
+);
 const KnowledgePanel = lazy(() =>
   import("./KnowledgePanel").then((m) => ({ default: m.KnowledgePanel })),
 );
@@ -433,7 +436,9 @@ function App() {
                               : course?.code || "Bài học"}
           </div>
           <div className="row">
-            <QuickFind data={lib} open={openLesson} source={openSource} />
+            <Suspense fallback={null}>
+              <QuickFind data={lib} open={openLesson} source={openSource} />
+            </Suspense>
             <button
               aria-label={night ? "Giao diện sáng" : "Giao diện tối"}
               onClick={() => {

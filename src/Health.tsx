@@ -30,6 +30,11 @@ export function Health() {
         {online ? "Trình duyệt báo có mạng" : "Ngoại tuyến"}
       </summary>
       <p>
+        Để cài trên thiết bị, mở menu trình duyệt rồi chọn Cài đặt ứng dụng hoặc
+        Thêm vào màn hình chính nếu có. Mở bản đã cài một lần khi có mạng, sau
+        đó thử mở lại khi ngoại tuyến.
+      </p>
+      <p>
         {worker
           ? "Trang được quản lý bởi bộ nhớ đệm ngoại tuyến."
           : "Chưa có bộ nhớ đệm điều khiển trang. Hãy mở lại bản phát hành khi có mạng."}
