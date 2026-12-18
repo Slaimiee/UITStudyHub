@@ -2,7 +2,7 @@
   "name": "uitstudyhub-sync",
   "main": "cloud/worker.ts",
   "compatibility_date": "2026-01-01",
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "uitstudyhub-private" }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "uitstudy-private" }],
   "vars": {
     "APP_ORIGIN": "https://app.example.invalid",
     "SUPABASE_URL": "https://project.supabase.co",
