@@ -11,8 +11,10 @@
 - [x] Thử Worker với PostgreSQL cục bộ, Auth và R2 giả lập trong `src/worker.test.ts`. Đã kiểm tra chặn người ngoài, xung đột phiên ghi và thử lại khi lưu thất bại.
 - [x] Ngày 20/12/2026, gửi yêu cầu khôi phục từ bản build tại `http://localhost:5173/` đã nằm trong danh sách URL chuyển hướng của UITStudy. Ứng dụng nhận phản hồi thành công. Phản hồi này chưa xác nhận thư đến hộp thư.
 - [x] Ngày 20/12/2026, Owner xác nhận đã nhận thư và mở được trang đặt lại mật khẩu. Chưa đổi mật khẩu thật. Luồng lưu mật khẩu đã thử với Auth giả lập.
-- [ ] Kiểm tra giao diện khôi phục trên Render sau khi triển khai. Không ghi mã hoặc liên kết khôi phục vào nhật ký.
+- [x] Đã mở biểu mẫu Quên mật khẩu trên Render sau khi tự triển khai `530ea94`. Không gửi thêm thư.
 - [ ] Kiểm tra cách ly và đồng bộ toàn tuyến qua Worker với tài khoản thử riêng. Không dùng kho cá nhân để thử ghi đè.
+
+Ngày 20/12/2026, Render có `VITE_R2_WORKER_URL`, còn ứng dụng đọc `VITE_SYNC_URL`. Khi thử OPTIONS cho `/state` từ origin Render, Worker hiện có chỉ cho phép header Content-Type. Ứng dụng cần cả Authorization. Kiểm tra Worker theo `cloud/worker.ts` trên môi trường thử trước khi kết nối. Chỉ đổi tên biến sẽ không giải quyết được lỗi này.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/0053951)
 

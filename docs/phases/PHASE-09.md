@@ -8,7 +8,7 @@
 
 - [x] Kiểm tra HTTPS, CSP trên trang chủ và `Cache-Control: no-store` cho trang chủ và `sw.js`. Cả hai trả HTTP 200.
 - [x] Dựng lại bản Render `a11d719` trên localhost và thử nhập bản sao lấy từ R2 trên cả bản cũ và bản có mã nguồn `0c64d3f`. Sau khi tải lại, cả hai vẫn đọc được IT004. Không quay lui production.
-- [ ] Xác nhận Render nhận commit mới. Ngày 20/12/2026, Events vẫn hiển thị `a11d719` và Quên mật khẩu vẫn báo chưa hỗ trợ sau khi GitHub đã nhận `34b91a5`. Kiểm tra lại sau triển khai. Deploy thủ công không chứng minh Auto-Deploy hoạt động.
+- [x] Ngày 20/12/2026 lúc 15 giờ 38, Render Events ghi nhận `New commit via Auto-Deploy` và `Deploy live` cho [530ea94](https://github.com/Slaimiee/UITStudyHub/commit/530ea94). Trên hồ sơ Chromium trống, trang tài khoản đã hiển thị biểu mẫu khôi phục. Trang chủ và service worker trả HTTP 200 với `no-store`.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/492fe3d)
 

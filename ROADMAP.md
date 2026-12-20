@@ -2,7 +2,7 @@
 
 [Kế hoạch sản phẩm](PLAN.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-**Đang nghiệm thu Phase 0–10.** Còn kiểm tra [xác thực và R2](docs/phases/PHASE-05.5.md), [phân quyền](docs/phases/PHASE-07.md) và [Render](docs/phases/PHASE-09.md). Phase 11 chưa bắt đầu.
+**Đang nghiệm thu Phase 0–10.** [Render](docs/phases/PHASE-09.md) đã tự triển khai khi push. Còn kiểm tra [đồng bộ qua Worker](docs/phases/PHASE-05.5.md) và [phân quyền giữa hai tài khoản](docs/phases/PHASE-07.md). Phase 11 chưa bắt đầu.
 
 <a id="next-phases"></a>
 
