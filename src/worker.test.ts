@@ -102,7 +102,11 @@ function fixture(db?: PGlite) {
       new Request("https://worker.invalid" + route, {
         method,
         body,
-        headers: { Authorization: "Bearer valid", Origin: origin, ...headers },
+        headers: {
+          ...(method === "OPTIONS" ? {} : { Authorization: "Bearer valid" }),
+          Origin: origin,
+          ...headers,
+        },
       }),
       env,
     );
@@ -110,7 +114,22 @@ function fixture(db?: PGlite) {
 }
 test("CORS chính xác, xác thực máy chủ và chỉ chủ sở hữu", async () => {
   const { send, backend } = fixture();
-  expect((await send("OPTIONS")).status).toBe(204);
+  for (const route of ["/state", "/files/" + "a".repeat(64)]) {
+    const preflight = await send("OPTIONS", route, undefined, {
+      "Access-Control-Request-Method": "PUT",
+      "Access-Control-Request-Headers": "authorization,content-type",
+    });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    const allowed = (name: string) =>
+      preflight.headers.get("Access-Control-Allow-" + name)
+        ?.toLowerCase().split(",").map((part) => part.trim());
+    expect(allowed("Headers")).toEqual(
+      expect.arrayContaining(["authorization", "content-type"]),
+    );
+    expect(allowed("Methods")).toEqual(expect.arrayContaining(["get", "put"]));
+    expect(allowed("Methods")).not.toContain("delete");
+  }
   const wrong = await send("GET", "/state", undefined, {
     Origin: origin + ".invalid",
   });
