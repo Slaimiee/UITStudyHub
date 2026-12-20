@@ -10,7 +10,8 @@
 - [x] Ngày 20/12/2026, tải bản sao mẫu lên R2 Standard riêng tư qua Dashboard rồi tải xuống. SHA-256 trùng bản gốc. Cả hai bản build trong [Phase 9](PHASE-09.md) đã nhập lại 2 môn, 6 bài, 0 tệp đính kèm. Đã dọn đối tượng thử, giữ Public Access tắt.
 - [x] Thử Worker với PostgreSQL cục bộ, Auth và R2 giả lập trong `src/worker.test.ts`. Đã kiểm tra chặn người ngoài, xung đột phiên ghi và thử lại khi lưu thất bại.
 - [x] Ngày 20/12/2026, gửi yêu cầu khôi phục từ bản build tại `http://localhost:5173/` đã nằm trong danh sách URL chuyển hướng của UITStudy. Ứng dụng nhận phản hồi thành công. Phản hồi này chưa xác nhận thư đến hộp thư.
-- [ ] Owner xác nhận nhận thư và mở được trang đặt lại mật khẩu trong cùng hồ sơ Chrome. Kiểm tra giao diện trên Render sau khi triển khai. Không ghi mã hoặc liên kết khôi phục vào nhật ký.
+- [x] Ngày 20/12/2026, Owner xác nhận đã nhận thư và mở được trang đặt lại mật khẩu. Chưa đổi mật khẩu thật. Luồng lưu mật khẩu đã thử với Auth giả lập.
+- [ ] Kiểm tra giao diện khôi phục trên Render sau khi triển khai. Không ghi mã hoặc liên kết khôi phục vào nhật ký.
 - [ ] Kiểm tra cách ly và đồng bộ toàn tuyến qua Worker với tài khoản thử riêng. Không dùng kho cá nhân để thử ghi đè.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/0053951)
