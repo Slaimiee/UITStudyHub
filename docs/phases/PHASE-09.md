@@ -16,4 +16,4 @@
 
 Render dùng nhánh `main`, chọn On Commit, chưa thấy bộ lọc đường dẫn. Sau khi push `ca92445`, kiểm tra trên hồ sơ mới vẫn thấy bản chưa hỗ trợ khôi phục mật khẩu. GitHub của chủ repo không liệt kê Render trong Installed GitHub Apps. Đây là một nguyên nhân có thể xảy ra theo [hướng dẫn của Render](https://render.com/docs/github).
 
-Sau khi Owner đồng ý, kiểm tra quyền Render trên riêng repo UITStudyHub. Dùng lần push tiếp theo để đối chiếu trigger và mã commit trong Events, rồi thử nút Quên mật khẩu trên hồ sơ sạch. Giữ nguyên các repo khác.
+Sau khi Owner xác minh, GitHub đã liệt kê Render trong Installed GitHub Apps. Đã kiểm tra cấu hình Only select repositories, chỉ có `Slaimiee/UITStudyHub` trong danh sách. Khi kiểm tra triển khai, đối chiếu mã commit của lần push sau cài đặt với Events, rồi thử nút Quên mật khẩu trên hồ sơ sạch.
