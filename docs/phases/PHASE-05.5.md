@@ -6,7 +6,11 @@
 
 ## Kiểm tra khi thay đổi
 
-- [ ] Thử xác minh email thật, cách ly tài khoản và khôi phục dữ liệu từ R2.
+- [x] Thử khôi phục mật khẩu qua hai tab với Supabase giả lập. Kiểm tra PKCE và lưu mật khẩu thử. Đăng ký công khai vẫn đóng trên giao diện.
+- [x] Ngày 20/12/2026, tải bản sao mẫu lên R2 Standard riêng tư qua Dashboard rồi tải xuống. SHA-256 trùng bản gốc. Cả hai bản build trong [Phase 9](PHASE-09.md) đã nhập lại 2 môn, 6 bài, 0 tệp đính kèm. Đã dọn đối tượng thử, giữ Public Access tắt.
+- [x] Thử Worker với PostgreSQL cục bộ, Auth và R2 giả lập trong `src/worker.test.ts`. Đã kiểm tra chặn người ngoài, xung đột phiên ghi và thử lại khi lưu thất bại.
+- [ ] Xác minh email thật sau khi Render chạy bản có chức năng khôi phục.
+- [ ] Kiểm tra cách ly và đồng bộ toàn tuyến qua Worker với tài khoản thử riêng. Không dùng kho cá nhân để thử ghi đè.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/0053951)
 
