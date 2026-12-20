@@ -2,7 +2,7 @@
 
 [Kế hoạch sản phẩm](PLAN.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-**Tiếp theo · Phase 11**. Cập nhật trạng thái ở đây. Mở từng phase để xem công việc và tiêu chí nghiệm thu. Các ô kiểm tra của phase cũ dùng khi kiểm thử lại.
+**Đang nghiệm thu Phase 0–10.** Còn kiểm tra [xác thực và R2](docs/phases/PHASE-05.5.md), [phân quyền](docs/phases/PHASE-07.md) và [Render](docs/phases/PHASE-09.md). Phase 11 chưa bắt đầu.
 
 <a id="next-phases"></a>
 

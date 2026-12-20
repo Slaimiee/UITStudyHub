@@ -6,7 +6,9 @@ Thi trắc nghiệm, ôn cách quãng, sổ sai và báo cáo.
 
 ## Kiểm tra khi thay đổi
 
-- [ ] Đối chiếu điểm với khóa mẫu và kiểm tra hết giờ sau khi tải lại.
+- [x] Đối chiếu điểm với khóa mẫu và kiểm tra hết giờ sau khi tải lại.
+
+`mock.test.ts` đã kiểm tra khôi phục bài đang làm, khóa chính thức, nộp sớm, mốc hết giờ và từ chối đáp án trễ.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/eecf658)
 

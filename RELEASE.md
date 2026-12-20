@@ -1,6 +1,6 @@
 # Thử kín và quay lui
 
-Bản dùng cá nhân chạy trên máy. Chưa công khai, chưa gửi lời mời. Chủ sản phẩm cần chọn nơi lưu trữ và đồng ý trước khi mở cho bên ngoài. Xem [cấu hình riêng](CLOUD.md) và [báo cáo tải](LOAD.md).
+Giao diện đã có [URL Render công khai](https://uitstudyhub.onrender.com/). Sản phẩm đang dùng cá nhân. Chưa mở thử nhiều người. Xem [cấu hình riêng](CLOUD.md) và [báo cáo tải](LOAD.md).
 
 ## Trước phát hành
 

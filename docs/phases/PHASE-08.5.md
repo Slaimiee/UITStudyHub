@@ -6,6 +6,8 @@ Tìm nhanh bằng bàn phím, giao diện sáng tối và màn hình nhỏ.
 
 ## Kiểm tra khi thay đổi
 
-- [ ] Kiểm tra Ctrl K, điều hướng bàn phím và lưu giao diện sau khi mở lại.
+- [x] Kiểm tra Ctrl K, điều hướng bàn phím và lưu giao diện sau khi mở lại.
+
+Playwright đã thử Ctrl K và Esc ở 360, 768, 1440 px sau khi trang tải xong. Giao diện tối được giữ qua tải lại. Không có lỗi console hay tràn ngang trong lần thử.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/4f533d6)
