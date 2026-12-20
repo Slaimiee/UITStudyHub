@@ -11,3 +11,9 @@
 - [ ] Xác nhận Render nhận commit mới. Ngày 20/12/2026, Events vẫn hiển thị `a11d719` và Quên mật khẩu vẫn báo chưa hỗ trợ sau khi GitHub đã nhận `34b91a5`. Kiểm tra lại sau triển khai. Deploy thủ công không chứng minh Auto-Deploy hoạt động.
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/492fe3d)
+
+### Chẩn đoán ngày 20/12/2026
+
+Render dùng nhánh `main`, chọn On Commit, chưa thấy bộ lọc đường dẫn. Sau khi push `ca92445`, kiểm tra trên hồ sơ mới vẫn thấy bản chưa hỗ trợ khôi phục mật khẩu. GitHub của chủ repo không liệt kê Render trong Installed GitHub Apps. Đây là một nguyên nhân có thể xảy ra theo [hướng dẫn của Render](https://render.com/docs/github).
+
+Sau khi Owner đồng ý, kiểm tra quyền Render trên riêng repo UITStudyHub. Dùng lần push tiếp theo để đối chiếu trigger và mã commit trong Events, rồi thử nút Quên mật khẩu trên hồ sơ sạch. Giữ nguyên các repo khác.
