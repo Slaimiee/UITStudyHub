@@ -18,6 +18,18 @@ Ngày 20/12/2026, Render có `VITE_R2_WORKER_URL`, còn ứng dụng đọc `VIT
 
 [Commit tham chiếu](https://github.com/Slaimiee/UITStudyHub/commit/0053951)
 
+### Kiểm tra Worker thử riêng
+
+Ngày 20/12/2026, đã triển khai Worker QA tách biệt, chưa cấp quyền người dùng và chưa gắn khóa quản trị. Cả runtime cục bộ và Worker QA trên Cloudflare đều cho kết quả dưới đây với `/state` và `/files/<sha256>`.
+
+| Phép thử | Kết quả |
+|---|---|
+| OPTIONS từ origin được phép để gửi PUT | 204, cho phép Authorization và Content-Type |
+| OPTIONS từ origin khác | 403, không cấp quyền CORS |
+| GET không có phiên | 401 |
+
+Các bước này chưa kiểm tra đọc ghi R2 qua Worker. Trước khi kết nối, cần xác nhận hai tài khoản thử tách biệt, dùng dữ liệu giả, đối chiếu tệp tải về và thử thu hồi quyền. Không chuyển Render sang Worker QA.
+
 ## Kế hoạch xác thực gốc
 
 Các mốc dưới đây ghi lại phân công ban đầu. Xem [lịch sử cập nhật](../../CHANGELOG.md) và [hướng dẫn hiện hành](../../CLOUD.md).
