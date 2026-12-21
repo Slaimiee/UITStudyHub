@@ -2,7 +2,7 @@
 
 [Kế hoạch sản phẩm](PLAN.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-**Đang nghiệm thu Phase 0–10.** [Render](docs/phases/PHASE-09.md) đã tự triển khai khi push. Còn kiểm tra [đồng bộ qua Worker](docs/phases/PHASE-05.5.md) và [phân quyền giữa hai tài khoản](docs/phases/PHASE-07.md). Phase 11 chưa bắt đầu.
+**Đã nghiệm thu Phase 0–10 ngày 22/12/2026** theo phạm vi Owner duyệt. [Đồng bộ qua Worker QA](docs/phases/PHASE-05.5.md) và [phân quyền giữa hai tài khoản](docs/phases/PHASE-07.md) đã đạt. [Phase 10](docs/phases/PHASE-10.md) bỏ qua cài trên điện thoại thật theo yêu cầu. Phase 11 chưa bắt đầu, đồng bộ cho Owner trên Render chưa bật.
 
 <a id="next-phases"></a>
 
