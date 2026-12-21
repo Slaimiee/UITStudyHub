@@ -146,8 +146,23 @@ test("CORS chính xác, xác thực máy chủ và chỉ chủ sở hữu", asyn
   ).toBe(403);
   const state = await send("GET");
   expect(await state.json()).toEqual({ revision: 0, data: null });
+  for (const [, init] of backend.mock.calls) {
+    expect(init.redirect).toBe("manual");
+  }
   expect(state.headers.get("Access-Control-Allow-Origin")).toBe(origin);
   expect(state.headers.get("Cache-Control")).toContain("no-store");
+});
+test("không theo chuyển hướng từ Auth hoặc RPC khi gửi thông tin xác thực", async () => {
+  const { send, backend } = fixture();
+  const redirect = () => Response.redirect("https://other.invalid/", 307);
+  backend.mockResolvedValueOnce(redirect());
+  expect((await send("GET")).status).toBe(401);
+  expect(backend).toHaveBeenCalledTimes(1);
+  backend.mockResolvedValueOnce(Response.json({ id: owner }));
+  backend.mockResolvedValueOnce(redirect());
+  expect((await send("GET")).status).toBe(502);
+  expect(backend).toHaveBeenCalledTimes(3);
+  for (const [, init] of backend.mock.calls) expect(init.redirect).toBe("manual");
 });
 test("xung đột phiên bản và lỗi máy chủ không tiết lộ khóa", async () => {
   const { send, backend } = fixture();

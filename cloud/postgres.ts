@@ -19,7 +19,7 @@ async function call(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(args),
-    redirect: "error",
+    redirect: "manual",
   });
   if (!response.ok) throw Error("Không thể truy cập kho đồng bộ.");
   const result: unknown = await response.json();

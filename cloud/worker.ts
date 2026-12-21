@@ -57,7 +57,8 @@ async function authenticate(req: Request, env: Env) {
     "Chưa cấu hình đồng bộ.",
   );
   const response = await fetch(url, {
-    redirect: "error",
+    // Workers supports manual redirects. Never forward credentials to another URL.
+    redirect: "manual",
     headers: { authorization, apikey: env.SUPABASE_SERVICE_ROLE_KEY },
   });
   check(response.status < 500, 502, "Lỗi xác thực phía máy chủ.");
