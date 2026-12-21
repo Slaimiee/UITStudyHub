@@ -16,19 +16,40 @@ export type StorageProvider = {
   remove(hash: string): Promise<void>;
   write(data: Library, revision: number, files: Payload[]): Promise<number>;
 };
-export const connect = (name: string) =>
-  openDB(name, 2, {
+export const legacyName = "uitstudyhub";
+let scope: string | null = legacyName;
+export function offlineName() {
+  if (!scope) throw Error("Hãy đăng nhập để mở kho ngoại tuyến.");
+  return scope;
+}
+export function checkOfflineScope(name: string) {
+  if (scope !== legacyName && offlineName() !== name)
+    throw Error("Tài khoản đã thay đổi. Hãy mở lại kho.");
+}
+export async function connect(name: string) {
+  checkOfflineScope(name);
+  const db = await openDB(name, 2, {
     upgrade(db) {
       for (const key of ["workspace", "blobs", "sizes"])
         if (!db.objectStoreNames.contains(key)) db.createObjectStore(key);
     },
   });
-export function localProvider(name = "uitstudyhub"): StorageProvider {
+  try {
+    checkOfflineScope(name);
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+}
+export function localProvider(name = offlineName()): StorageProvider {
   return {
     async list() {
       const db = await connect(name);
       try {
-        return await db.getAll("sizes");
+        const sizes = await db.getAll("sizes");
+        checkOfflineScope(name);
+        return sizes;
       } finally {
         db.close();
       }
@@ -37,6 +58,7 @@ export function localProvider(name = "uitstudyhub"): StorageProvider {
       const db = await connect(name);
       try {
         const blob: Blob | undefined = await db.get("blobs", hash);
+        checkOfflineScope(name);
         if (!blob) throw Error("Thiếu tệp gốc. Khôi phục từ bản sao đầy đủ.");
         return blob.slice(start, end, blob.type);
       } finally {
@@ -118,7 +140,19 @@ export function localProvider(name = "uitstudyhub"): StorageProvider {
     },
   };
 }
-export const local = localProvider();
+export let local = localProvider();
+export function offlineOwnerName(id: string) {
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))
+    throw Error("Mã tài khoản không hợp lệ.");
+  return legacyName + ":user:" + id.toLowerCase();
+}
+export function selectOfflineOwner(uuid: string | null) {
+  scope = null;
+  if (uuid !== null) {
+    scope = offlineOwnerName(uuid);
+    local = localProvider(scope);
+  }
+}
 export const allowed =
   ".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.mp4";
 export async function prepare(blob: Blob, name: string): Promise<Payload> {
@@ -168,7 +202,10 @@ function unique(data: Library) {
     ).values(),
   ];
 }
-export async function pack(data: Library, store = local) {
+export async function pack(
+  data: Library,
+  store: Pick<StorageProvider, "read"> = local,
+) {
   const json = new Blob([JSON.stringify(parseLibrary(data))]);
   const head = new DataView(new ArrayBuffer(4));
   head.setUint32(0, json.size);

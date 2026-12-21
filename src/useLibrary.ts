@@ -3,8 +3,8 @@ import { createRepository } from "./storage";
 import type { Library } from "./study";
 import type { Payload } from "./files";
 
-const repo = createRepository();
 export function useLibrary() {
+  const [repo] = useState(() => createRepository());
   const [data, setData] = useState<Library>();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -74,6 +74,7 @@ export function useLibrary() {
     window.addEventListener("beforeunload", leave);
     document.addEventListener("visibilitychange", hidden);
     return () => {
+      void flush();
       window.removeEventListener("beforeunload", leave);
       document.removeEventListener("visibilitychange", hidden);
     };
