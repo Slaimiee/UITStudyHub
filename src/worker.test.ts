@@ -22,6 +22,16 @@ function fixture(db?: PGlite) {
         id: auth === "Bearer valid" ? owner : "outsider",
       });
     }
+    if (input.pathname === "/rest/v1/rpc/studyhub_is_owner") {
+      if (
+        headers.get("authorization") !== "Bearer valid" ||
+        headers.get("apikey") !== "private-server-key" ||
+        init.method !== "POST" ||
+        init.body !== "{}"
+      )
+        throw Error("Unexpected owner check");
+      return Response.json(true);
+    }
     if (headers.get("authorization") !== "Bearer private-server-key")
       throw Error("auth");
     const payload = JSON.parse(String(init.body));
@@ -122,8 +132,11 @@ test("CORS chính xác, xác thực máy chủ và chỉ chủ sở hữu", asyn
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(origin);
     const allowed = (name: string) =>
-      preflight.headers.get("Access-Control-Allow-" + name)
-        ?.toLowerCase().split(",").map((part) => part.trim());
+      preflight.headers
+        .get("Access-Control-Allow-" + name)
+        ?.toLowerCase()
+        .split(",")
+        .map((part) => part.trim());
     expect(allowed("Headers")).toEqual(
       expect.arrayContaining(["authorization", "content-type"]),
     );
@@ -152,6 +165,35 @@ test("CORS chính xác, xác thực máy chủ và chỉ chủ sở hữu", asyn
   expect(state.headers.get("Access-Control-Allow-Origin")).toBe(origin);
   expect(state.headers.get("Cache-Control")).toContain("no-store");
 });
+test("thu hồi Owner trong DB chặn ngay cả phiên hợp lệ trước khi chạm R2", async () => {
+  const { send, bucket, backend } = fixture();
+  expect((await send("PUT", path, "abc")).status).toBe(200);
+  const get = vi.spyOn(bucket, "get");
+  const put = vi.spyOn(bucket, "put");
+  const head = vi.spyOn(bucket, "head");
+  for (const route of [path, "/state"]) {
+    for (const method of ["GET", "PUT"]) {
+      for (const value of [false, "true", null]) {
+        backend.mockClear();
+        backend.mockResolvedValueOnce(Response.json({ id: owner }));
+        backend.mockResolvedValueOnce(Response.json(value));
+        const r = await send(
+          method,
+          route,
+          method === "PUT" ? "abc" : undefined,
+        );
+        expect(r.status).toBe(403);
+        expect(backend).toHaveBeenCalledTimes(2);
+        expect(backend.mock.calls[1][0].pathname).toBe(
+          "/rest/v1/rpc/studyhub_is_owner",
+        );
+      }
+    }
+  }
+  expect(get).not.toHaveBeenCalled();
+  expect(put).not.toHaveBeenCalled();
+  expect(head).not.toHaveBeenCalled();
+});
 test("không theo chuyển hướng từ Auth hoặc RPC khi gửi thông tin xác thực", async () => {
   const { send, backend } = fixture();
   const redirect = () => Response.redirect("https://other.invalid/", 307);
@@ -162,7 +204,13 @@ test("không theo chuyển hướng từ Auth hoặc RPC khi gửi thông tin x�
   backend.mockResolvedValueOnce(redirect());
   expect((await send("GET")).status).toBe(502);
   expect(backend).toHaveBeenCalledTimes(3);
-  for (const [, init] of backend.mock.calls) expect(init.redirect).toBe("manual");
+  backend.mockResolvedValueOnce(Response.json({ id: owner }));
+  backend.mockResolvedValueOnce(Response.json(true));
+  backend.mockResolvedValueOnce(redirect());
+  expect((await send("GET")).status).toBe(502);
+  expect(backend).toHaveBeenCalledTimes(6);
+  for (const [, init] of backend.mock.calls)
+    expect(init.redirect).toBe("manual");
 });
 test("xung đột phiên bản và lỗi máy chủ không tiết lộ khóa", async () => {
   const { send, backend } = fixture();

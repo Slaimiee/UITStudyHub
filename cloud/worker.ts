@@ -13,10 +13,7 @@ interface Bucket {
     body: ArrayBuffer | string | ReadableStream<Uint8Array>,
     options: { onlyIf: Headers; sha256?: string },
   ): Promise<{ size: number } | null>;
-  list(options: {
-    prefix: string;
-    cursor?: string;
-  }): Promise<{
+  list(options: { prefix: string; cursor?: string }): Promise<{
     objects: { key: string; size: number }[];
     truncated: boolean;
     cursor?: string;
@@ -72,6 +69,20 @@ async function authenticate(req: Request, env: Env) {
     403,
     "Tài khoản không được cấp quyền.",
   );
+  // Check the caller's current DB grant even for R2-only requests.
+  // Authorization must carry the user JWT, not the service credential.
+  const grant = await fetch(new URL("/rest/v1/rpc/studyhub_is_owner", url), {
+    method: "POST",
+    redirect: "manual",
+    headers: {
+      authorization,
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      "Content-Type": "application/json",
+    },
+    body: "{}",
+  });
+  check(grant.ok, 502, "Không thể xác minh quyền truy cập.");
+  check((await grant.json()) === true, 403, "Tài khoản không được cấp quyền.");
   return env.ALLOWED_USER_ID;
 }
 
