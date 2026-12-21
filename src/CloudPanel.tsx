@@ -1,4 +1,8 @@
 import { Profile } from "./Profile";
+import type { PrivateSession } from "./PrivateGate";
+import { readLegacyBackup } from "./storage";
+import { saveFile } from "./files";
+import { verifiedPurge } from "./verifiedPurge";
 import type { Identity } from "./cloudClient";
 import { GroupsPanel } from "./GroupsPanel";
 import { AuthPanel } from "./AuthPanel";
@@ -77,6 +81,7 @@ function StorageUsage() {
   );
 }
 export function CloudPanel({
+  session,
   view,
   onAvatar,
   openAccount,
@@ -86,6 +91,7 @@ export function CloudPanel({
   replace,
   onOffline,
 }: {
+  session?: PrivateSession;
   view: string;
   onAvatar: (avatar: { url: string; letter: string }) => void;
   openAccount: () => void;
@@ -96,13 +102,15 @@ export function CloudPanel({
   onOffline: () => void;
 }) {
   const [client] = useState(() =>
-    ready
-      ? createCloudClient(
-          url,
-          key,
-          syncEnabled ? endpoint : "https://disabled.invalid",
-        )
-      : null,
+    session
+      ? session.client
+      : ready
+        ? createCloudClient(
+            url,
+            key,
+            syncEnabled ? endpoint : "https://disabled.invalid",
+          )
+        : null,
   );
   const [account, user] = useState<Identity & { token: string }>();
   useEffect(() => {
@@ -116,7 +124,7 @@ export function CloudPanel({
   const [remote, show] = useState<State>();
   const [busy, working] = useState(false);
   const [message, tell] = useState("");
-  const [intent, ask] = useState<"push" | "pull">();
+  const [intent, ask] = useState<"push" | "pull" | "purge">();
   const [base, stamp] = useState<{ revision: number; hash: string }>();
   async function act(f: () => Promise<void>) {
     if (busy) return;
@@ -145,6 +153,25 @@ export function CloudPanel({
   }
   async function sync() {
     if (!remote || !client || !account || !intent) return;
+    if (intent === "purge") {
+      if (!session || disabled || !remote.data) return;
+      const modal = document.createElement("dialog");
+      modal.textContent = "Đang đối chiếu sổ và từng tệp với bản trực tuyến…";
+      modal.oncancel = (e) => e.preventDefault();
+      document.body.append(modal);
+      try {
+        modal.showModal();
+        await verifiedPurge(account.id, data, client, remote.revision);
+        location.reload();
+      } catch {
+        tell(
+          "Chưa dọn bản ngoại tuyến. Hãy kiểm tra kết nối và đồng bộ đầy đủ sổ cùng các tệp trước.",
+        );
+      } finally {
+        modal.remove();
+      }
+      return;
+    }
     if (intent === "push") {
       const revision = await client.push(data, remote.revision);
       show({ revision, data });
@@ -201,6 +228,10 @@ export function CloudPanel({
   useEffect(() => {
     if (started.current || !client) return;
     started.current = true;
+    if (session) {
+      void act(() => enter(session.account, session.client));
+      return;
+    }
     const query = new URLSearchParams(location.search);
     const code = query.get("code");
     const failed = query.has("error") || location.hash.startsWith("#error=");
@@ -240,6 +271,7 @@ export function CloudPanel({
         )}
       </section>
     );
+  if (session && (!account || !client)) return null;
   if (!account || !client)
     return (
       <AuthPanel
@@ -307,6 +339,7 @@ export function CloudPanel({
             try {
               await client.logout();
             } finally {
+              session?.lock();
               user(undefined);
 
               show(undefined);
@@ -316,6 +349,26 @@ export function CloudPanel({
         }
       >
         <StorageUsage />
+        {session && (
+          <button
+            type="button"
+            className="outline"
+            disabled={busy || disabled}
+            onClick={() =>
+              void act(async () => {
+                const backup = await readLegacyBackup();
+                if (backup) saveFile(backup, "UITStudyHub-kho-cu.uitpack");
+                tell(
+                  backup
+                    ? "Đã yêu cầu tải bản sao. Kho cũ vẫn được giữ nguyên."
+                    : "Không có kho cũ trên trình duyệt này.",
+                );
+              })
+            }
+          >
+            Xuất kho cũ kèm tệp
+          </button>
+        )}
       </Profile>
     );
   return (
@@ -366,13 +419,24 @@ export function CloudPanel({
             >
               Tải về
             </button>
+            {session && (
+              <button
+                className="outline"
+                disabled={busy || disabled || !remote.data}
+                onClick={() => ask("purge")}
+              >
+                Dọn bản ngoại tuyến
+              </button>
+            )}
           </div>
           {intent && (
             <div className="case stack">
               <p>
-                {intent === "pull"
-                  ? "Thay toàn bộ sổ trên máy bằng bản trực tuyến? Hãy xuất bản sao trước."
-                  : "Gửi toàn bộ sổ cá nhân, liên kết và tệp đính kèm để thay bản trực tuyến?"}
+                {intent === "purge"
+                  ? "Xóa sổ và tệp của tài khoản trên trình duyệt này nếu trùng khớp với bản trực tuyến? Kho cũ vẫn được giữ nguyên. Bạn cần có mạng để tải lại."
+                  : intent === "pull"
+                    ? "Thay toàn bộ sổ trên máy bằng bản trực tuyến? Hãy xuất bản sao trước."
+                    : "Gửi toàn bộ sổ cá nhân, liên kết và tệp đính kèm để thay bản trực tuyến?"}
               </p>
               <div className="tools">
                 <button onClick={() => ask(undefined)}>Hủy</button>
@@ -381,7 +445,12 @@ export function CloudPanel({
                   className="primary"
                   onClick={() => act(sync)}
                 >
-                  Xác nhận {intent === "pull" ? "tải về" : "gửi lên"}
+                  Xác nhận{" "}
+                  {intent === "purge"
+                    ? "dọn bản ngoại tuyến"
+                    : intent === "pull"
+                      ? "tải về"
+                      : "gửi lên"}
                 </button>
               </div>
             </div>

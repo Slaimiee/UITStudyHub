@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import "./auth.css";
 
 type Props = {
+  privateMode?: boolean;
   onOffline: () => void;
   clear: () => void;
   busy: boolean;
@@ -47,6 +48,7 @@ function Secret({
 }
 
 export function AuthPanel({
+  privateMode = false,
   busy,
   onOffline,
   google,
@@ -79,49 +81,59 @@ export function AuthPanel({
         <div>
           <span className="cap">UITStudyHub</span>
           <h2>Sổ tay cá nhân</h2>
-          <p>
-            Bài học và tiến độ vẫn lưu trên trình duyệt này khi bạn chưa đăng
-            nhập.
-          </p>
+          {privateMode ? (
+            <p>
+              Chỉ chủ sổ đã xác minh mới có thể mở bài học, tài liệu và tiến độ.
+            </p>
+          ) : (
+            <p>
+              Bài học và tiến độ vẫn lưu trên trình duyệt này khi bạn chưa đăng
+              nhập.
+            </p>
+          )}
         </div>
         <div>
           <p className="sub">
             Trước khi đổi máy hoặc xóa dữ liệu trình duyệt, hãy xuất bản sao kèm
             tệp.
           </p>
-          <button
-            type="button"
-            className="outline"
-            disabled={busy}
-            onClick={onOffline}
-          >
-            Tiếp tục với tư cách khách
-          </button>
+          {!privateMode && (
+            <button
+              type="button"
+              className="outline"
+              disabled={busy}
+              onClick={onOffline}
+            >
+              Tiếp tục với tư cách khách
+            </button>
+          )}
         </div>
       </div>
       <div className="authContent">
-        <div
-          role="group"
-          aria-label="Chọn màn hình tài khoản"
-          className="authChoice"
-        >
-          <button
-            type="button"
-            aria-pressed={!signup}
-            disabled={busy}
-            onClick={() => switchMode(false)}
+        {!privateMode && (
+          <div
+            role="group"
+            aria-label="Chọn màn hình tài khoản"
+            className="authChoice"
           >
-            Đăng nhập
-          </button>
-          <button
-            type="button"
-            aria-pressed={signup}
-            disabled={busy}
-            onClick={() => switchMode(true)}
-          >
-            Đăng ký
-          </button>
-        </div>
+            <button
+              type="button"
+              aria-pressed={!signup}
+              disabled={busy}
+              onClick={() => switchMode(false)}
+            >
+              Đăng nhập
+            </button>
+            <button
+              type="button"
+              aria-pressed={signup}
+              disabled={busy}
+              onClick={() => switchMode(true)}
+            >
+              Đăng ký
+            </button>
+          </div>
+        )}
         <h2>
           {forgot
             ? "Khôi phục mật khẩu"

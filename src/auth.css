@@ -1,3 +1,11 @@
+.hub.privateGate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: safe center;
+  min-height: 100dvh;
+  padding: clamp(12px, 4vw, 48px);
+  overflow: auto;
+}
 .hub .authPanel {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);

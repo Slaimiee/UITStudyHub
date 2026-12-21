@@ -123,10 +123,12 @@ type Page =
   | "groups"
   | "account"
   | "archives";
-function App() {
+import type { PrivateSession } from "./PrivateGate";
+function App({session}: {session?: PrivateSession}) {
   const { data, error, change, saving, flush, transact, importing } =
     useLibrary();
   const returning =
+    session?.client.isRecovery() ||
     /[?&](code|error)=/.test(location.search) ||
     location.hash.startsWith("#error=");
   const [avatar, setAvatar] = useState<{ url: string; letter: string }>({
@@ -134,6 +136,7 @@ function App() {
     letter: "",
   });
   const [accountOpened, openAccount] = useState(() => {
+    if(session) return true;
     try {
       return (
         returning ||
@@ -1142,6 +1145,7 @@ function App() {
               }
             >
               <CloudPanel
+                session={session}
                 view={page}
                 onAvatar={setAvatar}
                 openAccount={() => go("account")}
@@ -1297,4 +1301,9 @@ function Arrows({
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root=createRoot(document.getElementById("root")!);
+if(import.meta.env.VITE_PRIVATE_MODE==="true"){
+  void import("./PrivateGate").then(({PrivateGate})=>root.render(
+    <PrivateGate>{session=><App session={session} />}</PrivateGate>
+  ));
+} else root.render(<App />);
