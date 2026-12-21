@@ -87,7 +87,11 @@ export async function readLegacyBackup(): Promise<Blob | null> {
 
 // Keep a revision tombstone so a tab holding the previous snapshot cannot
 // recreate a purged library with a stale write.
-export async function purgeOfflineCopy(uuid: string, expectedRevision: number) {
+export async function purgeOfflineCopy(
+  uuid: string,
+  expectedRevision: number,
+  verified?: { files: Payload[]; check: () => void },
+) {
   const name = offlineOwnerName(uuid);
   if (
     offlineName() !== name ||
@@ -103,6 +107,34 @@ export async function purgeOfflineCopy(uuid: string, expectedRevision: number) {
     checkOfflineScope(name);
     if (row?.revision !== expectedRevision)
       throw Error("Kho đã thay đổi. Hãy kiểm tra lại bản sao.");
+    if (verified) {
+      // Every local upload bumps revision, but orphan removal need not.
+      // Check both stores inside the final write transaction.
+      const [keys, sizes, workspaceKeys] = await Promise.all([
+        tx.objectStore("blobs").getAllKeys(),
+        tx.objectStore("sizes").getAll(),
+        workspace.getAllKeys(),
+      ]);
+      const expected = new Map(verified.files.map((file) => [file.hash, file]));
+      if (
+        workspaceKeys.length !== 1 ||
+        keys.length !== expected.size ||
+        sizes.length !== expected.size ||
+        keys.some((key, i) => {
+          const file = expected.get(String(key));
+          const info = sizes[i];
+          return (
+            !file ||
+            info.hash !== key ||
+            info.type !== file.type ||
+            info.size !== file.size
+          );
+        })
+      )
+        throw Error("Kho có tệp chưa đồng bộ hoặc dữ liệu khác. Chưa dọn.");
+      checkOfflineScope(name);
+      verified.check();
+    }
     await Promise.all([
       tx.objectStore("blobs").clear(),
       tx.objectStore("sizes").clear(),
