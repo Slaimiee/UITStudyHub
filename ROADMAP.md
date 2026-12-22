@@ -2,7 +2,7 @@
 
 [Kế hoạch sản phẩm](PLAN.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
-**Đã nghiệm thu Phase 0–10 ngày 22/12/2026** theo phạm vi Owner duyệt. [Đồng bộ qua Worker QA](docs/phases/PHASE-05.5.md) và [phân quyền giữa hai tài khoản](docs/phases/PHASE-07.md) đã đạt. [Phase 10](docs/phases/PHASE-10.md) bỏ qua cài trên điện thoại thật theo yêu cầu. Phase 11 chưa bắt đầu, đồng bộ cho Owner trên Render chưa bật.
+**Đã nghiệm thu Phase 0–10 ngày 22/12/2026** theo phạm vi Owner duyệt. [Đồng bộ qua Worker QA](docs/phases/PHASE-05.5.md) và [phân quyền giữa hai tài khoản](docs/phases/PHASE-07.md) đã đạt. [Phase 10](docs/phases/PHASE-10.md) bỏ qua cài trên điện thoại thật theo yêu cầu. Phase 11 đã nghiệm thu ngày 22/12/2026. Render chỉ mở cho Owner. Đã kiểm tra khôi phục PDF qua Supabase và R2 giữa hai trình duyệt.
 
 <a id="next-phases"></a>
 
@@ -12,8 +12,8 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 
 | Phase | Trạng thái | Kết quả cần có |
 |---|---|---|
-| [11 · Riêng tư và dữ liệu](docs/phases/PHASE-11.md) | Tiếp theo | Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local AI song song |
-| [12 · Không gian môn](docs/phases/PHASE-12.md) | Dự kiến | Hai cấp điều hướng, mẫu môn, Dashboard, thông tin học phần, chẩn đoán ban đầu |
+| [11 · Riêng tư và dữ liệu](docs/phases/PHASE-11.md) | Đã nghiệm thu | Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local AI song song |
+| [12 · Không gian môn](docs/phases/PHASE-12.md) | Tiếp theo | Hai cấp điều hướng, mẫu môn, Dashboard, thông tin học phần, chẩn đoán ban đầu |
 | [13 · Nhập nguồn và tạo học phần](docs/phases/PHASE-13.md) | Dự kiến | Smart Import, truy xuất có nguồn, tạo chương, mục, bài học và lộ trình có thể duyệt |
 | [14 · Học và luyện bằng AI](docs/phases/PHASE-14.md) | Dự kiến | Trích đề, thống kê dạng, tạo câu biến thể, chấm, kiểm chứng, AI Library, điều chỉnh lộ trình |
 | [15 · Hoàn thiện IT004](docs/phases/PHASE-15.md) | Dự kiến | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực |
