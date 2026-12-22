@@ -1,6 +1,11 @@
 import { parseExtra, type Extra } from "./resources";
+import { profileSchema, type CourseProfile } from "./courseProfile";
+import { diagnosticSchema, type DiagnosticState } from "./diagnostic";
 export type Chapter = { id: string; name: string };
 export type Course = {
+  profile?: CourseProfile;
+  diagnostic?: DiagnosticState;
+  lastLesson?: string;
   id: string;
   code: string;
   name: string;
@@ -172,7 +177,7 @@ export function parseLibrary(input: unknown): Library {
     chapterIds = new Set<string>(),
     noteIds = new Set<string>(),
     cardIds = new Set<string>();
-  const courses = value.courses.map((c: unknown) => {
+  const courses: Course[] = value.courses.map((c: unknown) => {
     record(c);
     check(
       typeof c.archived === "boolean" &&
@@ -185,7 +190,19 @@ export function parseLibrary(input: unknown): Library {
       record(h);
       return { id: unique(h.id, chapterIds), name: label(h.name) };
     });
+    const diagnostic =
+      c.diagnostic === undefined
+        ? undefined
+        : diagnosticSchema.parse(c.diagnostic);
+    if (diagnostic) check(diagnostic.courseId === c.id);
     return {
+      ...(c.profile === undefined
+        ? {}
+        : { profile: profileSchema.parse(c.profile) }),
+      ...(diagnostic ? { diagnostic } : {}),
+      ...(c.lastLesson === undefined
+        ? {}
+        : { lastLesson: label(c.lastLesson) }),
       id: unique(c.id, courseIds),
       code: c.code,
       name: label(c.name),
@@ -261,6 +278,16 @@ export function parseLibrary(input: unknown): Library {
           courses,
           notes,
         );
+  for (const c of courses) {
+    if (
+      c.lastLesson &&
+      !notes.some(
+        (n: Lesson) =>
+          n.id === c.lastLesson && c.chapters.some((h) => h.id === n.chapter),
+      )
+    )
+      delete c.lastLesson;
+  }
   const data: Library = { version: 5, current, courses, notes, ...extra };
   if (new Blob([JSON.stringify(data)]).size > maxBytes)
     throw Error(

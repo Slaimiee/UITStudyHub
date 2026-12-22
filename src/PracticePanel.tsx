@@ -4,6 +4,7 @@ import { markExam, reviewItems, session, type Item } from "./practice";
 import "./practice.css";
 
 type Props = {
+  courseId?: string;
   data: Library;
   change: (next: Library) => void;
   openLesson: (note: Lesson) => void;
@@ -22,7 +23,7 @@ function localDate(now: number) {
     .slice(0, 16);
 }
 
-export function Practice({ data, change, openLesson }: Props) {
+export function Practice({ data, change, openLesson, courseId }: Props) {
   const [now, tick] = useState(Date.now);
   const [minutes, setMinutes] = useState(5);
   const [queue, setQueue] = useState<Item[]>([]);
@@ -217,7 +218,16 @@ export function Practice({ data, change, openLesson }: Props) {
           }
           change({
             ...data,
-            tasks: [...data.tasks, { id: uid(), title, due, done: false }],
+            tasks: [
+              ...data.tasks,
+              {
+                id: uid(),
+                title,
+                due,
+                done: false,
+                ...(courseId ? { course: courseId } : {}),
+              },
+            ],
           });
           tick(Date.now());
           notify("Đã thêm việc.");

@@ -9,6 +9,16 @@ import {
   type Library,
 } from "./study";
 import { download } from "./useLibrary";
+import {
+  additionalChapters,
+  profileSchema,
+  sameOffering,
+  templates,
+  toolLabels,
+  tools,
+  type CourseProfile,
+} from "./courseProfile";
+import "./courseProfile.css";
 type Close = { close: () => void };
 export function Modal({
   title,
@@ -66,6 +76,12 @@ export function CourseForm({
   courses: Course[];
 }) {
   const [error, setError] = useState("");
+  const [profile, setProfile] = useState(
+    () => initial?.profile ?? profileSchema.parse({}),
+  );
+  const template = templates[profile.template];
+  const [append, setAppend] = useState(false);
+  const extra = additionalChapters(profile.template, initial?.chapters ?? []);
   return (
     <Modal
       title={initial ? "Sửa môn" : "Thêm môn"}
@@ -74,26 +90,42 @@ export function CourseForm({
         const code = String(form.get("code")).trim().toUpperCase(),
           name = String(form.get("name")).trim(),
           term = String(form.get("term")).trim();
+        const nextProfile = {
+          ...profile,
+          className: profile.className.trim(),
+          year: profile.year.trim(),
+        };
         if (
           courses.some(
             (c) =>
               c.id !== initial?.id &&
-              c.code.toUpperCase() === code &&
-              c.term.toLowerCase() === term.toLowerCase(),
+              sameOffering(c, { code, term, profile: nextProfile }),
           )
         ) {
-          setError("Mã môn đã có trong kỳ này. Kiểm tra cả mục lưu trữ.");
+          setError(
+            "Mã môn và lớp đã có trong kỳ này. Kiểm tra cả mục lưu trữ.",
+          );
           return;
         }
         save({
+          ...initial,
+          profile: nextProfile,
           code,
           name,
           term,
           id: initial?.id ?? uid(),
-          archived: false,
-          chapters: initial?.chapters ?? [
-            { id: uid(), name: String(form.get("chapter")).trim() },
-          ],
+          archived: initial?.archived ?? false,
+          chapters: initial
+            ? [
+                ...initial.chapters,
+                ...(append ? extra.map((name) => ({ id: uid(), name })) : []),
+              ]
+            : [
+                { id: uid(), name: String(form.get("chapter")).trim() },
+                ...template.chapters
+                  .slice(1)
+                  .map((name) => ({ id: uid(), name })),
+              ],
         });
       }}
     >
@@ -118,26 +150,109 @@ export function CourseForm({
         />
       </label>
       <label>
-        Năm học và học kỳ
+        Học kỳ
         <input
           name="term"
           maxLength={180}
           defaultValue={initial?.term}
           required
-          placeholder="2026–2027 · HK1"
+          placeholder="HK1"
         />
       </label>
-      {!initial && (
+      <div className="courseFields">
+        <label>
+          Năm học
+          <input
+            value={profile.year}
+            maxLength={180}
+            placeholder="2026–2027"
+            onChange={(e) => setProfile({ ...profile, year: e.target.value })}
+          />
+        </label>
+        <label>
+          Lớp học phần
+          <input
+            value={profile.className}
+            maxLength={180}
+            placeholder="IT004.Q11"
+            onChange={(e) =>
+              setProfile({ ...profile, className: e.target.value })
+            }
+          />
+        </label>
+      </div>
+      <label>
+        Mẫu môn học
+        <select
+          value={profile.template}
+          onChange={(e) => {
+            setAppend(false);
+            setProfile({
+              ...profile,
+              template: e.target.value as CourseProfile["template"],
+            });
+          }}
+        >
+          {Object.entries(templates).map(([id, t]) => (
+            <option key={id} value={id}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {initial ? (
+        <>
+          <small>Đổi mẫu vẫn giữ các chương, bài và kết quả đã lưu.</small>
+          {extra.length > 0 && profile.template !== "custom" && (
+            <div className="courseTools">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={append}
+                  onChange={(e) => setAppend(e.target.checked)}
+                />
+                Thêm chương còn thiếu gồm {extra.join(", ")}
+              </label>
+            </div>
+          )}
+        </>
+      ) : (
         <label>
           Chương đầu tiên
           <input
+            key={profile.template}
             name="chapter"
             required
             maxLength={180}
-            defaultValue="Chương 1"
+            defaultValue={template.chapters[0]}
           />
+          {template.chapters.length > 1 && (
+            <small>
+              Các chương tiếp theo gồm {template.chapters.slice(1).join(", ")}.
+            </small>
+          )}
         </label>
       )}
+      <fieldset className="courseTools">
+        <legend>Công cụ trong môn</legend>
+        {tools.map((tool) => (
+          <label key={tool}>
+            <input
+              type="checkbox"
+              checked={profile.tools.includes(tool)}
+              onChange={(e) =>
+                setProfile({
+                  ...profile,
+                  tools: e.target.checked
+                    ? [...profile.tools, tool]
+                    : profile.tools.filter((t) => t !== tool),
+                })
+              }
+            />
+            {toolLabels[tool]}
+          </label>
+        ))}
+      </fieldset>
       {error && (
         <p role="alert" className="error">
           {error}

@@ -100,6 +100,7 @@ const question = z
     id,
     course: id,
     ...choiceFields,
+    code: z.string().trim().max(180).optional(),
     prompt: text,
     answer: z.string().max(10000),
     solution: z.string().max(10000),
@@ -214,7 +215,12 @@ export function parseExtra(
     const paper = papers.get(r.exam);
     check(paper && validRun(r, paper));
   }
-  for (const { review } of data.tasks) {
+  for (const { review, course } of data.tasks) {
+    if (course !== undefined)
+      check(
+        byCourse.has(course) &&
+          (!review || papers.get(review.exam)?.course === course),
+      );
     if (!review) continue;
     const r = runs.get(review.run);
     const items = papers.get(review.exam)?.frozen;

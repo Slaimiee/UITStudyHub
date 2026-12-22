@@ -8,15 +8,19 @@ import { Mock, StartMock } from "./MockPanel";
 import { gradable, validChoices, score } from "./mock";
 
 type Props = {
+  focusQuestion?: string;
   data: Library;
   change: (next: Library) => void;
   openSource: (id: string, page: number) => void;
 };
 const normalized = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
-export function Exams({ data, change, openSource }: Props) {
+export function Exams({ data, change, openSource, focusQuestion }: Props) {
   const courses = data.courses.filter((c) => !c.archived);
-  const [selected, select] = useState("");
+  const [selected, select] = useState(
+    data.questions.find((q) => q.id === focusQuestion)?.course ?? "",
+  );
+  const [focused, focus] = useState(focusQuestion);
   const [tab, setTab] = useState<"questions" | "papers">("questions");
   const [draft, setDraft] = useState<Question>();
   const [paper, setPaper] = useState<Exam>();
@@ -26,7 +30,10 @@ export function Exams({ data, change, openSource }: Props) {
   const [message, notify] = useState("");
   const [runId, viewRun] = useState("");
   const find = useMemo(
-    () => createSearchIndex(data.questions, (q) => q.prompt + " " + q.topic),
+    () =>
+      createSearchIndex(data.questions, (q) =>
+        [q.code, q.prompt, q.topic].join(" "),
+      ),
     [data.questions],
   );
   const active = data.runs.find((r) => r.submittedAt === null);
@@ -65,12 +72,14 @@ export function Exams({ data, change, openSource }: Props) {
     .flatMap((n) => n.cards.map((c) => ({ ...c, chapter: n.chapter })));
   const filtered = find(query).filter(
     (q) =>
+      (!focused || q.id === focused) &&
       (!missing || q.label === "Chưa có") &&
       (!chapter || q.chapters.includes(chapter)) &&
       q.course === course.id,
   );
   const editing = !!draft || !!paper;
   function reset() {
+    focus(undefined);
     setDraft(undefined);
     setPaper(undefined);
     search("");
@@ -148,7 +157,10 @@ export function Exams({ data, change, openSource }: Props) {
               .join(" · ")}
           </small>
         </div>
-        <h3>{q.prompt}</h3>
+        <h3>
+          {q.code && <small>{q.code} · </small>}
+          {q.prompt}
+        </h3>
         {q.choices && (
           <ol type="A">
             {q.choices.map((s, i) => (
@@ -314,6 +326,14 @@ export function Exams({ data, change, openSource }: Props) {
               </select>
             </label>
           )}
+          <label>
+            Mã câu (tùy chọn)
+            <input
+              maxLength={180}
+              value={draft.code ?? ""}
+              onChange={(e) => setDraft({ ...draft, code: e.target.value })}
+            />
+          </label>
           <label>
             Câu hỏi
             <textarea
@@ -697,6 +717,11 @@ export function Exams({ data, change, openSource }: Props) {
                 Chỉ hiện câu chưa có đáp án (
                 {questions.filter((q) => q.label === "Chưa có").length})
               </label>
+              {focused && (
+                <button className="outline" onClick={() => focus(undefined)}>
+                  Xem tất cả câu hỏi
+                </button>
+              )}
               {!filtered.length && (
                 <p className="tile">
                   {questions.length

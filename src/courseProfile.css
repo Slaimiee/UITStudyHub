@@ -1,0 +1,49 @@
+.hub .courseFields,
+.hub .courseGrade,
+.hub .courseTools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+.hub .courseTools {
+  border: 1px solid var(--mut);
+  border-radius: 12px;
+  padding: 12px;
+}
+.hub .courseTools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hub .courseTools input {
+  width: 18px;
+  height: 18px;
+}
+.hub .courseGrade {
+  grid-template-columns: 2fr 1fr 1fr auto;
+  align-items: end;
+}
+.hub .courseProfile textarea {
+  min-height: 86px;
+}
+.hub .courseProfile details[open] summary {
+  margin-bottom: 16px;
+}
+.hub .coursePast {
+  border-top: 1px dashed var(--mut);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.hub .courseProfile {
+  overflow-wrap: anywhere;
+}
+.hub .courseGrade label,
+.hub .courseFields label {
+  min-width: 0;
+}
+@media (max-width: 820px) {
+  .hub .courseGrade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

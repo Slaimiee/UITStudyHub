@@ -6,6 +6,7 @@ const key = z.string().min(1).max(180);
 const time = z.int().nonnegative().max(8640000000000000);
 export const taskSchema = z.object({
   id: key,
+  course: key.optional(),
   title: z.string().trim().min(1).max(400),
   due: time,
   done: z.boolean(),
