@@ -9,7 +9,7 @@ import type { Identity } from "./cloudClient";
 import { GroupsPanel } from "./GroupsPanel";
 import { AuthPanel } from "./AuthPanel";
 import { useEffect, useRef, useState } from "react";
-import { createCloudClient, type CloudClient } from "./cloudClient";
+import { conflict, createCloudClient, type CloudClient } from "./cloudClient";
 import { type Library, parseLibrary } from "./study";
 import { bucketLimit } from "./resources";
 import { formatBytes, local, type Payload } from "./files";
@@ -132,9 +132,11 @@ export function CloudPanel({
     ask(undefined);
     try {
       await f();
-    } catch {
+    } catch (error) {
       tell(
-        "Không thể hoàn tất. Kiểm tra kết nối, thông tin đăng nhập và phiên bản mới nhất trước khi thử lại.",
+        error instanceof Error && error.message === conflict
+          ? "Bản trực tuyến đã thay đổi. Sổ trên máy vẫn được giữ nguyên. Chọn Kiểm tra phiên bản và xuất bản sao trước khi tải về."
+          : "Không thể hoàn tất. Kiểm tra kết nối, thông tin đăng nhập và phiên bản mới nhất trước khi thử lại.",
       );
       show(undefined);
     } finally {

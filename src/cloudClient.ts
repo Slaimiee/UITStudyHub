@@ -32,7 +32,7 @@ export interface CloudClient {
   push(data: Library, expected: number): Promise<number>;
   pull(expected: number): Promise<{ data: Library; files: Payload[] }>;
 }
-const conflict =
+export const conflict =
   "Bản trên máy chủ đã thay đổi. Hãy kiểm tra lại trước khi đồng bộ.";
 const invalid = "Dữ liệu không hợp lệ. Chưa thể đồng bộ.";
 const expired = "Phiên không còn hiệu lực. Hãy đăng nhập lại.";
