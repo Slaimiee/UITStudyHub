@@ -17,6 +17,16 @@ Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local
 
 ## Nghiệm thu
 
+### Đã kiểm tra cục bộ
+
+- Chủ sổ đã xác nhận tài khoản. Kho cũ vẫn nằm trên từng trình duyệt, chưa chuyển đổi. Khi bật Private, chủ sổ có thể xuất kho cũ kèm tệp từ trang cá nhân.
+- Bản thử Private đã qua kiểm tra đăng nhập giả lập ở chiều rộng 375 px và trên máy tính. Tài khoản thiếu quyền bị chặn. Phiên đã xác minh tiếp tục đọc khi mất mạng và bị khóa khi kết nối lại nếu quyền bị thu hồi. Mở phiên mới cần có mạng.
+- Đã thử phân quyền cơ sở dữ liệu, Worker, tách kho và dọn bản sao bằng dữ liệu kiểm thử. Xem [kết quả đo AI cục bộ](../architecture/LOCAL-AI.md).
+
+### Còn phải xác nhận trên hệ thống thật
+
+Chưa bật Private trên Render. Cần sao lưu, xác minh Owner trong UITStudy, tắt đăng ký, triển khai phân quyền và Worker, kiểm tra OAuth và đồng bộ giữa hai trình duyệt. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
+
 - [ ] Khách và tài khoản khác không đọc được dữ liệu, tệp hay gọi AI. Thử đổi máy, xung đột, mất mạng, khôi phục và dọn bản sao an toàn
 
 [Bảo mật](../architecture/SECURITY.md) · [Kho tệp](../architecture/STORAGE.md#hybrid-storage) · [Hướng dẫn kết nối](../../CLOUD.md)

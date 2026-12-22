@@ -23,7 +23,11 @@ async function checkOwner(id: string, token: string) {
   const headers = { apikey: key, Authorization: "Bearer " + token };
   async function read(path: string, method: string) {
     const response = await fetch(url + path, {
-      headers,
+      headers:
+        method === "POST"
+          ? { ...headers, "Content-Type": "application/json" }
+          : headers,
+      body: method === "POST" ? "{}" : undefined,
       method,
       cache: "no-store",
       redirect: "error",
