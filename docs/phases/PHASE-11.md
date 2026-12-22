@@ -25,7 +25,9 @@ Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local
 
 ### Còn phải xác nhận trên hệ thống thật
 
-Chưa bật Private trên Render. Cần sao lưu, xác minh Owner trong UITStudy, tắt đăng ký, triển khai phân quyền và Worker, kiểm tra OAuth và đồng bộ giữa hai trình duyệt. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
+Đã sao lưu bảng sổ trong schema riêng và đối chiếu trước, sau khi áp dụng phân quyền. UITStudy có một Owner đã xác minh. Kiểm tra bằng hai định danh trong SQL cho kết quả đúng. API xác nhận đăng ký đã tắt, Google vẫn bật và khách gọi hàm kiểm tra quyền nhận HTTP 401.
+
+Đã triển khai Worker riêng với bucket riêng tư. Cần kiểm tra Private trên Render, xác thực Google của Owner, cấu hình khóa Worker, đồng bộ và khôi phục giữa hai trình duyệt. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
 
 - [ ] Khách và tài khoản khác không đọc được dữ liệu, tệp hay gọi AI. Thử đổi máy, xung đột, mất mạng, khôi phục và dọn bản sao an toàn
 

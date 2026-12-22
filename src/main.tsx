@@ -1302,7 +1302,10 @@ function Arrows({
   );
 }
 const root=createRoot(document.getElementById("root")!);
-if(import.meta.env.VITE_PRIVATE_MODE==="true"){
+if (
+  location.hostname === "uitstudyhub.onrender.com" ||
+  import.meta.env.VITE_PRIVATE_MODE === "true"
+) {
   void import("./PrivateGate").then(({PrivateGate})=>root.render(
     <PrivateGate>{session=><App session={session} />}</PrivateGate>
   ));
