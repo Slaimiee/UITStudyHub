@@ -1,8 +1,10 @@
+import { studioSchema, type Studio } from "./paper";
 import { parseExtra, type Extra } from "./resources";
 import { profileSchema, type CourseProfile } from "./courseProfile";
 import { diagnosticSchema, type DiagnosticState } from "./diagnostic";
 export type Chapter = { id: string; name: string };
 export type Course = {
+  studio?: Studio;
   profile?: CourseProfile;
   diagnostic?: DiagnosticState;
   lastLesson?: string;
@@ -196,6 +198,9 @@ export function parseLibrary(input: unknown): Library {
         : diagnosticSchema.parse(c.diagnostic);
     if (diagnostic) check(diagnostic.courseId === c.id);
     return {
+      ...(c.studio === undefined
+        ? {}
+        : { studio: studioSchema.parse(c.studio) }),
       ...(c.profile === undefined
         ? {}
         : { profile: profileSchema.parse(c.profile) }),
@@ -279,6 +284,15 @@ export function parseLibrary(input: unknown): Library {
           notes,
         );
   for (const c of courses) {
+    for (const p of c.studio?.papers ?? [])
+      for (const q of p.items) {
+        const d = extra.docs.find(
+          (d) => d.id === q.source && d.course === c.id,
+        );
+        check(d?.index?.segments[q.position]);
+        for (const id of q.refs ?? [])
+          check(extra.docs.some((d) => d.id === id && d.course === c.id));
+      }
     if (
       c.lastLesson &&
       !notes.some(

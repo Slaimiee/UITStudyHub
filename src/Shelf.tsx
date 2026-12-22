@@ -653,7 +653,14 @@ export function Shelf({
     }
   }
   async function unlink(d: Resource) {
-    if (usesDocument(data, d.id)) {
+    if (
+      usesDocument(data, d.id) ||
+      data.courses.some((c) =>
+        c.studio?.papers.some((p) =>
+          p.items.some((q) => q.source === d.id || q.refs?.includes(d.id)),
+        ),
+      )
+    ) {
       setError(
         "Nguồn đang dùng trong ngân hàng đề. Giữ lại để không mất dẫn chứng.",
       );
