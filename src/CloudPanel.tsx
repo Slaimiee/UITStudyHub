@@ -1,4 +1,5 @@
 import { Profile } from "./Profile";
+import { syncEndpoint as endpoint } from "./syncEndpoint";
 import type { PrivateSession } from "./PrivateGate";
 import { readLegacyBackup } from "./storage";
 import { saveFile } from "./files";
@@ -15,12 +16,11 @@ import { formatBytes, local, type Payload } from "./files";
 const {
   VITE_SUPABASE_URL: url,
   VITE_SUPABASE_PUBLISHABLE_KEY: key,
-  VITE_SYNC_URL: endpoint,
 } = import.meta.env;
 const ready =
   [url].every((v) => /^https:\/\/[a-z0-9.-]+$/i.test(v ?? "")) &&
   /^sb_publishable_[A-Za-z0-9_-]+$/.test(key ?? "");
-const syncEnabled = /^https:\/\/[a-z0-9.-]+$/i.test(endpoint ?? "");
+const syncEnabled = Boolean(endpoint);
 type State = Awaited<ReturnType<CloudClient["get"]>>;
 function describe(d: Library) {
   return (

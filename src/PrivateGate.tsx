@@ -6,11 +6,11 @@ import {
   type Identity,
 } from "./cloudClient";
 import { selectOfflineOwner } from "./storage";
+import { syncEndpoint as endpoint } from "./syncEndpoint";
 
 const {
   VITE_SUPABASE_URL: url,
   VITE_SUPABASE_PUBLISHABLE_KEY: key,
-  VITE_SYNC_URL: endpoint,
 } = import.meta.env;
 selectOfflineOwner(null);
 export type PrivateSession = {
