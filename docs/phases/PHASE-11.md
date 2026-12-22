@@ -29,7 +29,9 @@ Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local
 
 Đã kiểm tra màn hình Private trên Render. Worker riêng dùng bucket riêng tư, từ chối khách đọc sổ và tệp (401), chặn nguồn khác (403) và cho phép kiểm tra trước yêu cầu từ Render (204). Bản Render dùng cố định Worker riêng, các bản khác cần cấu hình địa chỉ HTTPS.
 
-Còn xác thực Google của Owner, cấu hình khóa Worker, đồng bộ và khôi phục giữa hai trình duyệt. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
+Cloudflare xác nhận khóa riêng của Worker được mã hóa trong Production. Đã xác minh tên biến qua Wrangler và kiểm tra địa chỉ Worker trong mô-đun đồng bộ mà trình duyệt tải trực tiếp từ Render.
+
+Còn xác thực Google của Owner, đồng bộ và khôi phục giữa hai trình duyệt. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
 
 - [ ] Khách và tài khoản khác không đọc được dữ liệu, tệp hay gọi AI. Thử đổi máy, xung đột, mất mạng, khôi phục và dọn bản sao an toàn
 
