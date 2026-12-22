@@ -26,6 +26,7 @@ export function safeUrl(raw: string) {
   }
 }
 export const kinds = [
+  "Văn bản",
   "PDF",
   "Word",
   "PowerPoint",
@@ -56,6 +57,10 @@ const extensions: Record<string, [(typeof kinds)[number], string]> = {
   m4a: ["Âm thanh", "audio/mp4"],
   mp4: ["Video", "video/mp4"],
 };
+for (const ext of "txt md markdown csv tsv tex log sql py ipynb sh java cs cpp cc cxx h hpp c js mjs ts tsx jsx go rs php rb r html htm xml json yaml yml css xaml asm kt swift srt vtt".split(
+  " ",
+))
+  extensions[ext] = ["Văn bản", "text/plain"];
 export function fileFormat(name: string) {
   const ext = name.toLowerCase().split(".").pop()!;
   if (
@@ -85,8 +90,28 @@ const resource = z
     start: z.int().min(0),
     end: z.int().min(0),
     resume: z.int().min(0),
+    index: z
+      .object({
+        version: id,
+        position: z.int().nonnegative().optional(),
+        kind: text,
+        stale: z.boolean().optional(),
+        segments: z
+          .array(
+            z.object({
+              text: z.string().min(1).max(1000000),
+              page: z.int().positive().optional(),
+              slide: z.int().positive().optional(),
+              seconds: z.int().nonnegative().optional(),
+              section: z.string().max(400).optional(),
+            }),
+          )
+          .min(1),
+      })
+      .optional(),
     memo: z.string().max(10000),
   })
+  .refine((r) => !r.index || (r.index.position ?? 0) < r.index.segments.length)
   .refine((r) =>
     r.hash
       ? !!r.size && !r.url && !!r.name && r.type !== "Liên kết"

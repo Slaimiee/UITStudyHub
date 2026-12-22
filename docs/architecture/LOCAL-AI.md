@@ -27,3 +27,11 @@ Lượt đầu mất 8,82 giây nạp mô hình, đã tính trong tổng thời 
 ## Điều kiện trước khi tích hợp
 
 Giữ xác thực Owner ở phía máy chủ trước mọi tác vụ. Không công khai cổng Ollama. Chỉ truyền đoạn nguồn đã chọn sau khi được phép. Nếu mô hình vắng mặt hoặc trả lỗi, giữ tra cứu và tài liệu đã lưu. Tách phép tính điểm, phát hiện nguồn mâu thuẫn và kiểm tra trích dẫn thành các bước độc lập. Đánh giá lại bằng bộ câu có đáp án đối chiếu trước khi bật chấm bài.
+
+## Dùng trợ lý trên máy từ Phase 13
+
+Trên máy đã cài Ollama và mô hình qwen3.5:4b, mở terminal ở thư mục dự án và chạy `npm run ai:local`. Giữ cửa sổ mở khi tạo bài. Nhấn Ctrl+C để dừng. Không mở cổng ra mạng hay chuyển tiếp qua dịch vụ khác.
+
+Trong Nhập học liệu, chọn đoạn trích và bấm nút cho phép AI đề xuất. Nếu trình duyệt hỏi quyền kết nối mạng nội bộ, chỉ cho phép từ trang UITStudyHub tin cậy. Khi trình duyệt có LanguageModel, ứng dụng ưu tiên mô hình trên trình duyệt. Nếu không có giao diện này, yêu cầu đi tới trợ lý trên 127.0.0.1:16548. Trợ lý chỉ nhận POST JSON từ địa chỉ Render của dự án và các địa chỉ phát triển đã liệt kê trong scripts/local-ai.mjs. Trợ lý khởi chạy Ollama trên 127.0.0.1:16547 với chức năng đám mây tắt. Không tự tải mô hình. Chỉ dùng trên máy cá nhân tin cậy vì chương trình khác trên máy cũng có thể truy cập cổng nội bộ.
+
+Mỗi lần chọn tối đa sáu bài cùng môn. Mỗi bài dùng tối đa 1.300 ký tự từ đoạn đã chọn, đầu ra tối đa 2.048 token cho cả lượt. Nếu kết quả thiếu bài, sai mã nguồn hoặc vượt giới hạn, thử với ít bài hơn. Bản nháp chưa được kiểm chứng. Khi không có AI vẫn có thể nhập, sửa, lưu và tra cứu. Khi chủ động đồng bộ sổ, nội dung và chỉ mục đã lưu đi cùng dữ liệu học tập.

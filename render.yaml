@@ -52,5 +52,5 @@ services:
           font-src 'self' data: blob:;
           media-src 'self' blob:;
           frame-src https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com;
-          connect-src 'self' blob: https://*.supabase.co https://*.workers.dev https://accounts.google.com;
+          connect-src 'self' blob: http://127.0.0.1:16548 https://*.supabase.co https://*.workers.dev https://accounts.google.com;
           manifest-src 'self'

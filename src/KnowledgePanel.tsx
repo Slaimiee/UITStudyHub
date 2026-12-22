@@ -10,6 +10,8 @@ import {
   localBudget,
   maxPages,
   type Citation,
+  indexedPassages,
+  locationLabel,
   type Passage,
 } from "./knowledge";
 import "./knowledge.css";
@@ -18,7 +20,12 @@ let used = 0;
 type Props = {
   data: Library;
   openLesson: (note: Lesson) => void;
-  openSource: (id: string, page?: number) => void;
+  openSource: (
+    id: string,
+    page?: number,
+    seconds?: number,
+    position?: number,
+  ) => void;
 };
 export function KnowledgePanel({ data, openLesson, openSource }: Props) {
   const courses = data.courses.filter((c) => !c.archived);
@@ -37,7 +44,7 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
     current?.chapters.some((h) => h.id === n.chapter),
   );
   const docs = data.docs.filter((d) => current && d.course === course);
-  const pdfs = docs.filter((d) => d.type === "PDF" && d.hash);
+  const pdfs = docs.filter((d) => d.index || (d.type === "PDF" && d.hash));
   const notebook = docs.find(
     (d) =>
       d.type === "Liên kết" &&
@@ -47,7 +54,11 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
   );
   const sources = [
     ...notes.map((n) => ({ key: "n:" + n.id, title: n.title, type: "Bài" })),
-    ...pdfs.map((d) => ({ key: "p:" + d.id, title: d.title, type: "PDF" })),
+    ...pdfs.map((d) => ({
+      key: "p:" + d.id,
+      title: d.title,
+      type: d.index?.stale ? "Cần xem lại" : d.type,
+    })),
   ];
   function reset() {
     job.current++;
@@ -91,6 +102,10 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
       let pages = 0,
         empty = 0;
       for (const doc of pdfs.filter((d) => selected.includes("p:" + d.id))) {
+        if (doc.index) {
+          input.push(...indexedPassages(doc));
+          continue;
+        }
         const pdf = await import("pdfjs-dist");
         pdf.GlobalWorkerOptions.workerSrc = (
           await import("pdfjs-dist/build/pdf.worker.min.mjs?url")
@@ -183,8 +198,8 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
     <section className="knowledge stack">
       <h1>Hỏi theo nguồn</h1>
       <p>
-        Trích nguyên văn từ ghi chú và lớp chữ PDF đã chọn. Hãy đối chiếu nguồn
-        khi các đoạn trả lời khác nhau.
+        Trích nguyên văn từ ghi chú và tài liệu đã chọn. Hãy đối chiếu nguồn khi
+        các đoạn trả lời khác nhau.
       </p>
       {!courses.length ? (
         <p>Hãy thêm môn và bài học trước khi tra cứu.</p>
@@ -227,7 +242,9 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
             )}
             <fieldset disabled={busy}>
               <legend>Nguồn đã chọn · {selected.length}</legend>
-              {!sources.length && <p>Chưa có ghi chú hoặc PDF cho môn này.</p>}
+              {!sources.length && (
+                <p>Chưa có ghi chú hoặc tài liệu cho môn này.</p>
+              )}
               {sources.map((s) => (
                 <label className="kb-choice" key={s.key}>
                   <input
@@ -308,7 +325,13 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
                 <button
                   className="outline"
                   onClick={() => {
-                    if (hit.kind === "pdf") openSource(hit.id, hit.page);
+                    if (hit.kind !== "note")
+                      openSource(
+                        hit.id,
+                        hit.page ?? hit.slide,
+                        hit.seconds,
+                        hit.position,
+                      );
                     else {
                       const n = notes.find((n) => n.id === hit.id);
                       if (n && n.body.slice(hit.start, hit.end) === hit.quote)
@@ -317,10 +340,12 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
                     }
                   }}
                 >
-                  {hit.kind === "pdf"
-                    ? "Mở PDF · Trang " + hit.page
-                    : "Mở bài · Dòng " +
-                      hit.text.slice(0, hit.start).split("\n").length}
+                  {hit.kind === "indexed"
+                    ? "Mở nguồn · " + locationLabel(hit)
+                    : hit.kind === "pdf"
+                      ? "Mở PDF · Trang " + hit.page
+                      : "Mở bài · Dòng " +
+                        hit.text.slice(0, hit.start).split("\n").length}
                 </button>
               </div>
             </article>

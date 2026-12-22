@@ -1,13 +1,42 @@
 import type { Library } from "./study";
+import type { Segment } from "./extractSource";
+import type { Resource } from "./resources";
 
-export type Passage = {
-  kind: "note" | "pdf";
+export type Passage = Segment & {
+  kind: "note" | "pdf" | "indexed";
   id: string;
   title: string;
-  page?: number;
+  version?: string;
+  position?: number;
   hash?: string;
-  text: string;
 };
+export function indexedPassages(doc: Resource): Passage[] {
+  const index = doc.index;
+  if (!index || index.stale) return [];
+  return index.segments.map((segment, position) => ({
+    ...segment,
+    position,
+    kind: "indexed",
+    id: doc.id,
+    title: doc.title,
+    hash: doc.hash,
+    version: index.version,
+  }));
+}
+export function locationLabel(hit: Passage) {
+  const t = hit.seconds === undefined ? undefined : Math.floor(hit.seconds);
+  return (
+    [
+      hit.page && "Trang " + hit.page,
+      hit.slide && "Slide " + hit.slide,
+      t !== undefined &&
+        Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"),
+      hit.section,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "Đoạn " + ((hit.position ?? 0) + 1)
+  );
+}
 export type Citation = Passage & { start: number; end: number; quote: string };
 export function currentCitations(
   hits: Citation[],
@@ -28,15 +57,33 @@ export function currentCitations(
             current.chapters.some((ch) => ch.id === n.chapter),
         )
       : selected.includes("p:" + h.id) &&
-        !!h.hash &&
-        data.docs.some(
-          (d) =>
-            d.id === h.id &&
-            d.type === "PDF" &&
-            d.course === course &&
-            d.title === h.title &&
-            d.hash === h.hash,
-        ),
+        data.docs.some((d) => {
+          if (
+            d.id !== h.id ||
+            d.course !== course ||
+            d.title !== h.title ||
+            d.hash !== h.hash
+          )
+            return false;
+          if (h.kind === "pdf") return d.type === "PDF" && !!h.hash && !d.index;
+          const index = d.index;
+          if (
+            !index ||
+            index.stale ||
+            index.version !== h.version ||
+            h.position === undefined
+          )
+            return false;
+          const s = index.segments[h.position];
+          return (
+            s &&
+            s.text === h.text &&
+            s.page === h.page &&
+            s.slide === h.slide &&
+            s.seconds === h.seconds &&
+            s.section === h.section
+          );
+        }),
   );
 }
 export const localBudget = 5;

@@ -1,0 +1,51 @@
+.smart {
+  max-width: 960px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.smart fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.smart .drop {
+  border: 2px dashed var(--line);
+  background: var(--wash);
+}
+.smart .igrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+.smart label,
+.smart input:not([type="checkbox"]),
+.smart select,
+.smart textarea {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+.smart input:not([type="checkbox"]),
+.smart select,
+.smart textarea {
+  width: 100%;
+  margin-top: 6px;
+}
+.smart summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.smart details[open] summary {
+  margin-bottom: 16px;
+}
+.smart blockquote {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 12rem;
+  padding: 1rem;
+  border-left: 3px solid var(--blue);
+  background: var(--bg);
+}

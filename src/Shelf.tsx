@@ -31,7 +31,7 @@ type Props = {
   transact: (data: Library, files?: Payload[]) => Promise<void>;
   change: (data: Library, delay?: number) => void;
   read: (note: Lesson) => void;
-  source: { id: string; page?: number };
+  source: { id: string; page?: number; seconds?: number; position?: number };
   create: () => void;
 };
 function label(url: string) {
@@ -126,6 +126,7 @@ function Thumb({ d }: { d: Resource }) {
         <img src={url} alt="" />
       ) : (
         {
+          "Văn bản": "TXT",
           PDF: "PDF",
           Word: "W",
           PowerPoint: "P",
@@ -192,6 +193,7 @@ function ImportForm({
       if (end && end <= start)
         throw Error("Mốc kết thúc phải sau mốc bắt đầu.");
       const item: Resource = {
+        index: original?.index,
         id: original?.id ?? uid(),
         title: title.trim(),
         course: cid,
@@ -763,11 +765,39 @@ export function Shelf({
           </div>
           <h2>{doc.title}</h2>
           <p className="sub">
+            {doc.index && (
+              <span>
+                {doc.index.kind} ·{" "}
+                {doc.index.stale
+                  ? "Cần xem xét lại nguồn cũ"
+                  : "Đã lập chỉ mục"}{" "}
+                ·{" "}
+              </span>
+            )}
             {doc.source} · {doc.rights} ·{" "}
-            {doc.type === "PowerPoint" ? "Slide" : "Trang"} {doc.page}
+            {!doc.url && (
+              <>
+                {doc.type === "PowerPoint" ? "Slide" : "Trang"}{" "}
+                {initial ?? doc.page}
+              </>
+            )}
+            {doc.type !== "PDF" &&
+              doc.index &&
+              source.id === doc.id &&
+              source.position !== undefined && (
+                <span style={{ display: "block", whiteSpace: "pre-wrap" }}>
+                  {doc.index.segments[source.position]?.text}
+                </span>
+              )}
           </p>
           {doc.url ? (
-            <External d={doc} />
+            <External
+              d={
+                doc.id === source.id && source.seconds !== undefined
+                  ? { ...doc, start: source.seconds }
+                  : doc
+              }
+            />
           ) : (
             <LocalView d={doc} initial={initial} save={update} />
           )}

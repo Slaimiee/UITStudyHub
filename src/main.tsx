@@ -55,6 +55,7 @@ import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
 import "./workspace.css";
+const SmartImport = lazy(() => import("./SmartImport"));
 const QuickFind = lazy(() =>
   import("./QuickFind").then((m) => ({ default: m.QuickFind })),
 );
@@ -128,6 +129,7 @@ function Reader({
   return <>{children}</>;
 }
 type Page =
+  | "import"
   | CoursePage
   | "knowledge"
   | "shelf"
@@ -177,7 +179,12 @@ function App({ session }: { session?: PrivateSession }) {
     }
   });
   const [page, setPage] = useState<Page>(returning ? "account" : "home");
-  const [source, setSource] = useState<{ id: string; page?: number }>({
+  const [source, setSource] = useState<{
+    id: string;
+    page?: number;
+    seconds?: number;
+    position?: number;
+  }>({
     id: "",
   });
   const [courseId, selectCourse] = useState("");
@@ -315,8 +322,13 @@ function App({ session }: { session?: PrivateSession }) {
   }
   const transact: typeof transactAll = (next, files) =>
     transactAll(scope ? mergeScopedLibrary(library, scope, next) : next, files);
-  function openSource(id: string, page?: number) {
-    setSource({ id, page });
+  function openSource(
+    id: string,
+    page?: number,
+    seconds?: number,
+    position?: number,
+  ) {
+    setSource({ id, page, seconds, position });
     go("shelf");
   }
   const active = lib.courses.filter((c) => !c.archived);
@@ -593,33 +605,35 @@ function App({ session }: { session?: PrivateSession }) {
           <div className="phone">{brand}</div>
           <div className="desk sub">
             {scope ? courseLabel(scope) : "Sổ tay cá nhân"}　/{"　"}
-            {page === "groups"
-              ? "Nhóm học tập"
-              : page === "account"
-                ? "Tài khoản"
-                : page === "knowledge"
-                  ? "Tra cứu"
-                  : page === "practice"
-                    ? "Ôn tập"
-                    : page === "reports"
-                      ? "Báo cáo"
-                      : page === "shelf"
-                        ? "Thư viện"
-                        : page === "exams"
-                          ? "Ngân hàng đề"
-                          : page === "home"
-                            ? "Hôm nay"
-                            : page === "wrong"
-                              ? "Sổ sai"
-                              : page === "backup"
-                                ? "Dữ liệu"
-                                : page === "archives"
-                                  ? "Lưu trữ"
-                                  : scope
-                                    ? (destinations(scope).find(
-                                        ([id]) => id === page,
-                                      )?.[1] ?? "Bài học")
-                                    : course?.code || "Bài học"}
+            {page === "import"
+              ? "Nhập học liệu"
+              : page === "groups"
+                ? "Nhóm học tập"
+                : page === "account"
+                  ? "Tài khoản"
+                  : page === "knowledge"
+                    ? "Tra cứu"
+                    : page === "practice"
+                      ? "Ôn tập"
+                      : page === "reports"
+                        ? "Báo cáo"
+                        : page === "shelf"
+                          ? "Thư viện"
+                          : page === "exams"
+                            ? "Ngân hàng đề"
+                            : page === "home"
+                              ? "Hôm nay"
+                              : page === "wrong"
+                                ? "Sổ sai"
+                                : page === "backup"
+                                  ? "Dữ liệu"
+                                  : page === "archives"
+                                    ? "Lưu trữ"
+                                    : scope
+                                      ? (destinations(scope).find(
+                                          ([id]) => id === page,
+                                        )?.[1] ?? "Bài học")
+                                      : course?.code || "Bài học"}
           </div>
           <div className="row">
             <Suspense fallback={null}>
@@ -752,6 +766,22 @@ function App({ session }: { session?: PrivateSession }) {
               />
             )}
             {page === "reports" && <Reports data={lib} />}
+            {["course", "shelf", "exams"].includes(page) && !live && (
+              <button className="outline" onClick={() => go("import")}>
+                Nhập học liệu
+              </button>
+            )}
+            {page === "import" && (
+              <SmartImport
+                data={library}
+                course={scope?.id}
+                save={transactAll}
+                done={(id) => {
+                  selectCourse(id);
+                  go("lessons", "Đã lưu học liệu.");
+                }}
+              />
+            )}
             {page === "shelf" && (
               <Shelf
                 key={sequence}
@@ -1065,6 +1095,31 @@ function App({ session }: { session?: PrivateSession }) {
             >
               <div className="pageTitle">
                 {back("Chương và bài", () => go("lessons"))}
+                {lib.docs
+                  .filter((d) => d.lesson === note.id && d.index)
+                  .map((d) => {
+                    const pos = d.index?.position ?? 0,
+                      seg = d.index?.segments[pos],
+                      page = seg?.page ?? seg?.slide ?? d.page,
+                      seconds = seg?.seconds ?? d.start;
+                    return (
+                      <button
+                        key={d.id}
+                        className="outline"
+                        onClick={() => openSource(d.id, page, seconds, pos)}
+                      >
+                        {d.index?.stale ? "Nguồn cũ cần xem lại · " : ""}Mở
+                        nguồn ·{" "}
+                        {d.type === "PDF"
+                          ? "Trang " + page
+                          : d.type === "PowerPoint"
+                            ? "Slide " + page
+                            : seconds
+                              ? seconds + " giây"
+                              : d.title}
+                      </button>
+                    );
+                  })}
                 <div className="tools">
                   <button
                     aria-label="Giảm cỡ chữ"

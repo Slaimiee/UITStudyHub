@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "ai:local": "node scripts/local-ai.mjs",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "tsc --noEmit && vite build",

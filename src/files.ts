@@ -179,7 +179,11 @@ export async function prepare(blob: Blob, name: string): Promise<Payload> {
     docx: prefix(80, 75, 3, 4),
     pptx: prefix(80, 75, 3, 4),
   };
-  if (!valid[ext])
+  if (
+    type === "Văn bản"
+      ? bytes.includes(0) && !prefix(255, 254) && !prefix(254, 255)
+      : !valid[ext]
+  )
     throw Error("Đầu tệp không khớp định dạng. Hãy kiểm tra lại bản gốc.");
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
