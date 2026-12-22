@@ -8,10 +8,8 @@ import {
 import { selectOfflineOwner } from "./storage";
 import { syncEndpoint as endpoint } from "./syncEndpoint";
 
-const {
-  VITE_SUPABASE_URL: url,
-  VITE_SUPABASE_PUBLISHABLE_KEY: key,
-} = import.meta.env;
+const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
+  import.meta.env;
 selectOfflineOwner(null);
 export type PrivateSession = {
   account: Identity;
@@ -117,9 +115,15 @@ export function PrivateGate({
     const failed = query.has("error") || location.hash.startsWith("#error=");
     if (code || failed) history.replaceState(null, "", location.pathname);
     void run(async () => {
+      const previous = sessionStorage.getItem("uit-course-return");
+      sessionStorage.removeItem("uit-course-return");
       if (failed) throw Error();
       const account = await client.resume(code);
-      if (account) await verify(account);
+      if (account) {
+        if (code && !client.isRecovery() && previous?.startsWith("#course="))
+          history.replaceState(null, "", location.pathname + previous);
+        await verify(account);
+      }
     });
   }, [client]);
   useEffect(() => {
@@ -148,7 +152,13 @@ export function PrivateGate({
           message={message}
           clear={() => tell("")}
           onOffline={() => {}}
-          google={() => void run(() => client.google())}
+          google={() =>
+            void run(async () => {
+              if (location.hash.startsWith("#course="))
+                sessionStorage.setItem("uit-course-return", location.hash);
+              await client.google();
+            })
+          }
           signIn={(email, password) =>
             void run(async () => verify(await client.signIn(email, password)))
           }

@@ -1,4 +1,24 @@
 import { Health } from "./Health";
+import {
+  CourseDashboard,
+  CourseMenu,
+  courseLabel,
+  destinations,
+  type CoursePage,
+} from "./CourseWorkspace";
+import {
+  scopedLibrary,
+  mergeScopedLibrary,
+  type CourseHit,
+} from "./courseScope";
+const CourseProfilePanel = lazy(() =>
+  import("./CourseProfilePanel").then((m) => ({
+    default: m.CourseProfilePanel,
+  })),
+);
+const DiagnosticPanel = lazy(() =>
+  import("./DiagnosticPanel").then((m) => ({ default: m.DiagnosticPanel })),
+);
 
 import { dueCount } from "./practice";
 import { expire } from "./mock";
@@ -108,6 +128,7 @@ function Reader({
   return <>{children}</>;
 }
 type Page =
+  | CoursePage
   | "knowledge"
   | "shelf"
   | "exams"
@@ -124,9 +145,16 @@ type Page =
   | "account"
   | "archives";
 import type { PrivateSession } from "./PrivateGate";
-function App({session}: {session?: PrivateSession}) {
-  const { data, error, change, saving, flush, transact, importing } =
-    useLibrary();
+function App({ session }: { session?: PrivateSession }) {
+  const {
+    data,
+    error,
+    change: changeAll,
+    saving,
+    flush,
+    transact: transactAll,
+    importing,
+  } = useLibrary();
   const returning =
     session?.client.isRecovery() ||
     /[?&](code|error)=/.test(location.search) ||
@@ -136,7 +164,7 @@ function App({session}: {session?: PrivateSession}) {
     letter: "",
   });
   const [accountOpened, openAccount] = useState(() => {
-    if(session) return true;
+    if (session) return true;
     try {
       return (
         returning ||
@@ -153,6 +181,8 @@ function App({session}: {session?: PrivateSession}) {
     id: "",
   });
   const [courseId, selectCourse] = useState("");
+  const [questionId, selectQuestion] = useState("");
+  const [anchor, jump] = useState("");
   const [noteId, selectNote] = useState("");
   const [cardId, selectCard] = useState("");
   const [excerpt, setExcerpt] = useState("");
@@ -180,6 +210,61 @@ function App({session}: {session?: PrivateSession}) {
   const [notice, setNotice] = useState("");
   const main = useRef<HTMLElement>(null);
   const [sequence, bump] = useState(0);
+  const linked = useRef(false);
+  useEffect(() => {
+    if (!data || returning || linked.current) return;
+    linked.current = true;
+    function follow() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const c = data!.courses.find(
+        (c) => c.id === params.get("course") && !c.archived,
+      );
+      if (!c) return;
+      const local = scopedLibrary(data!, c);
+      const lesson = local.notes.find((n) => n.id === params.get("lesson"));
+      const route =
+        destinations(c).find(([id]) => id === params.get("view"))?.[0] ??
+        "course";
+      selectCourse(c.id);
+      if (lesson) {
+        selectNote(lesson.id);
+        selectChapter(lesson.chapter);
+      }
+      setPage(lesson ? "read" : route);
+      setSource({
+        id: local.docs.find((d) => d.id === params.get("doc"))?.id ?? "",
+      });
+      selectQuestion(
+        local.questions.find((q) => q.id === params.get("question"))?.id ?? "",
+      );
+    }
+    follow();
+  }, [data, returning]);
+  useEffect(() => {
+    if (!data || !linked.current || returning) return;
+    const course = data.courses.find((c) => c.id === courseId && !c.archived);
+    if (!course) {
+      if (location.hash.startsWith("#course="))
+        history.replaceState(null, "", location.pathname + location.search);
+      return;
+    }
+    const params = new URLSearchParams({
+      course: courseId,
+      view: page === "edit" ? "read" : page,
+    });
+    if (["read", "edit", "quiz"].includes(page) && noteId)
+      params.set("lesson", noteId);
+    if (page === "shelf" && source.id) params.set("doc", source.id);
+    if (page === "exams" && questionId) params.set("question", questionId);
+    const hash = "#" + params.toString();
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+  }, [courseId, page, noteId, source.id, questionId, data, returning]);
+  useEffect(() => {
+    if (page === "lessons" && anchor)
+      document
+        .getElementById("chapter-" + anchor)
+        ?.scrollIntoView({ block: "center" });
+  }, [page, anchor, sequence]);
   useLayoutEffect(() => {
     main.current?.focus({ preventScroll: true });
     if (page !== "read") window.scrollTo(0, 0);
@@ -191,7 +276,7 @@ function App({session}: {session?: PrivateSession}) {
     const check = () => {
       const finished = expire(live);
       if (finished !== live)
-        change({
+        changeAll({
           ...data,
           runs: data.runs.map((r) => (r.id === live.id ? finished : r)),
         });
@@ -212,14 +297,30 @@ function App({session}: {session?: PrivateSession}) {
         {error || "Đang mở sổ…"}
       </div>
     );
-  const lib = data;
+  const library = data;
+  const course = library.courses.find((c) => c.id === courseId);
+  const scope = course && !course.archived ? course : undefined;
+  const lib = scope ? scopedLibrary(library, scope) : library;
+  const allActive = library.courses.filter((c) => !c.archived);
+  function change(next: Library, delay = 0) {
+    try {
+      changeAll(scope ? mergeScopedLibrary(library, scope, next) : next, delay);
+    } catch (e) {
+      setNotice(
+        e instanceof Error
+          ? e.message
+          : "Không lưu được thay đổi trong môn này.",
+      );
+    }
+  }
+  const transact: typeof transactAll = (next, files) =>
+    transactAll(scope ? mergeScopedLibrary(library, scope, next) : next, files);
   function openSource(id: string, page?: number) {
     setSource({ id, page });
     go("shelf");
   }
   const active = lib.courses.filter((c) => !c.archived);
   const archived = lib.courses.filter((c) => c.archived);
-  const course = lib.courses.find((c) => c.id === courseId);
   const note = lib.notes.find((n) => n.id === noteId);
   const card = note?.cards.find((q) => q.id === cardId);
   const nextCard =
@@ -230,6 +331,10 @@ function App({session}: {session?: PrivateSession}) {
   const wrong = mistakes(lib);
   const latestCourse = latest && courseFor(lib, latest);
   function go(dest: Page, message = "") {
+    if (["home", "archives", "backup", "account", "groups"].includes(dest))
+      selectCourse("");
+    selectQuestion("");
+    jump("");
     if (["account", "backup", "groups"].includes(dest)) openAccount(true);
     setPage(dest);
     bump((v) => v + 1);
@@ -238,8 +343,27 @@ function App({session}: {session?: PrivateSession}) {
     reveal(false);
   }
   function openCourse(c: Course) {
+    setSource({ id: "" });
     selectCourse(c.id);
     go("course");
+  }
+  function navigate(target: CoursePage) {
+    if (target === "shelf") return openSource("");
+    go(target);
+  }
+  function openHit(c: Course, hit: CourseHit) {
+    selectCourse(c.id);
+    if (hit.kind === "note") {
+      const n = lib.notes.find((n) => n.id === hit.id);
+      if (n) openLesson(n);
+    } else if (hit.kind === "doc") openSource(hit.id);
+    else if (hit.kind === "chapter") {
+      go("lessons");
+      jump(hit.id);
+    } else {
+      go("exams");
+      selectQuestion(hit.id);
+    }
   }
   function openLesson(
     n: Lesson,
@@ -250,7 +374,14 @@ function App({session}: {session?: PrivateSession}) {
     selectNote(n.id);
     selectChapter(n.chapter);
     selectCard(q?.id ?? "");
-    if (lib.current !== n.id) change({ ...lib, current: n.id });
+    if (library.current !== n.id || courseFor(library, n).lastLesson !== n.id)
+      changeAll({
+        ...library,
+        current: n.id,
+        courses: library.courses.map((c) =>
+          c.id === courseFor(library, n).id ? { ...c, lastLesson: n.id } : c,
+        ),
+      });
     go(dest);
   }
   function updateCourse(c: Course) {
@@ -265,8 +396,7 @@ function App({session}: {session?: PrivateSession}) {
       return;
     }
     selectChapter(
-      (page === "course" ? course : latestCourse)?.chapters[0].id ??
-        active[0].chapters[0].id,
+      (scope ?? latestCourse)?.chapters[0].id ?? active[0].chapters[0].id,
     );
     setModal("lesson");
   }
@@ -388,7 +518,7 @@ function App({session}: {session?: PrivateSession}) {
             <span>
               <strong>{c.name}</strong>
               <small>
-                {c.code} · {c.term} · {count} bài
+                {courseLabel(c)} · {count} bài
               </small>
             </span>
             <span className="push">
@@ -415,32 +545,45 @@ function App({session}: {session?: PrivateSession}) {
       </a>
       <aside>
         {brand}
-        <nav aria-label="Chính">
-          {nav}
-          <button
-            className={page === "groups" ? "on" : ""}
-            onClick={() => go("groups")}
-          >
-            <Icon name="groups" />
-            Nhóm học tập
-          </button>
-          <button
-            className={page === "knowledge" ? "on" : ""}
-            onClick={() => go("knowledge")}
-          >
-            <Icon name="book" />
-            Tra cứu
-          </button>
-        </nav>
-        <nav aria-label="Môn học">
-          <div className="cap">Môn học</div>
-          {active.map((c) => (
-            <button key={c.id} onClick={() => openCourse(c)}>
-              <span className="pin" />
-              {c.code || c.name} · {c.term}
-            </button>
-          ))}
-        </nav>
+        {scope ? (
+          <CourseMenu
+            course={scope}
+            all={allActive}
+            page={page}
+            go={navigate}
+            switchTo={openCourse}
+            exit={() => go("home")}
+          />
+        ) : (
+          <>
+            <nav aria-label="Chính">
+              {nav}
+              <button
+                className={page === "groups" ? "on" : ""}
+                onClick={() => go("groups")}
+              >
+                <Icon name="groups" />
+                Nhóm học tập
+              </button>
+              <button
+                className={page === "knowledge" ? "on" : ""}
+                onClick={() => go("knowledge")}
+              >
+                <Icon name="book" />
+                Tra cứu
+              </button>
+            </nav>
+            <nav aria-label="Môn học">
+              <div className="cap">Môn học</div>
+              {active.map((c) => (
+                <button key={c.id} onClick={() => openCourse(c)}>
+                  <span className="pin" />
+                  {courseLabel(c)}
+                </button>
+              ))}
+            </nav>
+          </>
+        )}
         <div className="menuBottom">
           <small role="status">{saveText}</small>
         </div>
@@ -449,7 +592,7 @@ function App({session}: {session?: PrivateSession}) {
         <header className="row between">
           <div className="phone">{brand}</div>
           <div className="desk sub">
-            Sổ tay cá nhân　/{"　"}
+            {scope ? courseLabel(scope) : "Sổ tay cá nhân"}　/{"　"}
             {page === "groups"
               ? "Nhóm học tập"
               : page === "account"
@@ -472,11 +615,15 @@ function App({session}: {session?: PrivateSession}) {
                                 ? "Dữ liệu"
                                 : page === "archives"
                                   ? "Lưu trữ"
-                                  : course?.code || "Bài học"}
+                                  : scope
+                                    ? (destinations(scope).find(
+                                        ([id]) => id === page,
+                                      )?.[1] ?? "Bài học")
+                                    : course?.code || "Bài học"}
           </div>
           <div className="row">
             <Suspense fallback={null}>
-              <QuickFind data={lib} open={openLesson} source={openSource} />
+              <QuickFind data={lib} choose={openHit} />
             </Suspense>
             <button
               aria-label={night ? "Giao diện sáng" : "Giao diện tối"}
@@ -520,11 +667,30 @@ function App({session}: {session?: PrivateSession}) {
           </div>
         </header>
         <main id="workspace" tabIndex={-1} ref={main}>
+          {scope && (
+            <CourseMenu
+              mobile
+              course={scope}
+              all={allActive}
+              page={page}
+              go={navigate}
+              switchTo={openCourse}
+              exit={() => go("home")}
+            />
+          )}
           <div hidden={page !== "backup"}>
             <Health disabled={saving || importing || !!live || !!error} />
           </div>
           {live && page !== "exams" && (
-            <button className="outline" onClick={() => go("exams")}>
+            <button
+              className="outline"
+              onClick={() => {
+                selectCourse(
+                  library.exams.find((e) => e.id === live.exam)?.course ?? "",
+                );
+                go("exams");
+              }}
+            >
               {live.paused ? "Đang tạm dừng" : "Đang thi"} · Trở lại đề thi
             </button>
           )}
@@ -549,6 +715,27 @@ function App({session}: {session?: PrivateSession}) {
             </div>
           )}
           <Suspense fallback={<p role="status">Đang mở…</p>}>
+            {scope && page === "info" && (
+              <CourseProfilePanel
+                key={scope.id}
+                course={scope}
+                onChange={(profile) => updateCourse({ ...scope, profile })}
+              />
+            )}
+            {scope && page === "diagnostic" && (
+              <DiagnosticPanel
+                key={scope.id}
+                course={scope}
+                data={lib}
+                onChange={(diagnostic) =>
+                  updateCourse({ ...scope, diagnostic })
+                }
+                onLesson={(id) => {
+                  const n = lib.notes.find((n) => n.id === id);
+                  if (n) openLesson(n);
+                }}
+              />
+            )}
             {page === "knowledge" && (
               <KnowledgePanel
                 data={lib}
@@ -557,7 +744,12 @@ function App({session}: {session?: PrivateSession}) {
               />
             )}
             {page === "practice" && (
-              <Practice data={lib} change={change} openLesson={openLesson} />
+              <Practice
+                courseId={scope?.id}
+                data={lib}
+                change={change}
+                openLesson={openLesson}
+              />
             )}
             {page === "reports" && <Reports data={lib} />}
             {page === "shelf" && (
@@ -572,9 +764,21 @@ function App({session}: {session?: PrivateSession}) {
                 create={() => setModal("course")}
               />
             )}
-            {page === "exams" && (
-              <Exams data={lib} change={change} openSource={openSource} />
-            )}
+            {page === "exams" &&
+              (scope && live && !lib.runs.some((r) => r.id === live.id) ? (
+                <p role="status">
+                  Hãy hoàn tất lượt thi đang mở ở môn khác trước khi thi môn
+                  này.
+                </p>
+              ) : (
+                <Exams
+                  key={sequence}
+                  focusQuestion={questionId}
+                  data={lib}
+                  change={change}
+                  openSource={openSource}
+                />
+              ))}
           </Suspense>
           {error && (
             <div role="alert" className="case alert">
@@ -713,122 +917,142 @@ function App({session}: {session?: PrivateSession}) {
               )}
             </>
           )}
-          {page === "course" && course && (
-            <div className="stack">
-              <div className="pageTitle">
-                {back("Hôm nay", () => go("home"))}
-                <button
-                  className="outline"
-                  onClick={() => {
-                    updateCourse({ ...course, archived: !course.archived });
-                    go(
-                      "home",
-                      course.archived
-                        ? "Đã khôi phục môn học."
-                        : "Đã lưu trữ môn học. Bạn có thể khôi phục từ mục Đã lưu trữ.",
-                    );
-                  }}
-                >
-                  {course.archived ? "Khôi phục môn" : "Lưu trữ môn"}
-                </button>
-              </div>
-              <div>
-                <span className="cap">
-                  {course.code} · {course.term}
-                </span>
-                <h1>{course.name}</h1>
-              </div>
-              {course.archived ? (
-                <p>Khôi phục môn để mở các bài và lượt ôn đã lưu.</p>
-              ) : (
-                <>
-                  <div className="tools">
-                    <button className="primary" onClick={startNew}>
-                      ＋ Tạo bài
-                    </button>
-                    <button
-                      className="outline"
-                      onClick={() => setModal("chapter")}
-                    >
-                      Thêm chương
-                    </button>
-                    <button onClick={() => setModal("rename")}>Sửa môn</button>
-                  </div>
-                  {course.chapters.map((h, i) => {
-                    const rows = lib.notes.filter((n) => n.chapter === h.id);
-                    return (
-                      <section className="tile" key={h.id}>
-                        <div className="pageTitle">
-                          <h2>{h.name}</h2>
-                          <div className="tools">
-                            <button
-                              aria-label={"Đổi tên " + h.name}
-                              onClick={() => {
-                                selectChapter(h.id);
-                                setModal("chapterName");
-                              }}
-                            >
-                              Sửa
-                            </button>
-                            {course.chapters.length > 1 && (
-                              <Arrows
-                                index={i}
-                                count={course.chapters.length}
-                                label={h.name}
-                                move={(step) =>
-                                  updateCourse({
-                                    ...course,
-                                    chapters: reorder(
-                                      course.chapters,
-                                      h.id,
-                                      step,
-                                    ),
-                                  })
-                                }
-                              />
-                            )}
-                          </div>
-                        </div>
-                        {rows.map((n, j) => (
-                          <div key={n.id} className="lessonRow">
-                            <button
-                              className="lessonLink"
-                              onClick={() => openLesson(n)}
-                            >
-                              <Icon name="book" />
-                              <span>
-                                {n.title}
-                                <small>{n.cards.length} câu tự kiểm tra</small>
-                              </span>
-                            </button>
-                            {rows.length > 1 && (
-                              <Arrows
-                                index={j}
-                                count={rows.length}
-                                label={n.title}
-                                move={(step) =>
-                                  change(moveLesson(lib, n, step))
-                                }
-                              />
-                            )}
-                          </div>
-                        ))}
-                        <button
-                          className="highlight"
-                          onClick={() => {
-                            selectChapter(h.id);
-                            setModal("lesson");
-                          }}
-                        >
-                          ＋ Thêm bài vào chương
-                        </button>
-                      </section>
-                    );
-                  })}
-                </>
-              )}
-            </div>
+          {page === "course" && scope && (
+            <CourseDashboard
+              data={lib}
+              course={scope}
+              go={navigate}
+              open={openLesson}
+              source={openSource}
+            />
           )}
+          {(page === "lessons" || (page === "course" && course?.archived)) &&
+            course && (
+              <div className="stack">
+                <div className="pageTitle">
+                  {scope
+                    ? back("Tổng quan", () => go("course"))
+                    : back("Hôm nay", () => go("home"))}
+                  <button
+                    className="outline"
+                    onClick={() => {
+                      updateCourse({ ...course, archived: !course.archived });
+                      go(
+                        "home",
+                        course.archived
+                          ? "Đã khôi phục môn học."
+                          : "Đã lưu trữ môn học. Bạn có thể khôi phục từ mục Đã lưu trữ.",
+                      );
+                    }}
+                  >
+                    {course.archived ? "Khôi phục môn" : "Lưu trữ môn"}
+                  </button>
+                </div>
+                <div>
+                  <span className="cap">
+                    {course.code} · {course.term}
+                  </span>
+                  <h1>{course.name}</h1>
+                </div>
+                {course.archived ? (
+                  <p>Khôi phục môn để mở các bài và lượt ôn đã lưu.</p>
+                ) : (
+                  <>
+                    <div className="tools">
+                      <button className="primary" onClick={startNew}>
+                        ＋ Tạo bài
+                      </button>
+                      <button
+                        className="outline"
+                        onClick={() => setModal("chapter")}
+                      >
+                        Thêm chương
+                      </button>
+                      <button onClick={() => setModal("rename")}>
+                        Sửa môn
+                      </button>
+                    </div>
+                    {course.chapters.map((h, i) => {
+                      const rows = lib.notes.filter((n) => n.chapter === h.id);
+                      return (
+                        <section
+                          className="tile"
+                          key={h.id}
+                          id={"chapter-" + h.id}
+                        >
+                          <div className="pageTitle">
+                            <h2>{h.name}</h2>
+                            <div className="tools">
+                              <button
+                                aria-label={"Đổi tên " + h.name}
+                                onClick={() => {
+                                  selectChapter(h.id);
+                                  setModal("chapterName");
+                                }}
+                              >
+                                Sửa
+                              </button>
+                              {course.chapters.length > 1 && (
+                                <Arrows
+                                  index={i}
+                                  count={course.chapters.length}
+                                  label={h.name}
+                                  move={(step) =>
+                                    updateCourse({
+                                      ...course,
+                                      chapters: reorder(
+                                        course.chapters,
+                                        h.id,
+                                        step,
+                                      ),
+                                    })
+                                  }
+                                />
+                              )}
+                            </div>
+                          </div>
+                          {rows.map((n, j) => (
+                            <div key={n.id} className="lessonRow">
+                              <button
+                                className="lessonLink"
+                                onClick={() => openLesson(n)}
+                              >
+                                <Icon name="book" />
+                                <span>
+                                  {n.title}
+                                  <small>
+                                    {n.cards.length} câu tự kiểm tra
+                                  </small>
+                                </span>
+                              </button>
+                              {rows.length > 1 && (
+                                <Arrows
+                                  index={j}
+                                  count={rows.length}
+                                  label={n.title}
+                                  move={(step) =>
+                                    change(moveLesson(lib, n, step))
+                                  }
+                                />
+                              )}
+                            </div>
+                          ))}
+                          <button
+                            className="highlight"
+                            onClick={() => {
+                              selectChapter(h.id);
+                              setModal("lesson");
+                            }}
+                          >
+                            ＋ Thêm bài vào chương
+                          </button>
+                        </section>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            )}
 
           {page === "read" && note && course && (
             <Reader
@@ -840,7 +1064,7 @@ function App({session}: {session?: PrivateSession}) {
               }}
             >
               <div className="pageTitle">
-                {back(course.code || course.name, () => openCourse(course))}
+                {back("Chương và bài", () => go("lessons"))}
                 <div className="tools">
                   <button
                     aria-label="Giảm cỡ chữ"
@@ -870,6 +1094,35 @@ function App({session}: {session?: PrivateSession}) {
                   <Prose body={note.body || "Bài này chưa có ghi chú."} />
                 </div>
                 <div className="tools">
+                  {notes
+                    .filter(
+                      (n) =>
+                        courseFor(lib, n).id === course.id &&
+                        n.id !== note.id &&
+                        n.chapter === note.chapter,
+                    )
+                    .slice(0, 2)
+                    .map((n) => (
+                      <button key={n.id} onClick={() => openLesson(n)}>
+                        Liên quan · {n.title}
+                      </button>
+                    ))}
+                  {(() => {
+                    const order = course.chapters.flatMap((h) =>
+                      notes.filter((n) => n.chapter === h.id),
+                    );
+                    const next = order[order.indexOf(note) + 1];
+                    return (
+                      next && (
+                        <button
+                          className="outline"
+                          onClick={() => openLesson(next)}
+                        >
+                          Bài tiếp · {next.title}
+                        </button>
+                      )
+                    );
+                  })()}
                   <button
                     className="outline"
                     aria-pressed={lib.readLessons.includes(note.id)}
@@ -1151,8 +1404,8 @@ function App({session}: {session?: PrivateSession}) {
                 openAccount={() => go("account")}
                 openGroups={() => go("groups")}
                 onOffline={() => go("home")}
-                data={lib}
-                replace={transact}
+                data={library}
+                replace={transactAll}
                 disabled={saving || !!error || !!live}
               />
             </Suspense>
@@ -1168,16 +1421,16 @@ function App({session}: {session?: PrivateSession}) {
             />
           )}
         </main>
-        <nav className="phone dock">{nav}</nav>
+        {!scope && <nav className="phone dock">{nav}</nav>}
       </div>
       {(modal === "course" || modal === "rename") && (
         <CourseForm
-          courses={lib.courses}
+          courses={library.courses}
           initial={modal === "rename" ? course : undefined}
           close={() => setModal(null)}
           save={(c) => {
             if (modal === "rename") updateCourse(c);
-            else change({ ...lib, courses: [...lib.courses, c] });
+            else changeAll({ ...library, courses: [...library.courses, c] });
             openCourse(c);
           }}
         />
@@ -1301,12 +1554,14 @@ function Arrows({
     </div>
   );
 }
-const root=createRoot(document.getElementById("root")!);
+const root = createRoot(document.getElementById("root")!);
 if (
   location.hostname === "uitstudyhub.onrender.com" ||
   import.meta.env.VITE_PRIVATE_MODE === "true"
 ) {
-  void import("./PrivateGate").then(({PrivateGate})=>root.render(
-    <PrivateGate>{session=><App session={session} />}</PrivateGate>
-  ));
+  void import("./PrivateGate").then(({ PrivateGate }) =>
+    root.render(
+      <PrivateGate>{(session) => <App session={session} />}</PrivateGate>,
+    ),
+  );
 } else root.render(<App />);

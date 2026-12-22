@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { activeNotes, courseFor, type Library, type Lesson } from "./study";
-import { normalizeSearch } from "./searchIndex";
+import type { Library, Course } from "./study";
+import { courseSearch, type CourseHit } from "./courseScope";
+import { courseLabel } from "./CourseWorkspace";
 export function QuickFind({
   data,
-  open,
-  source,
+  choose,
 }: {
   data: Library;
-  open: (n: Lesson) => void;
-  source: (id: string) => void;
+  choose: (course: Course, hit: CourseHit) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, set] = useState("");
@@ -33,26 +32,26 @@ export function QuickFind({
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
   const rows = expanded
-    ? [
-        ...activeNotes(data).map((n) => ({
-          title: n.title,
-          kind: "Bài học · " + courseFor(data, n).code,
-          go: () => open(n),
-        })),
-        ...data.docs
-          .filter((d) =>
-            data.courses.some((c) => !c.archived && c.id === d.course),
-          )
-          .map((d) => ({
-            title: d.title,
-            kind: "Tài liệu · " + d.type,
-            go: () => source(d.id),
+    ? data.courses
+        .filter((c) => !c.archived)
+        .flatMap((c) =>
+          courseSearch(data, c, query).map((hit) => ({
+            title: hit.title,
+            kind: [
+              courseLabel(c),
+              {
+                note: "Bài học",
+                chapter: "Chương",
+                question: "Câu " + hit.number,
+                doc: "Tài liệu",
+              }[hit.kind],
+              hit.source,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            go: () => choose(c, hit),
           })),
-      ].filter((x) =>
-        normalizeSearch(x.title + " " + x.kind).includes(
-          normalizeSearch(query),
-        ),
-      )
+        )
     : [];
   return (
     <>
@@ -85,10 +84,10 @@ export function QuickFind({
       >
         <div className="row">
           <input
-            aria-label="Tên bài hoặc tài liệu"
+            aria-label="Tìm bài, tài liệu, mã câu hoặc dạng bài"
             type="search"
             autoFocus
-            placeholder="Tìm bài học, tài liệu…"
+            placeholder="Tên bài, tài liệu, mã câu, dạng bài…"
             value={query}
             onChange={(e) => set(e.target.value)}
             onKeyDown={(e) => {

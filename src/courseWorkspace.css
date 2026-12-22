@@ -1,0 +1,75 @@
+.hub .courseGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.hub .courseGrid > .tile {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  align-content: start;
+}
+.hub .courseGrid button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-height: 44px;
+}
+.hub .courseGrid .courseLead {
+  background: linear-gradient(145deg, var(--paper), var(--wash));
+  align-content: center;
+}
+.hub .coursePercent {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.hub .courseGrid progress {
+  accent-color: var(--blue);
+  width: 100%;
+}
+.hub .courseGrid a {
+  color: var(--blue);
+}
+.hub .courseSide {
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hub .courseSide summary {
+  padding: 9px 0;
+  cursor: pointer;
+}
+.hub .courseSide button {
+  width: 100%;
+  min-height: 42px;
+}
+.hub .courseSide select,
+.hub .courseMobile select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.hub nav.courseMobile {
+  display: none;
+}
+@media (max-width: 1060px) {
+  .hub nav.courseMobile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .hub nav.courseMobile button {
+    grid-column: 1/-1;
+    width: fit-content;
+    min-height: 44px;
+  }
+}
+@media (max-width: 740px) {
+  .hub .courseGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
