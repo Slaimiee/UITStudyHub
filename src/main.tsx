@@ -521,7 +521,7 @@ function App({session}: {session?: PrivateSession}) {
         </header>
         <main id="workspace" tabIndex={-1} ref={main}>
           <div hidden={page !== "backup"}>
-            <Health />
+            <Health disabled={saving || importing || !!live || !!error} />
           </div>
           {live && page !== "exams" && (
             <button className="outline" onClick={() => go("exams")}>
