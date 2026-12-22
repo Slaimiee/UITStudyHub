@@ -13,8 +13,8 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 | Phase | Trạng thái | Kết quả cần có |
 |---|---|---|
 | [11 · Riêng tư và dữ liệu](docs/phases/PHASE-11.md) | Đã nghiệm thu | Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local AI song song |
-| [12 · Không gian môn](docs/phases/PHASE-12.md) | Tiếp theo | Hai cấp điều hướng, mẫu môn, Dashboard, thông tin học phần, chẩn đoán ban đầu |
-| [13 · Nhập nguồn và tạo học phần](docs/phases/PHASE-13.md) | Dự kiến | Smart Import, truy xuất có nguồn, tạo chương, mục, bài học và lộ trình có thể duyệt |
+| [12 · Không gian môn](docs/phases/PHASE-12.md) | Đã nghiệm thu | Hai cấp điều hướng, mẫu môn, Dashboard, thông tin học phần, chẩn đoán ban đầu |
+| [13 · Nhập nguồn và tạo học phần](docs/phases/PHASE-13.md) | Tiếp theo | Smart Import, truy xuất có nguồn, tạo chương, mục, bài học và lộ trình có thể duyệt |
 | [14 · Học và luyện bằng AI](docs/phases/PHASE-14.md) | Dự kiến | Trích đề, thống kê dạng, tạo câu biến thể, chấm, kiểm chứng, AI Library, điều chỉnh lộ trình |
 | [15 · Hoàn thiện IT004](docs/phases/PHASE-15.md) | Dự kiến | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực |
 | [16 · Tái sử dụng](docs/phases/PHASE-16.md) | Dự kiến | Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002, IT003, IT007 rồi các môn tiếp theo |
