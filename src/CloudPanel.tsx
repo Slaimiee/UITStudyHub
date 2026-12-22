@@ -4,6 +4,7 @@ import type { PrivateSession } from "./PrivateGate";
 import { readLegacyBackup } from "./storage";
 import { saveFile } from "./files";
 import { verifiedPurge } from "./verifiedPurge";
+import { wouldEraseRemote } from "./syncGuard";
 import type { Identity } from "./cloudClient";
 import { GroupsPanel } from "./GroupsPanel";
 import { AuthPanel } from "./AuthPanel";
@@ -13,10 +14,8 @@ import { type Library, parseLibrary } from "./study";
 import { bucketLimit } from "./resources";
 import { formatBytes, local, type Payload } from "./files";
 
-const {
-  VITE_SUPABASE_URL: url,
-  VITE_SUPABASE_PUBLISHABLE_KEY: key,
-} = import.meta.env;
+const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
+  import.meta.env;
 const ready =
   [url].every((v) => /^https:\/\/[a-z0-9.-]+$/i.test(v ?? "")) &&
   /^sb_publishable_[A-Za-z0-9_-]+$/.test(key ?? "");
@@ -161,6 +160,9 @@ export function CloudPanel({
       document.body.append(modal);
       try {
         modal.showModal();
+        // A purged device must pull again before its next push.
+        sessionStorage.removeItem(endpoint + "/" + account.id);
+        stamp(undefined);
         await verifiedPurge(account.id, data, client, remote.revision);
         location.reload();
       } catch {
@@ -173,6 +175,7 @@ export function CloudPanel({
       return;
     }
     if (intent === "push") {
+      if (stale || unsafePush) return;
       const revision = await client.push(data, remote.revision);
       show({ revision, data });
       tell("Đã lưu lên đám mây.");
@@ -248,6 +251,7 @@ export function CloudPanel({
     });
   }, [client]);
   const stale = !!remote?.revision && remote.revision !== base?.revision;
+  const unsafePush = wouldEraseRemote(data, remote?.data);
   useEffect(() => {
     ask(undefined);
   }, [view]);
@@ -398,15 +402,21 @@ export function CloudPanel({
               ? "v" + remote.revision + " · " + describe(remote.data)
               : "Chưa có dữ liệu"}
           </p>
-          {stale && (
-            <p role="alert">
-              Bản trực tuyến chưa đồng bộ với máy này. Hãy xuất bản sao trên máy
-              trước khi tải về. Đã khóa gửi để tránh ghi đè.
+          {unsafePush ? (
+            <p role="status">
+              Sổ trên máy đang trống. Chọn Tải về để khôi phục bản trực tuyến.
             </p>
+          ) : (
+            stale && (
+              <p role="alert">
+                Bản trực tuyến chưa đồng bộ với máy này. Hãy xuất bản sao trên
+                máy trước khi tải về. Đã khóa gửi để tránh ghi đè.
+              </p>
+            )
           )}
           <div className="tools">
             <button
-              disabled={busy || disabled || stale}
+              disabled={busy || disabled || stale || unsafePush}
               className="outline"
               onClick={() => ask("push")}
             >
@@ -422,7 +432,7 @@ export function CloudPanel({
             {session && (
               <button
                 className="outline"
-                disabled={busy || disabled || !remote.data}
+                disabled={busy || disabled || !remote.data || unsafePush}
                 onClick={() => ask("purge")}
               >
                 Dọn bản ngoại tuyến
@@ -441,7 +451,11 @@ export function CloudPanel({
               <div className="tools">
                 <button onClick={() => ask(undefined)}>Hủy</button>
                 <button
-                  disabled={busy || disabled}
+                  disabled={
+                    busy ||
+                    disabled ||
+                    (intent === "push" && (stale || unsafePush))
+                  }
                   className="primary"
                   onClick={() => act(sync)}
                 >

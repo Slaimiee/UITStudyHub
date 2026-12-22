@@ -33,7 +33,9 @@ Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local
 
 Cloudflare xác nhận khóa riêng của Worker được mã hóa trong Production. Đã xác minh tên biến qua Wrangler và kiểm tra địa chỉ Worker trong mô-đun đồng bộ mà trình duyệt tải trực tiếp từ Render.
 
-Còn xác thực Google của Owner, đồng bộ và khôi phục giữa hai trình duyệt. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
+Đã xác minh phiên Owner liên kết Google trên Render và khôi phục phiên sau khi tải lại. Hai kho ban đầu trống. Gói thử QA11 gồm một môn và một PDF 612 byte được gửi lên phiên bản v1. Dọn bản ngoại tuyến đưa kho máy về 0 môn, 0 tệp và giữ nguyên v1. Tải về khôi phục đủ một môn, một tệp và mở được trang 1 của PDF.
+
+Đã bổ sung khóa gửi sổ trống lên bản có dữ liệu và xóa mốc đồng bộ khi dọn kho. Cần kiểm tra lại trên bản Render mới và xác nhận khôi phục ở trình duyệt thứ hai. Giữ nguyên kho cũ và không dùng tài liệu cá nhân để thử xung đột.
 
 - [ ] Khách và tài khoản khác không đọc được dữ liệu, tệp hay gọi AI. Thử đổi máy, xung đột, mất mạng, khôi phục và dọn bản sao an toàn
 
