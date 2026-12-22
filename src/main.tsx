@@ -55,6 +55,8 @@ import art from "./tables.svg";
 import "./styles.css";
 import "./phase3.css";
 import "./workspace.css";
+import { weaknesses } from "./paper";
+const Studio = lazy(() => import("./Studio"));
 const SmartImport = lazy(() => import("./SmartImport"));
 const QuickFind = lazy(() =>
   import("./QuickFind").then((m) => ({ default: m.QuickFind })),
@@ -341,6 +343,9 @@ function App({ session }: { session?: PrivateSession }) {
   const notes = activeNotes(lib);
   const latest = notes.find((n) => n.id === lib.current) ?? notes[0];
   const wrong = mistakes(lib);
+  const paperErrors = active.flatMap((c) =>
+    c.studio ? weaknesses(c.studio).map((q) => ({ q, c })) : [],
+  );
   const latestCourse = latest && courseFor(lib, latest);
   function go(dest: Page, message = "") {
     if (["home", "archives", "backup", "account", "groups"].includes(dest))
@@ -794,6 +799,25 @@ function App({ session }: { session?: PrivateSession }) {
                 create={() => setModal("course")}
               />
             )}
+            {scope && page === "studio" && (
+              <Studio
+                key={scope.id}
+                data={lib}
+                course={scope}
+                update={updateCourse}
+                read={(id) => {
+                  const n = lib.notes.find((n) => n.id === id);
+                  if (n) openLesson(n);
+                }}
+                open={openSource}
+                upload={() => go("import")}
+              />
+            )}
+            {scope && page === "exams" && (
+              <button className="outline" onClick={() => go("studio")}>
+                Kho đề và AI
+              </button>
+            )}
             {page === "exams" &&
               (scope && live && !lib.runs.some((r) => r.id === live.id) ? (
                 <p role="status">
@@ -892,18 +916,20 @@ function App({ session }: { session?: PrivateSession }) {
                   </span>
                   <div>
                     <h2>
-                      {wrong.length
-                        ? wrong.length + " câu cần ôn"
+                      {wrong.length + paperErrors.length
+                        ? wrong.length + paperErrors.length + " câu cần ôn"
                         : "Sổ sai đang trống"}
                     </h2>
                     <small>
-                      {wrong.length
+                      {wrong.length + paperErrors.length
                         ? "Thử lại các câu chưa nhớ."
                         : "Câu chưa nhớ sẽ xuất hiện ở đây."}
                     </small>
                   </div>
                   <button className="outline" onClick={() => go("wrong")}>
-                    {wrong.length ? "Ôn lại" : "Xem sổ sai"}
+                    {wrong.length + paperErrors.length
+                      ? "Ôn lại"
+                      : "Xem sổ sai"}
                   </button>
                 </section>
               </div>
@@ -1411,7 +1437,19 @@ function App({ session }: { session?: PrivateSession }) {
                   </button>
                 )}
               </div>
-              {wrong.length === 0 ? (
+              {paperErrors.map(({ q, c }, i) => (
+                <button
+                  className="tile"
+                  key={i}
+                  onClick={() => {
+                    selectCourse(c.id);
+                    go("studio");
+                  }}
+                >
+                  {c.code} · {q.topic} · {q.code} · Luyện lại
+                </button>
+              ))}
+              {wrong.length === 0 && !paperErrors.length ? (
                 <section className="tile stack center">
                   <span className="badge jade">
                     <Icon name="check" />

@@ -94,3 +94,9 @@ it("rejects papers from another course and malformed run references", () => {
     }),
   ).toThrow();
 });
+
+it("does not round a nearby decimal to a match", () => {
+  const r = begin(p, false);
+  r.answers[0].text = "5.00000000000000001";
+  expect(submit(r, p, Date.now()).answers[0].points).toBe(0);
+});

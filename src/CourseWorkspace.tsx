@@ -14,6 +14,7 @@ const sections = [
   ["wrong", "Sổ sai", "practice"],
   ["reports", "Báo cáo", "practice"],
   ["exams", "Đề thi", "exams"],
+  ["studio", "Kho đề và AI", "exams"],
   ["knowledge", "Tra cứu", "knowledge"],
 ] as const;
 export type CoursePage = (typeof sections)[number][0];
@@ -89,7 +90,14 @@ export function CourseMenu({
               [
                 ["course", "info"],
                 ["lessons", "shelf"],
-                ["diagnostic", "practice", "wrong", "reports", "exams"],
+                [
+                  "diagnostic",
+                  "practice",
+                  "wrong",
+                  "reports",
+                  "exams",
+                  "studio",
+                ],
                 ["knowledge"],
               ][index].includes(key),
             );

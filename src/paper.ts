@@ -110,16 +110,27 @@ export function resume(run: Attempt, _paper: Paper, now: number) {
 }
 const norm = (s: string) =>
   s.trim().normalize().replace(/\s+/g, " ").toLowerCase();
-function key(q: Exercise, v: string) {
+function key(q: Exercise, v: string, official = false) {
   const t = norm(v);
   if (q.options.length) {
+    const matching = q.options.map(norm);
+    if (new Set(matching).size !== matching.length) return null;
+    if (official && q.status === "Chính thức" && matching.includes(t))
+      return String(matching.indexOf(t));
     const i = /^[a-l]$/.test(t)
       ? t.charCodeAt(0) - 97
       : q.options.findIndex((x) => norm(x) === t);
     return i >= 0 && i < q.options.length ? String(i) : null;
   }
-  if (q.format === "Bài tính" && /^[+-]?\d+(?:[.,]\d+)?$/.test(t))
-    return String(Number(t.replace(",", ".")));
+  if (q.format === "Bài tính" && /^[+-]?\d+(?:[.,]\d+)?$/.test(t)) {
+    const [whole, frac = ""] = t
+      .replace(/^[+-]/, "")
+      .replace(",", ".")
+      .split(".");
+    const canonical =
+      (whole.replace(/^0+(?=\d)/, "") || "0") + "." + frac.replace(/0+$/, "");
+    return (t.startsWith("-") && canonical !== "0." ? "-" : "") + canonical;
+  }
   return null;
 }
 export function submit(run: Attempt, paper: Paper, now: number): Attempt {
@@ -131,7 +142,7 @@ export function submit(run: Attempt, paper: Paper, now: number): Attempt {
     submitted: now,
     answers: run.answers.map((a, i) => {
       const q = paper.items[i];
-      const correct = key(q, q.answer),
+      const correct = key(q, q.answer, true),
         given = key(q, a.text);
       if (
         !["Chính thức", "Đã kiểm chứng"].includes(q.status) ||

@@ -42,6 +42,39 @@ const outlineSchema = {
     },
   },
 };
+function tutorSchema(prompt) {
+  const field = { type: "string", minLength: 1, maxLength: 3000 };
+  const choices = prompt.includes("Tự tạo phương án");
+  const fields = prompt.includes("Trả comment là chuỗi")
+    ? { comment: field, points: { type: "number", minimum: 0, maximum: 10 } }
+    : {
+        prompt: field,
+        options: {
+          type: "array",
+          items: field,
+          minItems: choices ? 4 : 0,
+          maxItems: choices ? 4 : 0,
+        },
+        answer: choices
+          ? { type: "string", enum: ["A", "B", "C", "D"] }
+          : field,
+        solution: field,
+        hint1: field,
+        hint2: field,
+        criteria: {
+          type: "array",
+          minItems: 1,
+          maxItems: 4,
+          items: { type: "string", minLength: 1, maxLength: 300 },
+        },
+      };
+  return {
+    type: "object",
+    properties: { ...fields, error: { type: "string" } },
+    required: Object.keys(fields),
+    additionalProperties: false,
+  };
+}
 let busy = false;
 const server = createServer(async (req, res) => {
   const origin = req.headers.origin;
@@ -89,7 +122,7 @@ const server = createServer(async (req, res) => {
         think: false,
         format: prompt.startsWith("Dùng tiếng Việt. Dữ liệu JSON")
           ? outlineSchema
-          : "json",
+          : tutorSchema(prompt),
         prompt,
         options: { temperature: 0, num_ctx: 8192, num_predict: 2048 },
         keep_alive: "1m",

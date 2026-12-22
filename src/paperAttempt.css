@@ -1,0 +1,74 @@
+.paperAttempt {
+  overflow-wrap: anywhere;
+}
+.paRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.paRow button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.paGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.hub .paGrid > article,
+.hub .paGrid > section {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(14px, 2vw, 24px);
+  position: static;
+  width: auto;
+  height: auto;
+}
+.paGrid p,
+.paGrid pre {
+  white-space: pre-wrap;
+  margin: 0;
+  line-height: 1.75;
+}
+.paGrid pre {
+  overflow: auto;
+  background: var(--bg);
+  padding: 12px;
+}
+.paGrid summary {
+  cursor: pointer;
+  color: var(--blue);
+  padding: 10px 0;
+  font-weight: 600;
+}
+.paGrid fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hub .paGrid fieldset label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  cursor: pointer;
+}
+.hub .paGrid fieldset input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--blue);
+}
+.paperAttempt h2 {
+  scroll-margin-top: 85px;
+}
+@media (max-width: 1020px) {
+  .paGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
