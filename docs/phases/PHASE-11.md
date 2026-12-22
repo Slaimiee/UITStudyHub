@@ -19,6 +19,8 @@ Private, phân quyền, sao lưu và đồng bộ Supabase/R2. Khảo sát Local
 
 ### Đã kiểm tra cục bộ
 
+- Worker nhận luồng 64 MiB với kích thước đã biết, đạt đúng 256 MiB khi cộng với 192 MiB đã có trong kho giả lập. Gửi lại cùng tệp thành công, thêm 1 byte mới trả về 413. Đây là giới hạn do ứng dụng đặt, chưa đo tốc độ đường truyền R2. Không phát sinh lượt ghi R2 từ phép thử này.
+
 - Chủ sổ đã xác nhận tài khoản. Kho cũ vẫn nằm trên từng trình duyệt, chưa chuyển đổi. Khi bật Private, chủ sổ có thể xuất kho cũ kèm tệp từ trang cá nhân.
 - Bản thử Private đã qua kiểm tra đăng nhập giả lập ở chiều rộng 375 px và trên máy tính. Tài khoản thiếu quyền bị chặn. Phiên đã xác minh tiếp tục đọc khi mất mạng và bị khóa khi kết nối lại nếu quyền bị thu hồi. Mở phiên mới cần có mạng.
 - Đã thử phân quyền cơ sở dữ liệu, Worker, tách kho và dọn bản sao bằng dữ liệu kiểm thử. Xem [kết quả đo AI cục bộ](../architecture/LOCAL-AI.md).

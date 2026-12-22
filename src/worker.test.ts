@@ -105,7 +105,7 @@ function fixture(db?: PGlite) {
   const send = (
     method: string,
     route = "/state",
-    body?: string,
+    body?: string | Blob,
     headers: Record<string, string> = {},
   ) =>
     worker.fetch(
@@ -256,6 +256,29 @@ test("giữ khóa khi tải đồng thời, đếm cả tệp mồ côi qua nhi�
   expect(store.has(lock)).toBe(false);
   expect(store.has(owner + "/" + hash)).toBe(false);
 });
+test("stream a full 64 MiB file, reach 256 MiB, and reject one byte more", async () => {
+  const { store, send } = fixture();
+  const bytes = new Uint8Array(fileLimit);
+  const digest = Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (n) => n.toString(16).padStart(2, "0"),
+  ).join("");
+  const route = "/files/" + digest;
+  const headers = { "Content-Length": String(fileLimit) };
+  store.set(owner + "/previous", { size: bucketLimit - fileLimit } as Blob);
+  const file = new Blob([bytes]);
+  expect((await send("PUT", route, file, headers)).ok).toBe(true);
+  expect(store.get(owner + "/" + digest)?.size).toBe(fileLimit);
+  expect((await send("PUT", route, file, headers)).ok).toBe(true);
+  const oneByte =
+    "/files/ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb";
+  expect((await send("PUT", oneByte, "a")).status).toBe(413);
+  expect(store.size).toBe(2);
+  expect((await send("GET", route)).headers.get("Content-Length")).toBe(
+    String(fileLimit),
+  );
+}, 30000);
+
 function withDocument() {
   return {
     ...blank,
