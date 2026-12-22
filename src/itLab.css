@@ -1,0 +1,34 @@
+.itLab progress {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.itLab pre,
+.itLab textarea {
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  white-space: pre;
+  overflow: auto;
+  max-width: 100%;
+}
+.itLab table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.itLab th,
+.itLab td {
+  padding: 5px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.itLab article,
+.itLab details,
+.itLab .igrid > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.itLab select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

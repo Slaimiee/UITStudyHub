@@ -15,9 +15,16 @@ const sections = [
   ["reports", "Báo cáo", "practice"],
   ["exams", "Đề thi", "exams"],
   ["studio", "Kho đề và AI", "exams"],
+  ["lab", "Phòng thực hành"],
   ["knowledge", "Tra cứu", "knowledge"],
 ] as const;
 export type CoursePage = (typeof sections)[number][0];
+export function isDatabase(c: Course) {
+  return (
+    c.code.trim().toUpperCase() === "IT004" ||
+    c.profile?.template === "database"
+  );
+}
 export function enabled(c: Course, tool: CourseTool) {
   return (c.profile?.tools ?? tools).includes(tool);
 }
@@ -27,7 +34,9 @@ export function courseLabel(c: Course) {
     .join(" · ");
 }
 export function destinations(c: Course) {
-  return sections.filter(([, , tool]) => !tool || enabled(c, tool));
+  return sections.filter(([key, , tool]) =>
+    key === "lab" ? isDatabase(c) : !tool || enabled(c, tool),
+  );
 }
 export function CourseMenu({
   course,
@@ -89,7 +98,7 @@ export function CourseMenu({
             const groupItems = items.filter(([key]) =>
               [
                 ["course", "info"],
-                ["lessons", "shelf"],
+                ["lessons", "shelf", "lab"],
                 [
                   "diagnostic",
                   "practice",
@@ -154,6 +163,11 @@ export function CourseDashboard({
       <section className="tile courseLead stack">
         <span className="cap">{courseLabel(c)}</span>
         <h1>{c.name}</h1>
+        {isDatabase(c) && (
+          <button className="primary" onClick={() => go("lab")}>
+            SQL và chuyên đề IT004
+          </button>
+        )}
         {profile?.teacher && <p>Giảng viên · {profile.teacher}</p>}
         {profile?.goal ? (
           <p>{profile.goal}</p>

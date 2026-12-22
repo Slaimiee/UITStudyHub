@@ -1,3 +1,5 @@
+import { packSchema, type StudyPack } from "./studyPack";
+import { labSchema, type LabRecord } from "./labProgress";
 import { studioSchema, type Studio } from "./paper";
 import { parseExtra, type Extra } from "./resources";
 import { profileSchema, type CourseProfile } from "./courseProfile";
@@ -5,6 +7,8 @@ import { diagnosticSchema, type DiagnosticState } from "./diagnostic";
 export type Chapter = { id: string; name: string };
 export type Course = {
   studio?: Studio;
+  labs?: LabRecord[];
+  pack?: StudyPack;
   profile?: CourseProfile;
   diagnostic?: DiagnosticState;
   lastLesson?: string;
@@ -198,6 +202,8 @@ export function parseLibrary(input: unknown): Library {
         : diagnosticSchema.parse(c.diagnostic);
     if (diagnostic) check(diagnostic.courseId === c.id);
     return {
+      ...(c.pack === undefined ? {} : { pack: packSchema.parse(c.pack) }),
+      ...(c.labs === undefined ? {} : { labs: labSchema.parse(c.labs) }),
       ...(c.studio === undefined
         ? {}
         : { studio: studioSchema.parse(c.studio) }),

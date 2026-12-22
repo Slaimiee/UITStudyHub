@@ -3,7 +3,7 @@ import type { Course, Library } from "./study";
 
 const id = z.string().min(1).max(500);
 const stamp = z.int().nonnegative().max(8640000000000000);
-const item = z
+export const diagnosticItemSchema = z
   .object({
     key: id,
     skill: id,
@@ -25,16 +25,16 @@ const item = z
         (!q.response || q.choices.includes(q.response))
       : q.correct === -1,
   );
-export type DiagnosticItem = z.infer<typeof item>;
+export type DiagnosticItem = z.infer<typeof diagnosticItemSchema>;
 const draft = z.object({
   started: stamp,
-  items: z.array(item).min(1).max(12),
+  items: z.array(diagnosticItemSchema).min(1).max(12),
   submitted: stamp.optional(),
 });
 const run = z.object({
   at: stamp,
   seconds: z.int().nonnegative(),
-  items: z.array(item).min(1).max(12),
+  items: z.array(diagnosticItemSchema).min(1).max(12),
 });
 export const diagnosticSchema = z.object({
   courseId: id,

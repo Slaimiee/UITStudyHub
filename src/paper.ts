@@ -28,7 +28,7 @@ const exercise = z.object({
   model: short.optional(),
 });
 export type Exercise = z.infer<typeof exercise>;
-const paper = z.object({
+export const paperSchema = z.object({
   id,
   title: id,
   minutes: z.int().min(1).max(1440),
@@ -36,7 +36,7 @@ const paper = z.object({
   previous: id.optional(),
   created: time.optional(),
 });
-export type Paper = z.infer<typeof paper>;
+export type Paper = z.infer<typeof paperSchema>;
 const attempt = z.object({
   id,
   paper: id,
@@ -58,7 +58,7 @@ const attempt = z.object({
 });
 export type Attempt = z.infer<typeof attempt>;
 export const studioSchema = z
-  .object({ papers: z.array(paper), runs: z.array(attempt) })
+  .object({ papers: z.array(paperSchema), runs: z.array(attempt) })
   .refine((s) => {
     const byId = new Map(s.papers.map((p) => [p.id, p]));
     return (

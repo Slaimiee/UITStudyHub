@@ -56,6 +56,7 @@ import "./styles.css";
 import "./phase3.css";
 import "./workspace.css";
 import { weaknesses } from "./paper";
+const ITLab = lazy(() => import("./ITLab"));
 const Studio = lazy(() => import("./Studio"));
 const SmartImport = lazy(() => import("./SmartImport"));
 const QuickFind = lazy(() =>
@@ -180,6 +181,7 @@ function App({ session }: { session?: PrivateSession }) {
       return returning;
     }
   });
+  const [topic, setTopic] = useState<string>();
   const [page, setPage] = useState<Page>(returning ? "account" : "home");
   const [source, setSource] = useState<{
     id: string;
@@ -348,6 +350,7 @@ function App({ session }: { session?: PrivateSession }) {
   );
   const latestCourse = latest && courseFor(lib, latest);
   function go(dest: Page, message = "") {
+    if (dest !== "lab") setTopic(undefined);
     if (["home", "archives", "backup", "account", "groups"].includes(dest))
       selectCourse("");
     selectQuestion("");
@@ -741,8 +744,23 @@ function App({ session }: { session?: PrivateSession }) {
                 onChange={(profile) => updateCourse({ ...scope, profile })}
               />
             )}
+            {scope && page === "lab" && (
+              <ITLab
+                key={scope.id}
+                topic={topic}
+                data={lib}
+                course={scope}
+                update={updateCourse}
+                go={go}
+                save={transact}
+              />
+            )}
             {scope && page === "diagnostic" && (
               <DiagnosticPanel
+                onTopic={(s) => {
+                  setTopic(s);
+                  go("lab");
+                }}
                 key={scope.id}
                 course={scope}
                 data={lib}

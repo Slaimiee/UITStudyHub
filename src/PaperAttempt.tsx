@@ -74,6 +74,8 @@ function Session({ paper, run, save, open, back }: Props) {
     a = run.answers[i],
     spent = elapsedMs(run, paper, now),
     missing = run.answers.filter((x) => !x.text.trim()).length;
+  const rubric = paper.id.startsWith("it004-");
+  const scale = rubric ? q.weight : 10;
   const total = done ? score(run, paper) : null;
   function edit(patch: Partial<typeof a>, index = i) {
     const state = latest.current;
@@ -408,20 +410,24 @@ function Session({ paper, run, save, open, back }: Props) {
                     </fieldset>
                   )}
                   <label>
-                    Điểm xác nhận /10
+                    Điểm xác nhận /{scale}
                     <input
                       type="number"
                       min="0"
-                      max="10"
-                      step="any"
-                      value={a.points ?? ""}
+                      max={scale}
+                      step={rubric ? "0.25" : "any"}
+                      value={
+                        a.points === null
+                          ? ""
+                          : Math.round(a.points * scale * 100) / 1000
+                      }
                       onChange={(e) => {
                         if (e.target.validity.valid)
                           edit({
                             points:
                               e.target.value === ""
                                 ? null
-                                : e.target.valueAsNumber,
+                                : (e.target.valueAsNumber * 10) / scale,
                           });
                       }}
                     />

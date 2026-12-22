@@ -17,6 +17,7 @@ type Props = {
   course: Course;
   data: Library;
   onChange: (next: DiagnosticState) => void;
+  onTopic?: (s: string) => void;
   onLesson: (id: string) => void;
 };
 const date = (t: number) => new Date(t).toLocaleDateString("vi-VN");
@@ -35,7 +36,15 @@ function Clock({ start }: { start: number }) {
   );
 }
 const seconds = (q: DiagnosticItem) => (q.choices.length ? 60 : 120);
-export function DiagnosticPanel({ course, data, onChange, onLesson }: Props) {
+export function DiagnosticPanel({
+  course,
+  data,
+  onChange,
+  onLesson,
+  onTopic,
+}: Props) {
+  const it = !!course.pack;
+  const special = course.pack?.diagnostic ?? [];
   const state = stateFor(course),
     d = state.draft,
     latest = state.history.at(-1);
@@ -45,6 +54,12 @@ export function DiagnosticPanel({ course, data, onChange, onLesson }: Props) {
     course.chapters.some((h) => h.id === n.chapter),
   );
   function link(q: DiagnosticItem) {
+    if (onTopic && special.some((t) => t.key === q.key))
+      return (
+        <button className="outline" onClick={() => onTopic(q.skill)}>
+          Ôn · {q.skill}
+        </button>
+      );
     const note = notes.find((n) => n.id === q.lesson);
     return note ? (
       <button className="outline" onClick={() => onLesson(note.id)}>
@@ -86,6 +101,24 @@ export function DiagnosticPanel({ course, data, onChange, onLesson }: Props) {
       },
     });
   }
+  const timed =
+    d?.items.length === 4 &&
+    d.items.every((q) => special.some((t) => t.key === q.key));
+  useEffect(() => {
+    if (!timed || !d || d.submitted) return;
+    const timer = window.setTimeout(
+      () => {
+        if (d.items.some((q) => q.response))
+          onChange({
+            ...state,
+            draft: { ...d, submitted: d.started + 1500000 },
+          });
+        else onChange({ ...state, draft: undefined });
+      },
+      Math.max(0, d.started + 1500000 - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [d, timed, state, onChange]);
   if (d) {
     const answered = d.items.filter((q) => q.response.trim()).length;
     const ungraded = d.items.filter(
@@ -101,6 +134,7 @@ export function DiagnosticPanel({ course, data, onChange, onLesson }: Props) {
             <strong>
               {answered}/{d.items.length} câu đã thử
             </strong>
+            {timed && <span>Giới hạn 25 phút · Tự nộp khi hết giờ</span>}
             {!d.submitted && <Clock start={d.started} />}
           </div>
           <p>
@@ -249,6 +283,20 @@ export function DiagnosticPanel({ course, data, onChange, onLesson }: Props) {
     <section className="stack diagnostic" aria-label="Chẩn đoán năng lực">
       <section className="tile stack">
         <h2>Chẩn đoán · {course.code}</h2>
+        {it && (
+          <button
+            className="primary"
+            onClick={() =>
+              onChange({
+                ...state,
+                priority: undefined,
+                draft: { started: Date.now(), items: special },
+              })
+            }
+          >
+            Chẩn đoán IT004 · 4 câu · 25 phút
+          </button>
+        )}
         {questions.length ? (
           <>
             <p>
@@ -269,10 +317,12 @@ export function DiagnosticPanel({ course, data, onChange, onLesson }: Props) {
             </button>
           </>
         ) : (
-          <p>
-            Chưa có câu phù hợp. Thêm thẻ vào bài học hoặc câu có đáp án trong
-            ngân hàng của môn này.
-          </p>
+          !it && (
+            <p>
+              Chưa có câu phù hợp. Thêm thẻ vào bài học hoặc câu có đáp án trong
+              ngân hàng của môn này.
+            </p>
+          )
         )}
       </section>
       {latest && (
