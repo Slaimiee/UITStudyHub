@@ -91,6 +91,29 @@ Tìm nhanh bằng Ctrl K theo mã câu, từ khóa hoặc dạng bài. Kết qu�
 - Tiếp nối [nghiên cứu NotebookLM](docs/architecture/AI.md#knowledge). Supabase PostgreSQL quản lý cấu trúc, lịch sử, chỉ mục và quyền. RAG tìm đoạn theo nguồn và ngữ nghĩa bằng pgvector khi phù hợp. R2 lưu tệp lớn. NotebookLM là công cụ bổ trợ theo môn, chỉ dùng tích hợp chính thức đủ điều kiện.
 - Điều phối theo tác vụ, ưu tiên quy tắc, xử lý cục bộ rồi mới đến API được Owner cho phép. Thử Local AI sớm. Có thể thay nhà cung cấp mà giữ kho kiến thức. Không tự chuyển dữ liệu sang dịch vụ khác khi lỗi. Theo dõi phiên bản mô hình, chỉ dẫn, chất lượng trích dẫn, chi phí và lỗi. Kiểm thử hồi quy trước cập nhật, có thể quay lui. Phản hồi cần kiểm duyệt trước khi dùng cải thiện hệ thống.
 
+## Khắc phục các điểm còn mở trong README
+
+Ghi nhận ngày 23/12/2026. Theo dõi riêng các phần còn thiếu, giữ nguyên kết quả nghiệm thu trước đây. Khi hoàn tất từng việc, cập nhật [README](README.md) bằng kết quả, môi trường và giới hạn đã kiểm tra.
+
+### Ưu tiên 1 · Bảo vệ dữ liệu và chuyển địa chỉ
+
+- [ ] Khi sổ trống, hiển thị địa chỉ hiện tại và giải thích kho riêng theo giao thức, tên máy, cổng và hồ sơ trình duyệt. Cho Owner kiểm tra phiên bản trực tuyến, chọn tải về hoặc nhập bản sao. Nếu hai bản khác nhau, so sánh phiên bản và số mục, yêu cầu sao lưu trước khi thay thế. Không tự gửi sổ trống hoặc ghi đè bản có dữ liệu.
+- [ ] Thử chuyển giữa cổng 5173, 4173 và Render ở cả hai chiều. Đối chiếu số môn, bài, lịch sử, nội dung tệp và trang PDF đã ghim. Giữ nguyên kho cũ. Thử thêm trường hợp mất mạng, thiếu tệp và hai bản cùng thay đổi.
+- [ ] Bổ sung xuất và nhập có mã hóa xác thực cho JSON và .uitpack v5 bằng thư viện chuẩn. Giữ khả năng đọc bản cũ, cảnh báo khi xuất không mã hóa và giải thích JSON không kèm tệp. Kiểm tra đúng mật khẩu, sai mật khẩu, bản bị sửa và khôi phục trên máy khác. Khi thất bại phải giữ nguyên kho đang dùng.
+
+### Ưu tiên 2 · Môi trường và phát hành
+
+- [ ] Máy hiện dùng Node.js 26.13.1 và npm 12.2.2. [Render](render.yaml) đã ghim Node 26.13.1. Ghi nhận phiên bản thực tế trong log build. Chạy cài sạch bằng `npm ci`, kiểm thử và build trên cấu hình hiện tại cùng các bản vá Node 22 và 24 LTS phù hợp với phụ thuộc. Chỉ khai báo phạm vi `engines` đã đạt. Đồng bộ phiên bản mặc định giữa máy, CI, Render và README.
+- [ ] Đối chiếu lịch sử Git, CHANGELOG và bản triển khai để lập bảng phiên bản → commit → kết quả kiểm thử. Kiểm tra riêng 0.3.0, 0.4.0, 0.5.0 và 0.10.0-rc.1. Chỉ tạo tag có chú thích khi xác minh được commit gốc. Không gắn đồng loạt vào HEAD. Tạo GitHub Release cho mốc đã duyệt, đánh dấu RC là pre-release, không đính kèm dữ liệu riêng.
+- [ ] Theo [hướng dẫn phát hành](RELEASE.md), thử quay lui từ tag trong môi trường riêng, kiểm tra tương thích dữ liệu và bộ nhớ đệm PWA trước khi áp dụng lên Render.
+
+### Ưu tiên 3 · Kiểm thử và tính năng còn thiếu
+
+- [ ] Bổ sung cho [đo tải cục bộ](LOAD.md) bằng kho giả lập nhiều năm và thử dịch vụ từ xa trong hạn mức miễn phí. Ghi quy mô, độ trễ, lỗi, bộ nhớ, khả năng phục hồi khi mất mạng. Tách kết quả đồng bộ chức năng đã đạt khỏi kết luận chịu tải.
+- [ ] Trước thử nghiệm rộng, kiểm tra điện thoại thật, cài PWA, mở lại PDF ngoại tuyến và lập bảng trình duyệt, thiết bị, định dạng, codec âm thanh/video đã thử. Hiển thị cách tải bản gốc khi không phát được. Giữ việc thử với 5 sinh viên đến giai đoạn có lời mời, dùng dữ liệu mẫu tách khỏi Owner.
+- [ ] Thêm OCR cục bộ cho PDF quét và ảnh, giữ số trang và cho sửa chữ nhận sai. Phân biệt trích chữ DOCX/PPTX đã có với xem trước HTML giữ bố cục. Thử bảng, ảnh, ký hiệu, thứ tự slide và tệp Office cũ. Vô hiệu hóa nội dung thực thi, luôn giữ bản gốc.
+- [ ] Tách dự toán R2 khỏi số đo thật. Lấy số liệu bằng quyền đọc tối thiểu phía máy chủ trong phạm vi UITStudyHub. Hiển thị nguồn, kỳ đo, thời điểm cập nhật và phạm vi bucket hoặc tài khoản. Đối chiếu với Cloudflare, báo thiếu dữ liệu khi không truy cập được, không gán số 0 hay dùng dự toán thay thế.
+
 ## Vận hành và quyền lợi dài hạn
 
 - **Hiện tại.** Owner dùng trang quản trị tối giản để xem trạng thái AI, lỗi, số lượt, token, AI Credits ước tính, dung lượng và trần chi phí. Tách chi phí thật khỏi điểm quy ước. Không áp hạn mức VIP cho Owner. Dừng tác vụ trước khi vượt ngân sách, kể cả khi thử lại. Không ghi khóa bí mật hoặc nguyên văn học liệu vào nhật ký vận hành.
