@@ -10,13 +10,13 @@ Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002,
 
 ## Công việc
 
-- [ ] Tách cấu hình môn, dữ liệu mẫu và công cụ khỏi luồng học chung.
-- [ ] Áp dụng lần lượt cho IT001, IT002, IT003 và IT007.
-- [ ] Kiểm tra chuyển mẫu, giữ lịch sử và cách ly dữ liệu giữa các môn.
+- [x] Tách cấu hình môn, dữ liệu mẫu và công cụ khỏi luồng học chung.
+- [x] Áp dụng lần lượt cho IT001, IT002, IT003 và IT007.
+- [x] Kiểm tra chuyển mẫu, giữ lịch sử và cách ly dữ liệu giữa các môn.
 
 ## Nghiệm thu
 
-- [ ] Tạo môn từ mẫu mà không sửa luồng chung. Thay công cụ, giữ bài làm cũ và kiểm tra dữ liệu không lẫn môn
+- [x] Tạo môn từ mẫu mà không sửa luồng chung. Thay công cụ, giữ bài làm cũ và kiểm tra dữ liệu không lẫn môn
 
 ### 24.2. Môi trường theo môn
 
@@ -32,3 +32,10 @@ Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002,
 | Môn khác | Toán có LaTeX và đồ thị, ngoại ngữ có từ vựng và luyện nghe, lý thuyết có bảng so sánh và tự luận, mẫu tùy chỉnh |
 
 Mỗi công cụ phải ghi rõ chạy trên web, mô phỏng hay cần phần mềm ngoài. Giữ quy trình tải tài nguyên, nhập kết quả, nhận phản hồi và lưu bài ngay cả khi chưa tích hợp môi trường chạy trực tiếp.
+
+## Đã nghiệm thu · 14e7231
+
+- Mẫu, chương và lựa chọn công cụ nằm trong `src/subjects.ts`. Tạo môn từ mẫu, đổi công cụ trong Sửa môn và quay lại để tiếp tục. Bản nháp và lịch sử theo từng lớp, công cụ và bài.
+- IT001 và IT002 có bài C/C++, IT003 có sắp xếp, cây và đồ thị, IT007 có ba liên kết video, lập lịch, bộ nhớ và deadlock. Các mẫu bổ sung theo bảng trên. So đầu ra dùng dữ liệu mẫu cố định. Bài mở tự đánh giá theo tiêu chí.
+- 214 kiểm thử đạt, build thành công. Kiểm thử hai lớp cùng mã và khôi phục lịch sử qua bản sao. Playwright trên bản xem trước tạo IT001, kiểm tra kết quả, tải lại và đổi qua 11 công cụ ở 1280 và 375 px. Không thấy lỗi console hoặc tràn ngang ở 375 px. Worker đồng bộ đã cập nhật định dạng (143d90a9).
+- Biên dịch ngoài web bằng MSVC và .NET 10. Đã kiểm tra đầu ra C/C++ mẫu, WPF mới kiểm tra biên dịch. Đồ thị hỗ trợ hàm bậc hai với hệ số nguyên từ −99 tới 99. Luyện nghe cần giọng đọc tiếng Anh trên thiết bị. Chưa thử điện thoại thật.
