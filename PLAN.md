@@ -1,6 +1,6 @@
 # UITStudyHub · Kế hoạch sản phẩm
 
-19/12/2026 · Bản 1.5 · [Lộ trình và trạng thái](ROADMAP.md) · [Lịch sử](CHANGELOG.md) · [Nghiên cứu ban đầu](docs/phases/PHASE-00.md)
+26/12/2026 · Bản 1.6 · [Desktop và Phase 17–25](#desktop) · [Lộ trình và trạng thái](ROADMAP.md) · [Lịch sử](CHANGELOG.md) · [Nghiên cứu ban đầu](docs/phases/PHASE-00.md)
 
 Ghi quyết định sản phẩm và đề xuất dài hạn tại đây. Khi duyệt, phân bổ vào [roadmap](ROADMAP.md#next-phases) và ghi công việc, tiêu chí thử trong hồ sơ phase tương ứng. Ghi thay đổi đã thực hiện vào CHANGELOG.md. HANDOFF.md chỉ dùng để bàn giao cục bộ. Số mục cũ được giữ để tra cứu.
 
@@ -120,6 +120,66 @@ Ghi nhận ngày 23/12/2026. Theo dõi riêng các phần còn thiếu, giữ ng
 - **Kiến trúc.** Tách vai trò quản trị khỏi gói quyền lợi. Guest, Member, VIP và Owner là các nhóm sử dụng dự kiến. Quyền quản trị không mặc định cho phép đọc học liệu riêng tư. Chuẩn bị kiểm soát phía máy chủ cho từng tác vụ, hạn mức và dung lượng. Chưa mở tài khoản khách trong Private.
 - **Khi mở rộng.** Cân nhắc Member cơ bản và VIP có thêm AI, xử lý hàng loạt, audio và dung lượng. Owner cấp hoặc thu hồi VIP thủ công trước khi có thanh toán. Khi hết VIP, giữ sản phẩm đã lưu, lịch sử, quyền học lại và xuất dữ liệu. Nếu vượt hạn mức mới, tạm dừng tải thêm, không tự xóa tệp.
 - **Chưa chốt.** Giá, số Credits, dung lượng từng gói, thương hiệu trợ lý, nhà cung cấp và mô hình kinh doanh chỉ quyết định sau khi đo chi phí thực tế. Các phương án thuê bao, mua thêm lượt, dùng khóa riêng hoặc tự vận hành mô hình ở giai đoạn nghiên cứu. Chưa triển khai thanh toán, chiến dịch quảng bá hoặc SEO.
+
+<a id="desktop"></a>
+
+## Định hướng đã chốt sau Phase 16 · Desktop, dữ liệu cá nhân và AI Agent
+
+**Đã thống nhất phạm vi, chưa triển khai Phase 17–25.** Desktop là sản phẩm chính. Người học có thể yêu cầu Agent quản lý học liệu hoặc tạo tiện ích riêng mà không cần nhà phát triển sửa lõi, đưa lên GitHub hay triển khai lại Render. Duy trì bản web hiện có để học trên điện thoại và máy khác. Giữ nguyên lịch sử nghiệm thu Phase 0–16 và danh sách khắc phục README.
+
+### Ba chế độ sử dụng
+
+| Chế độ | Tài khoản và lưu trữ | Trải nghiệm |
+|---|---|---|
+| Local | Không cần đăng nhập. Kho trên máy là nguồn dữ liệu chính | Học ngoại tuyến, dùng AI cục bộ, Agent và tiện ích cá nhân. Chuyển máy bằng bản sao riêng |
+| Hybrid · khuyến nghị | Đăng nhập để đồng bộ phần đã chọn. Tiếp tục lưu và làm việc trên máy khi mất mạng | Đầy đủ tính năng Desktop, sao lưu và tiếp tục học trên nhiều thiết bị |
+| Web | Đăng nhập để truy cập dữ liệu đã đồng bộ | Duy trì học ngoại tuyến một phần. Agent, tiện ích và AI cục bộ tùy khả năng của trình duyệt và kết nối |
+
+Ưu tiên Windows, chuẩn bị cho macOS và Linux. Tái sử dụng React, TypeScript và các mô-đun học tập hiện tại. Dự kiến dùng Tauri 2 với Rust, SQLite và FTS5. Kiểm chứng khả năng tương thích trước khi cố định lựa chọn kỹ thuật.
+
+### Study Vault và đồng bộ
+
+- Người dùng chọn thư mục lưu kho. Mỗi môn có tài liệu, bài học, câu hỏi, đề thi, bài thực hành và cấu hình riêng. Tách thư mục tiện ích, giao diện, AI, bản sao và cài đặt. Dùng SQLite cho dữ liệu có cấu trúc, Markdown và JSON cho nội dung có thể di chuyển. Quản lý dung lượng theo ổ đĩa, bỏ giới hạn 256 MiB của web trên Desktop.
+- Hỗ trợ nhập kho cũ từ IndexedDB qua bản sao kèm tệp, xuất và khôi phục `.uitpack`, chuyển thư mục sang máy khác. Kiểm tra tính toàn vẹn, số lượng, tiến độ và liên kết tài liệu trước khi chuyển sang kho mới. Giữ bản cũ để quay lui. Người dùng vẫn học và xuất dữ liệu được khi máy chủ ngừng hoạt động.
+- Supabase Auth quản lý tài khoản. PostgreSQL lưu quyền, thiết bị, thông tin phiên bản, danh mục bản sao, bài học, câu hỏi, đề thi, tiến độ và cài đặt được chọn. R2 riêng tư lưu tệp gốc, bản nén toàn kho, các phiên bản và gói tiện ích được phép đồng bộ. Mỗi bản sao gắn với đúng tài khoản, kiểm tra quyền phía máy chủ.
+- Chỉ đồng bộ sau khi người dùng cho phép. Chọn từng môn và loại dữ liệu, chỉ truyền phần thay đổi. Nén toàn kho khi sao lưu định kỳ hoặc xuất thủ công. Phát hiện xung đột giữa thiết bị, cho xem khác biệt và giữ cả hai bản khi chưa quyết định. Theo dõi dung lượng thực, hạn mức, lần đồng bộ và cho thu hồi thiết bị.
+- Mã hóa bản sao, thiết kế tùy chọn mã hóa đầu cuối kèm khôi phục khóa. Kiểm thử khôi phục trên máy mới. Tiện ích tải về phải được kiểm tra tương thích và cấp quyền lại trước khi chạy.
+
+### Agent Connect và quyền cá nhân
+
+- Cung cấp MCP Server và API quản lý nội dung. Local cấp quyền theo kho, Hybrid và Web gắn thêm tài khoản. Giới hạn từng Agent theo môn, thư mục và thao tác. Cho xem lịch sử và thu hồi quyền. Kiểm tra quyền tại dịch vụ xử lý từng yêu cầu.
+- Luồng nhập từ chat gồm nhận tệp được phép đọc, đối chiếu môn, phát hiện trùng, nhập tài liệu, tạo chương, lộ trình, thẻ, bài tập và đề, liên kết nguồn, kiểm tra kết quả đã lưu và báo cáo. Nếu sai môn, đề xuất chuyển hoặc tạo môn. Thử thực tế việc đọc tệp đính kèm và gọi công cụ với ChatGPT, Codex và chế độ Instant trước khi công bố hỗ trợ. Đánh giá Claude, Gemini và Agent cục bộ tương thích.
+- **Assist** cho xem trước và duyệt theo đợt. **Autopilot** tự làm trong quyền đã cấp. Xác nhận trước khi xóa hàng loạt, ghi đè nội dung quan trọng hoặc phát sinh chi phí. Lưu phiên bản trước thay đổi lớn, nhật ký từng đợt, hoàn tác, thùng rác và phát hiện xung đột với chỉnh sửa thủ công hoặc Agent khác.
+- Agent thao tác qua giao diện được cấp quyền, không đọc khóa hệ thống, truy cập tài khoản khác, sửa lõi, thay cấu trúc cơ sở dữ liệu, quyền quản trị hoặc cấu hình cloud.
+
+### Tiện ích và giao diện học tập
+
+- Tách lõi, kho học tập và tiện ích. Cung cấp SDK để Agent tạo thư mục tiện ích gồm khai báo phiên bản và quyền, mã giao diện, kiểu hiển thị, cài đặt và tài nguyên. Chạy cách ly sau kiểm tra, biên dịch và cấp quyền. Hỗ trợ cài, bật, tắt, gỡ, cập nhật, quay lui và khởi động an toàn khi tiện ích lỗi.
+- Tình huống nghiệm thu đầu tiên là người học yêu cầu Agent tạo thời khóa biểu tuần với lịch học, lịch thi, lịch ôn và nhắc hạn. Tiện ích xuất hiện ở thanh bên và Dashboard, lưu riêng trên máy, không cần Owner hệ thống phê duyệt. Các ví dụ tiếp theo gồm Pomodoro, tính GPA, đếm ngược ngày thi và phòng thực hành chuyên ngành.
+- Agent ghép các khối Markdown, LaTeX, mã nguồn, SQL, thẻ nhớ, trắc nghiệm, sơ đồ tư duy, lưu đồ, dòng thời gian, PDF, video, biểu đồ tương tác, mô phỏng, thi thử và gợi ý từng bước. Ví dụ IT007 có bảng tiến trình, biểu đồ Gantt, điều chỉnh Quantum và bài tự giải. Khi thiếu khối, Agent có thể đề xuất tiện ích mới.
+- Giữ phong cách Modern Academic Workspace. Cho kéo thả widget, tùy chỉnh thanh bên, Dashboard, trang cá nhân, màu, phông chữ, chủ đề và nhiều bố cục riêng theo môn. Thay đổi chỉ áp dụng cho người dùng tương ứng.
+
+### AI và quyền lợi dài hạn
+
+Hỗ trợ Agent bên ngoài, AI tích hợp qua API và AI trên máy qua Ollama. Cho đổi mô hình, theo dõi chi phí và ưu tiên hạn mức miễn phí hợp lệ. Không bắt buộc mua API. Giữ nguyên quy tắc trích nguồn, nhãn xác minh đáp án, AI Library và học ngoại tuyến với kết quả đã lưu. Không mặc định thuê bao chat bao gồm chi phí API.
+
+Member, VIP và Owner đều có Desktop, kho Local, AI cục bộ, Agent và tiện ích cá nhân. Dự kiến phân biệt dung lượng cloud và AI Credits. Chỉ Owner quản trị hệ thống. Tiếp tục ưu tiên cá nhân, hoãn thanh toán và thương mại hóa.
+
+### Lộ trình Phase 17–25
+
+| Phase | Phạm vi | Mốc nghiệm thu |
+|---|---|---|
+| 17 | Nền tảng Desktop | Chạy ứng dụng Windows với giao diện hiện có, không làm gián đoạn web |
+| 18 | Study Vault, SQLite và chuyển dữ liệu | Mở kho không cần tài khoản, học ngoại tuyến, tìm kiếm và khôi phục đủ dữ liệu trên máy khác |
+| 19 | Agent Connect, MCP, API và phân quyền | Thử nhập từ chat, kiểm tra cách ly tài khoản, thu hồi quyền, duyệt và hoàn tác theo đợt |
+| 20 | Hệ thống tiện ích và SDK | Kiểm tra cách ly, vòng đời tiện ích, quyền truy cập và chế độ an toàn |
+| 21 | Agent tạo tiện ích và khối học tương tác | Tạo lịch tuần và bài mô phỏng IT007 mà không sửa lõi |
+| 22 | Dashboard, widget và giao diện | Lưu, đổi và khôi phục bố cục riêng theo người dùng và môn |
+| 23 | Đồng bộ Hybrid và quản lý thiết bị | Thử hai máy sửa ngoại tuyến, xử lý xung đột, khôi phục bản mã hóa và kiểm tra dung lượng |
+| 24 | Kho chia sẻ tiện ích · để sau | Kiểm tra nguồn, phiên bản, quyền và khả năng gỡ tiện ích chia sẻ |
+| 25 | Đóng gói, tự cập nhật và phát hành | Thử cài mới, nâng cấp và quay lui trên Windows mà vẫn giữ kho học tập |
+
+Ưu tiên cao nhất cho Phase 17–21, tiếp theo là 22–23. Xác nhận lại thời điểm thực hiện Phase 24 khi ứng dụng ổn định. Nghiệm thu và ghi kết quả từng phase trước khi chuyển tiếp. Commit và push từng bước hoàn chỉnh, giữ học liệu riêng và bí mật ngoài Git, không phát sinh chi phí khi chưa được phép.
 
 ## Tra cứu hồ sơ gốc
 
