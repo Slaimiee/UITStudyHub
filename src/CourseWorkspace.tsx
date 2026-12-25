@@ -1,3 +1,4 @@
+import { subject, templates } from "./subjects";
 import { type Course, type Library, type Lesson } from "./study";
 import { tools, type CourseTool } from "./courseProfile";
 import { courseProgress } from "./courseScope";
@@ -19,12 +20,7 @@ const sections = [
   ["knowledge", "Tra cứu", "knowledge"],
 ] as const;
 export type CoursePage = (typeof sections)[number][0];
-export function isDatabase(c: Course) {
-  return (
-    c.code.trim().toUpperCase() === "IT004" ||
-    c.profile?.template === "database"
-  );
-}
+
 export function enabled(c: Course, tool: CourseTool) {
   return (c.profile?.tools ?? tools).includes(tool);
 }
@@ -34,9 +30,7 @@ export function courseLabel(c: Course) {
     .join(" · ");
 }
 export function destinations(c: Course) {
-  return sections.filter(([key, , tool]) =>
-    key === "lab" ? isDatabase(c) : !tool || enabled(c, tool),
-  );
+  return sections.filter(([, , tool]) => !tool || enabled(c, tool));
 }
 export function CourseMenu({
   course,
@@ -163,11 +157,13 @@ export function CourseDashboard({
       <section className="tile courseLead stack">
         <span className="cap">{courseLabel(c)}</span>
         <h1>{c.name}</h1>
-        {isDatabase(c) && (
+        {
           <button className="primary" onClick={() => go("lab")}>
-            SQL và chuyên đề IT004
+            {subject(c) === "database"
+              ? "SQL và chuyên đề IT004"
+              : "Thực hành · " + templates[subject(c)].label}
           </button>
-        )}
+        }
         {profile?.teacher && <p>Giảng viên · {profile.teacher}</p>}
         {profile?.goal ? (
           <p>{profile.goal}</p>

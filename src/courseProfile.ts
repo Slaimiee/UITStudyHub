@@ -9,23 +9,8 @@ export const toolLabels = {
 };
 export type CourseTool = keyof typeof toolLabels;
 export const tools = Object.keys(toolLabels) as CourseTool[];
-export const templates = {
-  custom: { label: "Tùy chỉnh", chapters: ["Chương 1"] },
-  database: {
-    label: "Cơ sở dữ liệu",
-    chapters: [
-      "Mô hình dữ liệu",
-      "Đại số quan hệ",
-      "Truy vấn SQL",
-      "Chuẩn hóa",
-    ],
-  },
-  programming: {
-    label: "Lập trình",
-    chapters: ["Nền tảng", "Thuật toán", "Thực hành", "Đồ án"],
-  },
-  theory: { label: "Lý thuyết", chapters: ["Khái niệm", "Ứng dụng", "Ôn tập"] },
-};
+import { templates, ids } from "./subjects";
+export { templates };
 const short = z.string().max(180).default("");
 const long = z.string().max(4000).default("");
 const numeric = (max: number) =>
@@ -57,9 +42,8 @@ const grade = z.object({
   score: numeric(10),
 });
 export const profileSchema = z.object({
-  template: z
-    .enum(["custom", "database", "programming", "theory"])
-    .default("custom"),
+  lab: z.enum(ids).optional(),
+  template: z.enum(ids).default("custom"),
   tools: z
     .array(z.enum(["diagnostic", "practice", "exams", "library", "knowledge"]))
     .max(5)

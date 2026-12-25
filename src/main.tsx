@@ -56,7 +56,7 @@ import "./styles.css";
 import "./phase3.css";
 import "./workspace.css";
 import { weaknesses } from "./paper";
-const ITLab = lazy(() => import("./ITLab"));
+const SubjectLab = lazy(() => import("./SubjectLab"));
 const Studio = lazy(() => import("./Studio"));
 const SmartImport = lazy(() => import("./SmartImport"));
 const QuickFind = lazy(() =>
@@ -745,7 +745,7 @@ function App({ session }: { session?: PrivateSession }) {
               />
             )}
             {scope && page === "lab" && (
-              <ITLab
+              <SubjectLab
                 key={scope.id}
                 topic={topic}
                 data={lib}

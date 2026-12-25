@@ -1,0 +1,41 @@
+.extraLab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.extraLab .register {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 420px;
+}
+.hub .extraLab .register button {
+  min-width: 0;
+  padding: 10px 0;
+  font-family: Consolas, monospace;
+}
+.hub .extraLab .register [aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--blue);
+  border-color: currentColor;
+  font-weight: bold;
+}
+.extraLab svg {
+  width: min(100%, 360px);
+  overflow: hidden;
+  justify-self: center;
+}
+.extraLab pre {
+  overflow: auto;
+}
+.extraLab table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.extraLab :is(th, td) {
+  padding: 6px;
+  text-align: left;
+  border: 1px solid var(--line);
+}

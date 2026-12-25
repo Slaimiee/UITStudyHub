@@ -1,0 +1,56 @@
+.hub .simLab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.simLab input {
+  width: 100%;
+}
+.simLab svg {
+  max-width: 100%;
+  height: auto;
+  justify-self: center;
+}
+.simControls,
+.simCells,
+.simGantt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.simCells span,
+.simGantt span,
+.hub .simControls button {
+  background: var(--wash);
+  color: var(--blue);
+  padding: 9px;
+  min-width: 38px;
+  text-align: center;
+  border-radius: 6px;
+}
+.hub .simLab .current,
+.hub .simControls button:enabled:hover {
+  background: var(--blue);
+  color: var(--paper);
+}
+.hub .simControls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.simGantt {
+  overflow: auto;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding-block: 6px;
+}
+.simGantt span {
+  flex-basis: 0;
+  min-width: max-content;
+}
+.simGantt span:nth-child(even) {
+  background: var(--mint);
+  color: var(--green);
+}

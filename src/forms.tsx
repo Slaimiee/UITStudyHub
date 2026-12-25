@@ -80,6 +80,9 @@ export function CourseForm({
     () => initial?.profile ?? profileSchema.parse({}),
   );
   const template = templates[profile.template];
+  const [courseCode, codeInput] = useState(initial?.code ?? "");
+  const [courseName, nameInput] = useState(initial?.name ?? "");
+
   const [append, setAppend] = useState(false);
   const extra = additionalChapters(profile.template, initial?.chapters ?? []);
   return (
@@ -134,7 +137,8 @@ export function CourseForm({
         <input
           name="code"
           maxLength={32}
-          defaultValue={initial?.code}
+          value={courseCode}
+          onChange={(e) => codeInput(e.target.value)}
           placeholder="IT004"
           required
         />
@@ -144,7 +148,8 @@ export function CourseForm({
         <input
           name="name"
           maxLength={180}
-          defaultValue={initial?.name}
+          value={courseName}
+          onChange={(e) => nameInput(e.target.value)}
           placeholder="Cơ sở dữ liệu"
           required
         />
@@ -187,6 +192,31 @@ export function CourseForm({
           value={profile.template}
           onChange={(e) => {
             setAppend(false);
+            const next = e.target.value as CourseProfile["template"];
+            if (!initial) {
+              const old = template.label.split(" · "),
+                parts = templates[next].label.split(" · ");
+              if (
+                !courseCode ||
+                courseCode === old[0] ||
+                (courseCode === "IT004" && profile.template === "database")
+              )
+                codeInput(
+                  next.startsWith("it")
+                    ? parts[0]
+                    : next === "database"
+                      ? "IT004"
+                      : "",
+                );
+              if (!courseName || courseName === old.at(-1))
+                nameInput(
+                  next === "custom"
+                    ? ""
+                    : next.startsWith("it")
+                      ? parts[1]
+                      : templates[next].label,
+                );
+            }
             setProfile({
               ...profile,
               template: e.target.value as CourseProfile["template"],
@@ -200,6 +230,33 @@ export function CourseForm({
           ))}
         </select>
       </label>
+      <label>
+        Công cụ thực hành
+        <select
+          value={profile.lab ?? ""}
+          onChange={(e) =>
+            setProfile({
+              ...profile,
+              lab: (e.target.value || undefined) as CourseProfile["lab"],
+            })
+          }
+        >
+          <option value="">Theo mẫu hoặc mã môn</option>
+          {Object.entries(templates)
+            .filter(([id]) => id !== "programming")
+            .map(([id, t]) => (
+              <option key={id} value={id}>
+                {t.label}
+              </option>
+            ))}
+        </select>
+      </label>
+      {initial && (
+        <small>
+          Đổi công cụ vẫn giữ bài làm và lịch sử. Chọn lại công cụ cũ để tiếp
+          tục.
+        </small>
+      )}
       {initial ? (
         <>
           <small>Đổi mẫu vẫn giữ các chương, bài và kết quả đã lưu.</small>

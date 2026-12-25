@@ -13,7 +13,7 @@ function download(name: string, body: string) {
     name + ".sql",
   );
 }
-type Props = {
+export type Props = {
   data: Library;
   course: Course;
   topic?: string;

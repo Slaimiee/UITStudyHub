@@ -1,3 +1,4 @@
+import { subject } from "./subjects";
 import { useState, useEffect } from "react";
 import type { Course, Library } from "./study";
 import {
@@ -43,8 +44,8 @@ export function DiagnosticPanel({
   onLesson,
   onTopic,
 }: Props) {
-  const it = !!course.pack;
-  const special = course.pack?.diagnostic ?? [];
+  const it = !!course.pack && subject(course) === "database";
+  const special = it ? (course.pack?.diagnostic ?? []) : [];
   const state = stateFor(course),
     d = state.draft,
     latest = state.history.at(-1);
