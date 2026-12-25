@@ -16,8 +16,8 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 | [12 · Không gian môn](docs/phases/PHASE-12.md) | Đã nghiệm thu | Hai cấp điều hướng, mẫu môn, Dashboard, thông tin học phần, chẩn đoán ban đầu |
 | [13 · Nhập nguồn và tạo học phần](docs/phases/PHASE-13.md) | Đã nghiệm thu | Smart Import, truy xuất có nguồn, tạo chương, mục, bài học và lộ trình có thể duyệt |
 | [14 · Học và luyện bằng AI](docs/phases/PHASE-14.md) | Đã nghiệm thu | Trích đề, thống kê dạng, tạo câu biến thể, chấm, kiểm chứng, AI Library, điều chỉnh lộ trình |
-| [15 · Hoàn thiện IT004](docs/phases/PHASE-15.md) | Tiếp theo | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực |
-| [16 · Tái sử dụng](docs/phases/PHASE-16.md) | Dự kiến | Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002, IT003, IT007 rồi các môn tiếp theo |
+| [15 · Hoàn thiện IT004](docs/phases/PHASE-15.md) | Đã nghiệm thu | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực |
+| [16 · Tái sử dụng](docs/phases/PHASE-16.md) | Tiếp theo | Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002, IT003, IT007 rồi các môn tiếp theo |
 | Sau khi Owner duyệt | Hoãn | Invite Only, thử kín, đánh giá chi phí, rồi mới cân nhắc Public và kinh doanh. Kiểm tra cách ly tài khoản, thu hồi quyền, hạn mức và khôi phục trước mỗi lần mở rộng |
 
 ## Hồ sơ các phase trước
