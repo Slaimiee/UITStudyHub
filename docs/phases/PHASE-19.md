@@ -32,3 +32,9 @@ Theo [hướng dẫn MCP của OpenAI](https://learn.chatgpt.com/docs/extend/mcp
 
 3. Kiểm tra bản xem trước. Chỉ duyệt khi đúng một bài, một tệp và hai thẻ. Ghi nhận kết quả, thu hồi quyền rồi thử hoàn tác từ nhật ký. Không chia sẻ khóa phiên.
 4. Đối chiếu khả năng đọc tệp và gọi công cụ của phiên thực tế trước khi nghiệm thu. Không coi kết quả SDK là bằng chứng hỗ trợ Instant.
+
+## Instant, Codex và nhập ngoại tuyến
+
+- Đã gọi trực tiếp outline và contents qua Local MCP từ Codex trên kho thử. Bước này chỉ đọc. Phiên Instant từng báo không thấy máy chủ trong môi trường đã chọn. Phải thử riêng trong Instant trước khi nghiệm thu.
+- Desktop có **Dữ liệu → Agent Connect → Nhập từ chat bằng tệp .uitagent**. Dùng mẫu yêu cầu trong ứng dụng, đính kèm tài liệu được phép chia sẻ vào chat rồi lưu JSON UTF-8 đuôi .uitagent. Mã môn phải khớp đúng một môn đang hoạt động. Tối đa 2 MiB và 200 thao tác thêm mới. Xem nội dung, xác nhận, hoàn tác qua nhật ký nếu vẫn là lần ghi cuối. Không hỗ trợ sửa, xóa hay nhúng tệp gốc.
+- Giữ Local MCP làm mặc định. Chỉ thử [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) nếu tài khoản được tạo tunnel, workspace được thêm MCP tùy chỉnh và không phát sinh phí. Xác minh riêng từng quyền. Dùng stdio hiện có qua tunnel-client chính thức, cấu hình khóa chạy riêng trên máy, không mở cổng Internet. Thử đầu tiên trong QA với quyền đọc, chỉ cho phép ghi sau khi xác nhận được đúng kho, phạm vi và cơ chế duyệt. Không gửi token vào chat. Chưa kích hoạt tunnel.

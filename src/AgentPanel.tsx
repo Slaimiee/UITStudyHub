@@ -1,3 +1,4 @@
+import AgentImport from "./AgentImport";
 import { ConnectionHistory, useAgentHealth } from "./AgentHealth";
 import { AgentCredentials } from "./AgentCredentials";
 import {
@@ -310,6 +311,11 @@ export default function AgentPanel(props: Props) {
   return (
     <section className="tile stack" aria-label="Agent Connect">
       <h2>Agent Connect</h2>
+      <AgentImport
+        data={data}
+        disabled={disabled || !!p || changing}
+        save={props.save}
+      />
       <p>
         Mỗi kho bật một Agent. Cổng, khóa, quyền và nhật ký được mã hóa theo tài
         khoản Windows. Khi mở lại kho, Agent đang bật sẽ tự khôi phục. Tắt Agent
