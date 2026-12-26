@@ -4,13 +4,19 @@
 
 ## Đã kiểm tra
 
-- `fcc0acb` hỗ trợ phân quyền theo kho đang mở, môn, chương, loại thao tác. Phiên tạm chỉ hoạt động tại Dữ liệu. Chưa áp dụng cho tài khoản cloud.
+- `fcc0acb` hỗ trợ phân quyền theo kho đang mở, môn, chương, loại thao tác. Từ bản 488403a, phiên vẫn hoạt động khi chuyển trang trong Desktop. Chưa áp dụng cho tài khoản cloud.
 - 226 kiểm thử JavaScript và 10 kiểm thử Rust đạt. Ba bài kiểm tra chuyển kho có điều kiện của Phase 18 không chạy trong lượt này.
 - Máy khách SDK qua stdio gửi bài, tệp giả và thẻ đến Desktop Windows trong kho thử. Duyệt tăng từ 6 bài, 10 câu lên 7 bài, 11 câu. Thu hồi quyền và hoàn tác về số ban đầu. Bản biên dịch thường đã gỡ công cụ khởi chạy thử.
 
+## Bản Windows dùng thử
+
+Sau khi dựng bản phát triển, chạy [install-desktop.ps1](../../scripts/install-desktop.ps1) để cài theo tài khoản Windows. Đóng bản đã cài trước khi cập nhật. Shortcut **UITStudyHub** mở kho cá nhân, **UITStudyHub - QA 19** mở kho thử bằng cùng chương trình với tham số `--qa19`. Hai shortcut chạy trực tiếp, không cần CMD. Phiên bản cài trên máy chưa tự cập nhật khi đẩy mã lên GitHub. Cầu nối MCP vẫn dùng Node và đường dẫn dự án.
+
+Bản bổ sung tự kết nối lại đã qua 232 kiểm thử JavaScript và 12 kiểm thử Rust. Ba kiểm thử chuyển kho có điều kiện không chạy. Kiểm tra cổng trong ứng dụng không xác nhận Instant có quyền sử dụng công cụ.
+
 ## Chờ Owner thử Instant
 
-Trên Windows, sau khi dựng bản phát triển, mở [instant-qa.cmd](../../scripts/instant-qa.cmd). Kiểm tra đường dẫn trong Dữ liệu kết thúc bằng `qa2\Study Vault`. Nếu kho trống, tạo hai môn mẫu. Chỉ dùng tệp thử và không nhập kho cá nhân.
+Mở shortcut **UITStudyHub - QA 19** trên Desktop hoặc [instant-qa.cmd](../../scripts/instant-qa.cmd) nếu chạy từ thư mục dự án. Đóng cửa sổ thử cũ trước khi mở lại. Kiểm tra đường dẫn trong Dữ liệu kết thúc bằng `qa2\Study Vault`. Nếu kho trống, tạo hai môn mẫu. Chỉ dùng tệp thử và không nhập kho cá nhân.
 
 Theo [hướng dẫn MCP của OpenAI](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), ứng dụng Desktop có mục **Settings → MCP servers → Add server**. Làm theo [cấu hình stdio](../AGENT.md), lưu và chọn **Restart** cho máy chủ. Kiểm tra bằng `/mcp` trong phiên định thử. ChatGPT web sử dụng công cụ MCP từ xa qua plugin. Nếu phiên không có máy chủ cục bộ, dừng và ghi nhận giới hạn này. Không công khai cổng trên máy hoặc gửi khóa vào chat.
 
