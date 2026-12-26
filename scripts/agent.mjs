@@ -11,6 +11,7 @@ import {
 const maxBytes = 96 * 1024 * 1024;
 const { UITSTUDY_PORT: port, UITSTUDY_TOKEN: token } = process.env;
 class SafeError extends Error {}
+class DesktopBusy extends SafeError {}
 const message = (e) =>
   e instanceof SafeError
     ? e.message
@@ -53,7 +54,8 @@ async function post(path, data, signal) {
   });
   if (response.statusCode !== 200) {
     response.destroy();
-    throw new SafeError(
+    const Failure = response.statusCode === 409 ? DesktopBusy : SafeError;
+    throw new Failure(
       "Desktop từ chối yêu cầu (HTTP " +
         response.statusCode +
         "). Kiểm tra quyền và lịch sử trước khi gửi lại.",
@@ -102,25 +104,44 @@ async function main() {
     { name: "uitstudyhub", version: "0.19.0" },
     { capabilities: { tools: {} } },
   );
-  // One lease per stdio process. Stop probing when Desktop closes the port.
-  let timer;
-  function schedule() {
+  // A client may cache its tool list. Register even if it never asks for tools.
+  const lifetime = new AbortController();
+  let timer, probe;
+  function stop() {
     clearTimeout(timer);
-    timer = setTimeout(async () => {
-      try {
-        await post("/tools", { pid: process.pid }, AbortSignal.timeout(10000));
-        schedule();
-      } catch {
-        // A subsequent successful tools/list can restart the lease.
-      }
-    }, 12000);
+    lifetime.abort();
+  }
+  function schedule(delay) {
+    clearTimeout(timer);
+    if (lifetime.signal.aborted) return;
+    timer = setTimeout(() => void check().catch(() => {}), delay);
     timer.unref();
   }
-  server.setRequestHandler(ListToolsRequestSchema, async (_, extra) => {
+  function check() {
+    if (probe) return probe;
+    clearTimeout(timer);
+    // Heartbeats and tools/list share a single request and one renewal timer.
+    probe = list(AbortSignal.any([lifetime.signal, AbortSignal.timeout(10000)]))
+      .then((result) => {
+        schedule(12000);
+        return result;
+      })
+      .catch((error) => {
+        // Only retry an authenticated, temporarily busy Desktop.
+        if (error instanceof DesktopBusy) schedule(3000);
+        throw error;
+      })
+      .finally(() => {
+        probe = undefined;
+      });
+    return probe;
+  }
+  server.oninitialized = () => schedule(250);
+  server.onclose = stop;
+  process.stdin.once("end", stop);
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
     try {
-      const result = await list(extra.signal);
-      schedule();
-      return result;
+      return await check();
     } catch (e) {
       throw new SafeError(message(e));
     }

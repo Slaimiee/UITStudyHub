@@ -96,6 +96,39 @@ test("SDK client lists live tools, sends UTF-8 and honors permission revocation"
     }
   });
 }, 30000);
+test("a client with cached tools registers, retries busy and stops after denial", async () => {
+  await withDesktop(async ({ env, seen, setStatus }) => {
+    const client = new Client({ name: "cached", version: "1.0" });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [script],
+      env,
+      stderr: "pipe",
+    });
+    try {
+      setStatus(409);
+      await client.connect(transport);
+      const waitForRequests = async (count) => {
+        for (let i = 0; i < 120 && seen.length < count; i++)
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        assert.equal(seen.length, count);
+        assert.deepEqual(seen[count - 1], [
+          "POST",
+          "/tools",
+          true,
+          { pid: transport.pid },
+        ]);
+      };
+      await waitForRequests(1);
+      setStatus(403);
+      await waitForRequests(2);
+      await new Promise((resolve) => setTimeout(resolve, 13000));
+      assert.equal(seen.length, 2);
+    } finally {
+      await client.close();
+    }
+  });
+}, 30000);
 async function cli(mode, env) {
   const child = spawn(process.execPath, [script, mode], {
     env: { ...process.env, ...env },

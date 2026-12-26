@@ -1,5 +1,9 @@
 import { AgentCredentials } from "./AgentCredentials";
-import { liveClients, type Connection } from "./agentConnections";
+import {
+  connectionState,
+  liveClients,
+  type Connection,
+} from "./agentConnections";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
@@ -7,6 +11,8 @@ import { handle, type Grant, type Pending, type Request } from "./agentSession";
 import { parseLibrary, type Library } from "./study";
 import type { Payload } from "./files";
 type Props = {
+  visible: boolean;
+  onBadge: (value: string) => void;
   data: Library;
   disabled: boolean;
   save: (data: Library, files: Payload[], audit?: string) => Promise<void>;
@@ -44,16 +50,20 @@ export default function AgentPanel(props: Props) {
   useEffect(() => {
     void refresh();
   }, [data]);
+  const [lastSeen, seen] = useState<number | null>(null);
+  const [now, tick] = useState(Date.now);
   const [clients, setClients] = useState<Connection[]>([]);
   useEffect(() => {
     if (!session) return;
-    const timer = window.setInterval(
-      () => setClients((rows) => liveClients(rows, Date.now())),
-      3000,
-    );
+    const timer = window.setInterval(() => {
+      const at = Date.now();
+      tick(at);
+      setClients((rows) => liveClients(rows, at));
+    }, 3000);
     return () => clearInterval(timer);
   }, [session]);
   function reset() {
+    seen(null);
     setClients([]);
     pending.current = null;
     active.current = null;
@@ -87,9 +97,12 @@ export default function AgentPanel(props: Props) {
             body,
           }).catch(() => {});
         if (!alive || !g || g.id !== r.id) return reply({}, 403);
+        const at = Date.now();
+        seen(at);
+        tick(at);
         if (r.path === "/tools" && r.body && "pid" in r.body) {
           const pid = r.body.pid;
-          setClients((rows) => liveClients(rows, Date.now(), pid));
+          setClients((rows) => liveClients(rows, at, pid));
         }
         if (busy.current || current.current.disabled) return reply({}, 409);
         busy.current = true;
@@ -162,7 +175,7 @@ export default function AgentPanel(props: Props) {
       };
       active.current = g;
       show(g);
-      status("Đã mở phiên trên máy này.");
+      status("");
     } catch {
       status("Không mở được phiên.");
     } finally {
@@ -170,20 +183,61 @@ export default function AgentPanel(props: Props) {
     }
   }
   const p = pending.current;
+  const state = connectionState(lastSeen, now);
+  const badge = !session
+    ? ""
+    : p
+      ? "MCP · Chờ duyệt"
+      : disabled
+        ? "MCP · Tạm dừng"
+        : state === "Đã kết nối"
+          ? "MCP · Đã nối"
+          : lastSeen === null
+            ? "MCP · Chờ"
+            : "MCP · Ngắt";
+  const { onBadge } = props;
+  useEffect(() => {
+    onBadge(badge);
+  }, [badge, onBadge]);
+  useEffect(() => () => onBadge(""), [onBadge]);
+  if (!props.visible) return null;
   return (
     <section className="tile stack" aria-label="Agent Connect">
       <h2>Agent Connect</h2>
       <p>
-        Phiên chỉ hoạt động khi mở trang Dữ liệu. Rời trang sẽ thu hồi quyền và
-        hủy đề nghị chưa duyệt.
+        Chuyển trang vẫn giữ nguyên cổng, khóa và quyền. Thu hồi quyền, đổi kho,
+        tải lại hoặc đóng ứng dụng sẽ kết thúc phiên.
       </p>
-      <h3>Kết nối MCP ({clients.length})</h3>
-      {!session ? (
-        <p>Chưa mở phiên UITStudyHub.</p>
-      ) : (
+      <div role="status" className="stack">
+        <strong>Khóa Agent · {session ? "Đang hoạt động" : "Chưa mở"}</strong>
+        {session && (
+          <>
+            <span>MCP · {state}</span>
+            {lastSeen !== null && (
+              <small>
+                Tín hiệu gần nhất lúc{" "}
+                {new Date(lastSeen).toLocaleString("vi-VN")}
+              </small>
+            )}
+            {disabled && (
+              <small>
+                Tạm dừng xử lý yêu cầu. Quyền của phiên vẫn được giữ.
+              </small>
+            )}
+          </>
+        )}
+      </div>
+      {session && (
         <>
+          <h3>Tiến trình MCP đang hoạt động ({clients.length})</h3>
           {!clients.length ? (
-            <p>Đang chờ MCP kết nối hoặc gửi lại tín hiệu.</p>
+            <p>
+              {lastSeen === null
+                ? "Chưa nhận được yêu cầu từ MCP."
+                : state === "Đã mất tín hiệu"
+                  ? "MCP đã từng kết nối. Khóa vẫn dùng được, hãy khởi động lại MCP trong Codex."
+                  : "Đã nhận yêu cầu nhưng chưa có mã tiến trình."}
+            </p>
           ) : (
             <ul aria-label="Tiến trình MCP của phiên này">
               {clients.map((row) => (
@@ -305,9 +359,13 @@ export default function AgentPanel(props: Props) {
           <button
             className="outline"
             onClick={async () => {
-              reset();
-              await invoke("agent_stop_all");
-              status("Đã thu hồi.");
+              try {
+                await invoke("agent_stop_all");
+                reset();
+                status("Đã thu hồi.");
+              } catch {
+                status("Chưa thu hồi được. Hãy thử lại hoặc đóng ứng dụng.");
+              }
             }}
           >
             Thu hồi quyền

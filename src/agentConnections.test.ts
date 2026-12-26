@@ -12,3 +12,11 @@ it("ignores untrusted labels and malformed IDs", () => {
   for (const pid of ["token", 0, -1, NaN, 2.5, 2 ** 32, null])
     expect(liveClients([], 0, pid)).toEqual([]);
 });
+
+import { connectionState } from "./agentConnections";
+it("distinguishes waiting, live, lost and reconnected without rotating a grant", () => {
+  expect(connectionState(null, 50000)).toBe("Chưa kết nối");
+  expect(connectionState(100, 45099)).toBe("Đã kết nối");
+  expect(connectionState(100, 45100)).toBe("Đã mất tín hiệu");
+  expect(connectionState(47000, 47001)).toBe("Đã kết nối");
+});

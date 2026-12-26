@@ -3,7 +3,7 @@
 ## Kết nối một ứng dụng MCP cục bộ
 
 1. Chạy `npm ci` ở thư mục dự án để cài SDK từ tệp khóa. Mở UITStudyHub Desktop và chọn đúng kho.
-2. Trong Desktop mở **Dữ liệu → Agent Connect**. Chọn môn, giới hạn theo chương nếu cần, chọn quyền rồi mở phiên. Giữ trang Dữ liệu mở trong suốt phiên. Rời trang, chuyển kho hoặc đóng ứng dụng sẽ ngắt quyền.
+2. Trong Desktop mở **Dữ liệu → Agent Connect**. Chọn môn, giới hạn theo chương nếu cần, chọn quyền rồi mở phiên. Chuyển trang trong Desktop vẫn giữ cổng, khóa và đề nghị chờ duyệt. Nhấn trạng thái MCP trên thanh trên cùng để quay lại. Thu hồi, chuyển kho, tải lại hoặc đóng ứng dụng sẽ ngắt quyền.
 3. Trong ứng dụng hỗ trợ máy chủ MCP qua **stdio**, thêm máy chủ tên `uitstudyhub`. Chọn lệnh `node` và truyền một đối số là đường dẫn tuyệt đối đến `scripts/agent.mjs`. Với đường dẫn có khoảng trắng, giữ nguyên cả đường dẫn trong một phần tử của mảng đối số.
 4. Cấu hình hai biến môi trường riêng cho tiến trình MCP bằng thông tin từ Desktop. `UITSTUDY_PORT` là số cổng. `UITSTUDY_TOKEN` là khóa phiên. Ưu tiên kho bí mật của ứng dụng khách. Không ghi khóa vào mã nguồn, Git, lịch sử lệnh hoặc cuộc trò chuyện.
 5. Khởi động kết nối và yêu cầu Agent liệt kê công cụ. Kiểm tra đúng phạm vi trước khi thử một thay đổi. Xem lại kết quả trong Desktop. Thu hồi quyền khi xong và đóng tiến trình MCP.
@@ -37,4 +37,6 @@ Chạy `node --test scripts/agent.test.mjs` để thử SDK client và server th
 
 Chỉ tạo cấu hình uitstudyhub một lần. Khi mở phiên mới, dùng **Sao chép cổng** và **Sao chép token** để thay hai giá trị trong cấu hình cũ rồi khởi động lại MCP. Nếu bị chặn sao chép, chọn **Hiện token** và sao chép thủ công. Không gửi token vào chat.
 
-Danh sách chỉ phản ánh các tiến trình stdio đã yêu cầu danh sách công cụ trong phiên Desktop hiện tại. PID do tiến trình tự báo, chỉ để nhận diện. Mỗi tiến trình báo lại sau 12 giây và bị ẩn sau khoảng 45 giây mất tín hiệu. Nhiều tiến trình có thể do mở nhiều cửa sổ. Kiểm tra danh sách máy chủ trong Codex trước khi xóa cấu hình trùng. **Thu hồi quyền** ngắt toàn bộ phiên dùng chung token.
+Danh sách chỉ phản ánh các tiến trình stdio đã gửi tín hiệu trong phiên Desktop hiện tại. PID do tiến trình tự báo, chỉ để nhận diện. Sau khi khởi tạo, tiến trình tự báo kể cả khi đã lưu danh sách công cụ. Mỗi tiến trình báo lại sau 12 giây và bị ẩn sau khoảng 45 giây mất tín hiệu. Nhiều tiến trình có thể do mở nhiều cửa sổ. Kiểm tra danh sách máy chủ trong Codex trước khi xóa cấu hình trùng. **Thu hồi quyền** ngắt toàn bộ phiên dùng chung token.
+
+Khóa đang hoạt động nghĩa là Desktop đang giữ phiên cấp quyền. Chưa kết nối nghĩa là chưa có yêu cầu xác thực thành công. Khi mất tín hiệu, thời gian liên lạc cuối vẫn hiển thị và khóa còn dùng được. Một lần gọi thử từ máy khách khác cũng cập nhật trạng thái này. Chỉ thử trực tiếp trong Instant mới xác nhận được quyền của Instant.

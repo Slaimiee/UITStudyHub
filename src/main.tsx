@@ -187,6 +187,7 @@ function App({ session }: { session?: PrivateSession }) {
     }
   });
   const [topic, setTopic] = useState<string>();
+  const [agentBadge, setAgentBadge] = useState("");
   const [page, setPage] = useState<Page>(returning ? "account" : "home");
   const [source, setSource] = useState<{
     id: string;
@@ -671,7 +672,17 @@ function App({ session }: { session?: PrivateSession }) {
               <Icon name={night ? "sun" : "moon"} />
             </button>
             {desktop ? (
-              <small className="sub">Trên máy</small>
+              agentBadge ? (
+                <button
+                  className="outline"
+                  onClick={() => go("backup")}
+                  title="Quản lý phiên Agent"
+                >
+                  {agentBadge}
+                </button>
+              ) : (
+                <small className="sub">Trên máy</small>
+              )
             ) : (
               <button
                 aria-label="Tài khoản"
@@ -1541,9 +1552,11 @@ function App({ session }: { session?: PrivateSession }) {
               />
             </Suspense>
           )}
-          {page === "backup" && AgentPanel && (
+          {accountOpened && AgentPanel && (
             <Suspense fallback={null}>
               <AgentPanel
+                visible={page === "backup"}
+                onBadge={setAgentBadge}
                 data={library}
                 save={transactAll}
                 disabled={saving || !!error || !!live}

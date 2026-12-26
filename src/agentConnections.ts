@@ -13,3 +13,8 @@ export function liveClients(rows: Connection[], now: number, pid?: unknown) {
     return live.map((row) => (row.pid === pid ? next : row));
   return [...live.slice(-119), next];
 }
+
+export function connectionState(lastSeen: number | null, now: number) {
+  if (lastSeen === null) return "Chưa kết nối";
+  return now - lastSeen < 45000 ? "Đã kết nối" : "Đã mất tín hiệu";
+}
