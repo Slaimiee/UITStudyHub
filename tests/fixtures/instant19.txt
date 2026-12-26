@@ -1,0 +1,7 @@
+IT004 · Bài đọc thử về lọc dữ liệu
+
+Bảng DonHang có hai cột MaKH và TrangThai. Cần tìm những khách hàng có ít nhất ba đơn đã giao.
+
+WHERE lọc từng dòng trước khi nhóm. Chỉ giữ các dòng có TrangThai bằng 'Da giao'. Sau đó nhóm theo MaKH. HAVING lọc từng nhóm sau khi tính tổng hợp, nên điều kiện cần dùng là COUNT(*) >= 3.
+
+Ví dụ, khách A có ba đơn đã giao và một đơn đã hủy. Khách B có hai đơn đã giao. Chỉ khách A xuất hiện trong kết quả.
