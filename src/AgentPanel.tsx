@@ -1,3 +1,5 @@
+import { AgentCredentials } from "./AgentCredentials";
+import { liveClients, type Connection } from "./agentConnections";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
@@ -42,7 +44,17 @@ export default function AgentPanel(props: Props) {
   useEffect(() => {
     void refresh();
   }, [data]);
+  const [clients, setClients] = useState<Connection[]>([]);
+  useEffect(() => {
+    if (!session) return;
+    const timer = window.setInterval(
+      () => setClients((rows) => liveClients(rows, Date.now())),
+      3000,
+    );
+    return () => clearInterval(timer);
+  }, [session]);
   function reset() {
+    setClients([]);
     pending.current = null;
     active.current = null;
     show(null);
@@ -75,6 +87,10 @@ export default function AgentPanel(props: Props) {
             body,
           }).catch(() => {});
         if (!alive || !g || g.id !== r.id) return reply({}, 403);
+        if (r.path === "/tools" && r.body && "pid" in r.body) {
+          const pid = r.body.pid;
+          setClients((rows) => liveClients(rows, Date.now(), pid));
+        }
         if (busy.current || current.current.disabled) return reply({}, 409);
         busy.current = true;
         try {
@@ -161,6 +177,36 @@ export default function AgentPanel(props: Props) {
         Phiên chỉ hoạt động khi mở trang Dữ liệu. Rời trang sẽ thu hồi quyền và
         hủy đề nghị chưa duyệt.
       </p>
+      <h3>Kết nối MCP ({clients.length})</h3>
+      {!session ? (
+        <p>Chưa mở phiên UITStudyHub.</p>
+      ) : (
+        <>
+          {!clients.length ? (
+            <p>Đang chờ MCP kết nối hoặc gửi lại tín hiệu.</p>
+          ) : (
+            <ul aria-label="Tiến trình MCP của phiên này">
+              {clients.map((row) => (
+                <li key={row.pid}>
+                  {session.name} · PID {row.pid} · Lần cuối{" "}
+                  {new Date(row.seen).toLocaleTimeString("vi-VN")}
+                </li>
+              ))}
+            </ul>
+          )}
+          {clients.length > 1 && (
+            <strong role="alert">
+              Có nhiều tiến trình dùng chung phiên. Kiểm tra cấu hình trùng
+              trong Codex.
+            </strong>
+          )}
+          <small>
+            Nếu đã thêm uitstudyhub trong Codex, hãy sửa cổng và token rồi khởi
+            động lại MCP. Mỗi tiến trình sẽ biến mất sau 45 giây mất tín hiệu.
+            Thu hồi quyền sẽ ngắt cả phiên.
+          </small>
+        </>
+      )}
       {!session ? (
         <fieldset className="stack" disabled={disabled || !ready}>
           <legend>Quyền trong kho này</legend>
@@ -251,19 +297,11 @@ export default function AgentPanel(props: Props) {
               .map(([, v]) => v)
               .join(" · ")}
           </p>
-          <p>UITSTUDY_PORT = {session.port}</p>
-          <label>
-            UITSTUDY_TOKEN
-            <input
-              readOnly
-              type="password"
-              value={session.token}
-              onFocus={(e) => e.target.select()}
-            />
-          </label>
-          <small>
-            Chỉ dùng trong cấu hình MCP trên máy. Không gửi khóa vào chat.
-          </small>
+          <AgentCredentials
+            key={session.id}
+            port={session.port}
+            token={session.token}
+          />{" "}
           <button
             className="outline"
             onClick={async () => {

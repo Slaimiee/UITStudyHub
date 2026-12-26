@@ -73,8 +73,16 @@ test("SDK client lists live tools, sends UTF-8 and honors permission revocation"
       const answer = await client.callTool(params);
       assert.deepEqual(JSON.parse(answer.content[0].text), result);
       assert.deepEqual(seen, [
-        ["POST", "/tools", true, {}],
+        ["POST", "/tools", true, { pid: transport.pid }],
         ["POST", "/call", true, params],
+      ]);
+      assert.ok(transport.pid > 0);
+      await new Promise((resolve) => setTimeout(resolve, 13000));
+      assert.deepEqual(seen[2], [
+        "POST",
+        "/tools",
+        true,
+        { pid: transport.pid },
       ]);
       setStatus(403);
       const denied = await client.callTool(params);
@@ -87,7 +95,7 @@ test("SDK client lists live tools, sends UTF-8 and honors permission revocation"
       await client.close();
     }
   });
-}, 15000);
+}, 30000);
 async function cli(mode, env) {
   const child = spawn(process.execPath, [script, mode], {
     env: { ...process.env, ...env },

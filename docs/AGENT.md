@@ -32,3 +32,9 @@ Chạy `node scripts/agent.mjs --call < request.json` bằng Command Prompt tron
 Chạy `node --test scripts/agent.test.mjs` để thử SDK client và server thật qua stdio với dịch vụ Desktop giả lập. Kiểm thử gồm truyền tiếng Việt, thu hồi quyền, chặn chuyển hướng và từ chối cấu hình sai. Các kiểm thử này tách biệt với kiểm tra kho thật.
 
 Ứng dụng khách phải hỗ trợ chạy tiến trình MCP cục bộ. Quyền đọc tệp đính kèm trong chat phụ thuộc ứng dụng khách và phiên hiện tại. Chưa xác nhận mọi chế độ ChatGPT, Codex hoặc Instant có thể sử dụng cầu nối hay chuyển tệp. Không mở cổng này ra Internet.
+
+### Quản lý kết nối MCP
+
+Chỉ tạo cấu hình uitstudyhub một lần. Khi mở phiên mới, dùng **Sao chép cổng** và **Sao chép token** để thay hai giá trị trong cấu hình cũ rồi khởi động lại MCP. Nếu bị chặn sao chép, chọn **Hiện token** và sao chép thủ công. Không gửi token vào chat.
+
+Danh sách chỉ phản ánh các tiến trình stdio đã yêu cầu danh sách công cụ trong phiên Desktop hiện tại. PID do tiến trình tự báo, chỉ để nhận diện. Mỗi tiến trình báo lại sau 12 giây và bị ẩn sau khoảng 45 giây mất tín hiệu. Nhiều tiến trình có thể do mở nhiều cửa sổ. Kiểm tra danh sách máy chủ trong Codex trước khi xóa cấu hình trùng. **Thu hồi quyền** ngắt toàn bộ phiên dùng chung token.

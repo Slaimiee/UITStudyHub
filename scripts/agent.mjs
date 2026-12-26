@@ -66,7 +66,7 @@ async function post(path, data, signal) {
 }
 async function list(signal) {
   const { tools } = ListToolsResultSchema.parse(
-    await post("/tools", {}, signal),
+    await post("/tools", process.argv[2] ? {} : { pid: process.pid }, signal),
   );
   return { tools };
 }
@@ -102,9 +102,25 @@ async function main() {
     { name: "uitstudyhub", version: "0.19.0" },
     { capabilities: { tools: {} } },
   );
+  // One lease per stdio process. Stop probing when Desktop closes the port.
+  let timer;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        await post("/tools", { pid: process.pid }, AbortSignal.timeout(10000));
+        schedule();
+      } catch {
+        // A subsequent successful tools/list can restart the lease.
+      }
+    }, 12000);
+    timer.unref();
+  }
   server.setRequestHandler(ListToolsRequestSchema, async (_, extra) => {
     try {
-      return await list(extra.signal);
+      const result = await list(extra.signal);
+      schedule();
+      return result;
     } catch (e) {
       throw new SafeError(message(e));
     }
