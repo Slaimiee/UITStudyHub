@@ -49,7 +49,7 @@ export const desktopStore: StorageProvider = {
     return new Blob([bytes], { type: mime.get(hash) });
   },
   remove: (hash) => call<void>("vault_remove", { hash }),
-  async write(data, revision, files) {
+  async write(data, revision, files, audit) {
     const docs = new Map(data.docs.map((d) => [d.hash, d]));
     const staged = new Set<string>();
     for (const { hash, size, type, blob } of files) {
@@ -76,7 +76,11 @@ export const desktopStore: StorageProvider = {
       }
       staged.add(hash);
     }
-    const next = await call<number>("vault_save", { data, revision });
+    const next = await call<number>("vault_save", {
+      data,
+      revision,
+      ...(audit ? { audit } : {}),
+    });
     if (!Number.isSafeInteger(next) || next !== revision + 1)
       throw Error("Không xác nhận được phiên bản đã lưu. Hãy mở lại kho.");
     rememberFormats(data);

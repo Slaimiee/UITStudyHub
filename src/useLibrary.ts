@@ -79,7 +79,11 @@ export function useLibrary() {
       document.removeEventListener("visibilitychange", hidden);
     };
   }, []);
-  async function transact(next: Library, files: Payload[] = []) {
+  async function transact(
+    next: Library,
+    files: Payload[] = [],
+    audit?: string,
+  ) {
     if (
       writing.current ||
       pending.current ||
@@ -90,7 +94,7 @@ export function useLibrary() {
     setImporting(true);
     setSaving(true);
     try {
-      const state = await repo.save(next, revision.current, files);
+      const state = await repo.save(next, revision.current, files, audit);
       revision.current = state.revision;
       generation.current++;
       setData(state.data);

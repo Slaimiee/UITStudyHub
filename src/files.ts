@@ -15,7 +15,12 @@ export type StorageProvider = {
   list(): Promise<Stored[]>;
   read(hash: string, start?: number, end?: number): Promise<Blob>;
   remove(hash: string): Promise<void>;
-  write(data: Library, revision: number, files: Payload[]): Promise<number>;
+  write(
+    data: Library,
+    revision: number,
+    files: Payload[],
+    audit?: string,
+  ): Promise<number>;
 };
 export const legacyName = "uitstudyhub";
 let scope: string | null = legacyName;

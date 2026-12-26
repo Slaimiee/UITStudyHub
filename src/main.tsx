@@ -66,6 +66,7 @@ const KnowledgePanel = lazy(() =>
   import("./KnowledgePanel").then((m) => ({ default: m.KnowledgePanel })),
 );
 const desktop = import.meta.env.MODE === "desktop";
+const AgentPanel = desktop ? lazy(() => import("./AgentPanel")) : null;
 const VaultPanel = desktop ? lazy(() => import("./VaultPanel")) : null;
 const CloudPanel = desktop
   ? null
@@ -1536,6 +1537,15 @@ function App({ session }: { session?: PrivateSession }) {
                 onOffline={() => go("home")}
                 data={library}
                 replace={transactAll}
+                disabled={saving || !!error || !!live}
+              />
+            </Suspense>
+          )}
+          {page === "backup" && AgentPanel && (
+            <Suspense fallback={null}>
+              <AgentPanel
+                data={library}
+                save={transactAll}
                 disabled={saving || !!error || !!live}
               />
             </Suspense>

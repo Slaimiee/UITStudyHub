@@ -1,0 +1,34 @@
+# Agent Connect trên Desktop
+
+## Kết nối một ứng dụng MCP cục bộ
+
+1. Chạy `npm ci` ở thư mục dự án để cài SDK từ tệp khóa. Mở UITStudyHub Desktop và chọn đúng kho.
+2. Trong Desktop mở **Dữ liệu → Agent Connect**. Chọn môn, giới hạn theo chương nếu cần, chọn quyền rồi mở phiên. Giữ trang Dữ liệu mở trong suốt phiên. Rời trang, chuyển kho hoặc đóng ứng dụng sẽ ngắt quyền.
+3. Trong ứng dụng hỗ trợ máy chủ MCP qua **stdio**, thêm máy chủ tên `uitstudyhub`. Chọn lệnh `node` và truyền một đối số là đường dẫn tuyệt đối đến `scripts/agent.mjs`. Với đường dẫn có khoảng trắng, giữ nguyên cả đường dẫn trong một phần tử của mảng đối số.
+4. Cấu hình hai biến môi trường riêng cho tiến trình MCP bằng thông tin từ Desktop. `UITSTUDY_PORT` là số cổng. `UITSTUDY_TOKEN` là khóa phiên. Ưu tiên kho bí mật của ứng dụng khách. Không ghi khóa vào mã nguồn, Git, lịch sử lệnh hoặc cuộc trò chuyện.
+5. Khởi động kết nối và yêu cầu Agent liệt kê công cụ. Kiểm tra đúng phạm vi trước khi thử một thay đổi. Xem lại kết quả trong Desktop. Thu hồi quyền khi xong và đóng tiến trình MCP.
+
+Máy chủ chuyển tiếp từng yêu cầu đến `127.0.0.1` trên cùng máy. Danh sách và lược đồ công cụ lấy từ Desktop. Không cần khóa Supabase hoặc R2. Nếu đổi phiên, cập nhật cả cổng lẫn khóa rồi kết nối lại.
+
+## Kiểm tra thủ công
+
+Trong một tiến trình đã nhận hai biến môi trường, chạy `node scripts/agent.mjs --tools` để xem các công cụ hiện có. Chế độ `--call` nhận một đối tượng JSON UTF-8 trên đầu vào chuẩn. Ví dụ về cấu trúc yêu cầu, cần thay tên và các đối số theo lược đồ thực tế trước khi chạy.
+
+```json
+{"name":"ten_cong_cu","arguments":{}}
+```
+
+Chạy `node scripts/agent.mjs --call < request.json` bằng Command Prompt trong thư mục dự án. Không truyền khóa trong tệp JSON. Nếu kết nối bị ngắt hoặc hết thời gian chờ, kiểm tra lịch sử trong Desktop trước khi thử lại để tránh nhập trùng. Cầu nối không tự gửi lại yêu cầu. Mã HTTP 401 hoặc 403 cho biết cần kiểm tra khóa hoặc quyền.
+
+## Công cụ và phê duyệt
+
+- `outline` trả về môn, chương, chế độ và quyền. `contents` và `read_file` cần quyền đọc. Đọc tệp theo mã và vị trí, mỗi đoạn tối đa 192 KiB.
+- `submit` gửi một mảng `actions`. Dùng `ref` bắt đầu bằng dấu $ để tham chiếu mục vừa tạo trong đợt. Đọc lược đồ công cụ trước khi gửi. Tệp được truyền dưới dạng base64, không đưa đường dẫn máy vào yêu cầu.
+- Khi nhận `pending`, xem nội dung trên Desktop rồi duyệt hoặc từ chối. Chế độ tự lưu chỉ áp dụng với nội dung mới. Sửa và xóa phải duyệt. Nếu kho thay đổi trước lúc duyệt, từ chối và gửi lại sau khi đối chiếu.
+- Để hoàn tác, thu hồi phiên rồi mở **Nhật ký thay đổi**. Chỉ có thể hoàn tác trực tiếp đợt ghi cuối. Giao diện lưu tối đa 100 dòng nhật ký gần nhất để tra cứu.
+
+## Phạm vi kiểm chứng
+
+Chạy `node --test scripts/agent.test.mjs` để thử SDK client và server thật qua stdio với dịch vụ Desktop giả lập. Kiểm thử gồm truyền tiếng Việt, thu hồi quyền, chặn chuyển hướng và từ chối cấu hình sai. Các kiểm thử này tách biệt với kiểm tra kho thật.
+
+Ứng dụng khách phải hỗ trợ chạy tiến trình MCP cục bộ. Quyền đọc tệp đính kèm trong chat phụ thuộc ứng dụng khách và phiên hiện tại. Chưa xác nhận mọi chế độ ChatGPT, Codex hoặc Instant có thể sử dụng cầu nối hay chuyển tệp. Không mở cổng này ra Internet.

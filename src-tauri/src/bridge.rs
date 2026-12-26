@@ -97,8 +97,13 @@ pub fn vault_load(state: Store<'_>) -> Result<Value, String> {
     vault::load(&s.root)
 }
 #[tauri::command]
-pub fn vault_save(state: Store<'_>, data: Value, revision: u64) -> Result<u64, String> {
-    access(state, |p| vault::save(p, revision, data))
+pub fn vault_save(
+    state: Store<'_>,
+    data: Value,
+    revision: u64,
+    audit: Option<String>,
+) -> Result<u64, String> {
+    access(state, |p| vault::save_logged(p, revision, data, audit))
 }
 #[tauri::command]
 pub fn vault_list(state: Store<'_>) -> Result<Vec<Value>, String> {
@@ -136,4 +141,13 @@ pub fn vault_remove(state: Store<'_>, hash: String) -> Result<(), String> {
         }
         Ok(())
     })
+}
+
+#[tauri::command]
+pub fn agent_log(state: Store) -> Result<Vec<Value>, String> {
+    access(state, vault::journal)
+}
+#[tauri::command]
+pub fn agent_restore(state: Store, revision: u64) -> Result<Value, String> {
+    access(state, |p| vault::prior(p, revision))
 }

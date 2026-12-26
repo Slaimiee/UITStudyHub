@@ -99,6 +99,7 @@ fn open(root: &Path) -> Result<Connection> {
     for name in ["Objects", "Workspace", "Backups"] {
         directory(&root.join(name))?;
     }
+    db.execute_batch("CREATE TABLE IF NOT EXISTS agent_log(revision INTEGER PRIMARY KEY, at INTEGER NOT NULL, label TEXT NOT NULL)").map_err(err)?;
     Ok(db)
 }
 
@@ -453,7 +454,30 @@ fn backup(root: &Path, db: &Connection, current: u64, data: &Value) -> Result<()
     replace(&path, &bytes)
 }
 
+pub fn journal(root: &Path) -> Result<Vec<Value>> {
+    let db = open(root)?;
+    let (current, _) = latest(&db)?;
+    let mut q = db
+        .prepare("SELECT revision,at,label FROM agent_log ORDER BY revision DESC LIMIT 100")
+        .map_err(err)?;
+    let rows=q.query_map([],|r|{
+        let rev=r.get::<_,u64>(0)?;
+        Ok(json!({"revision":rev,"at":r.get::<_,u64>(1)?,"label":r.get::<_,String>(2)?,"undo":rev==current&&rev>1}))
+    }).map_err(err)?;
+    rows.collect::<rusqlite::Result<Vec<_>>>().map_err(err)
+}
+pub fn prior(root: &Path, revision: u64) -> Result<Value> {
+    let db = open(root)?;
+    let data:String=db.query_row("SELECT payload FROM versions WHERE revision+1=?1 AND ?1=(SELECT MAX(revision) FROM versions) AND EXISTS(SELECT 1 FROM agent_log WHERE revision=?1)",[revision],|r|r.get(0)).map_err(err)?;
+    let previous = serde_json::from_str(&data).map_err(err)?;
+    check_objects(root, &previous, true)?;
+    Ok(previous)
+}
+#[cfg(test)]
 pub fn save(root: &Path, revision: u64, data: Value) -> Result<u64> {
+    save_logged(root, revision, data, None)
+}
+pub fn save_logged(root: &Path, revision: u64, data: Value, audit: Option<String>) -> Result<u64> {
     if data["version"] != 5 || revision >= 9_007_199_254_740_991 {
         return Err(INVALID.into());
     }
@@ -469,6 +493,16 @@ pub fn save(root: &Path, revision: u64, data: Value) -> Result<u64> {
     }
     check_objects(root, &data, false)?;
     let next = current + 1;
+    if let Some(label) = audit {
+        if label.len() > 8192 {
+            return Err(INVALID.into());
+        }
+        tx.execute(
+            "INSERT INTO agent_log VALUES(?1,unixepoch(),?2)",
+            params![next, label],
+        )
+        .map_err(err)?;
+    }
     index(&tx, &data)?;
     tx.execute(
         "INSERT INTO versions(revision,payload) VALUES(?1,?2)",
@@ -491,6 +525,17 @@ pub fn save(root: &Path, revision: u64, data: Value) -> Result<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn undo_only_latest_agent_update() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path();
+        save(p, 0, fixture()).unwrap();
+        save_logged(p, 1, fixture(), Some("agent".into())).unwrap();
+        assert_eq!(prior(p, 2).unwrap(), fixture());
+        assert_eq!(journal(p).unwrap()[0]["undo"], true);
+        save(p, 2, fixture()).unwrap();
+        assert!(prior(p, 2).is_err());
+    }
 
     fn fixture() -> Value {
         json!({

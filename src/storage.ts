@@ -19,7 +19,12 @@ import {
 export type State = { revision: number; data: Snapshot };
 export interface Repository {
   load(): Promise<State>;
-  save(data: Snapshot, revision: number, files?: Payload[]): Promise<State>;
+  save(
+    data: Snapshot,
+    revision: number,
+    files?: Payload[],
+    audit?: string,
+  ): Promise<State>;
 }
 
 export function createRepository(name = offlineName()): Repository {
@@ -40,10 +45,10 @@ export function createRepository(name = offlineName()): Repository {
         db.close();
       }
     },
-    async save(data, revision, files = []) {
+    async save(data, revision, files = [], audit) {
       const checked = validate(data);
       return {
-        revision: await storage.write(checked, revision, files),
+        revision: await storage.write(checked, revision, files, audit),
         data: checked,
       };
     },

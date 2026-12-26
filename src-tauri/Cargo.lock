@@ -3712,6 +3712,8 @@ dependencies = [
 name = "uitstudyhub"
 version = "0.17.0"
 dependencies = [
+ "httparse",
+ "rand",
  "rfd",
  "rusqlite",
  "serde_json",
