@@ -18,6 +18,15 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 | [14 · Học và luyện bằng AI](docs/phases/PHASE-14.md) | Đã nghiệm thu | Trích đề, thống kê dạng, tạo câu biến thể, chấm, kiểm chứng, AI Library, điều chỉnh lộ trình |
 | [15 · Hoàn thiện IT004](docs/phases/PHASE-15.md) | Đã nghiệm thu | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực |
 | [16 · Tái sử dụng](docs/phases/PHASE-16.md) | Đã nghiệm thu | Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002, IT003, IT007 rồi các môn tiếp theo |
+| [17 · Nền tảng Desktop](docs/phases/PHASE-17.md) | Đã nghiệm thu | Chạy giao diện hiện có trên Windows, giữ bản web độc lập |
+| 18 · Study Vault | Sau 17 | SQLite, tìm kiếm, chuyển kho, kiểm tra khôi phục |
+| 19 · Agent Connect | Sau 18 | MCP, quyền theo kho, nhập từ chat và hoàn tác |
+| 20 · Tiện ích | Sau 19 | SDK, môi trường cách ly, vòng đời và phục hồi |
+| 21 · Agent tạo tiện ích | Sau 20 | Lịch tuần, khối bài học và mô phỏng IT007 |
+| 22 · Cá nhân hóa | Sau 21 | Bố cục, widget và chủ đề riêng |
+| 23 · Đồng bộ Hybrid | Sau 22 | Đồng bộ chọn lọc, mã hóa, thiết bị, xung đột |
+| 24 · Kho tiện ích | Sau 23 | Chia sẻ, kiểm tra nguồn và quyền, gỡ cài đặt |
+| 25 · Phát hành | Sau 24 | Đóng gói Windows, cập nhật, quay lui và bảo toàn kho |
 | Sau khi Owner duyệt | Hoãn | Invite Only, thử kín, đánh giá chi phí, rồi mới cân nhắc Public và kinh doanh. Kiểm tra cách ly tài khoản, thu hồi quyền, hạn mức và khôi phục trước mỗi lần mở rộng |
 
 ## Hồ sơ các phase trước

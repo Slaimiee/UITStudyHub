@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "desktop:ui": "tsc --noEmit && vite build --mode desktop && node scripts/check-desktop.mjs",
+    "desktop:build": "npm run desktop:ui && cargo build --locked --manifest-path src-tauri/Cargo.toml",
     "ai:local": "node scripts/local-ai.mjs",
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "dev": "vite --host 127.0.0.1 --strictPort",

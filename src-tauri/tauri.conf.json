@@ -1,0 +1,25 @@
+{
+  "productName": "UITStudyHub",
+  "version": "0.17.0",
+  "identifier": "com.slaimiee.uitstudyhub",
+  "build": {
+    "beforeBuildCommand": "npm run desktop:ui",
+    "frontendDist": "../dist-desktop"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "UITStudyHub",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 400,
+        "minHeight": 480,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost blob:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}
