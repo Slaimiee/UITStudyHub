@@ -66,6 +66,7 @@ const KnowledgePanel = lazy(() =>
   import("./KnowledgePanel").then((m) => ({ default: m.KnowledgePanel })),
 );
 const desktop = import.meta.env.MODE === "desktop";
+const VaultPanel = desktop ? lazy(() => import("./VaultPanel")) : null;
 const CloudPanel = desktop
   ? null
   : lazy(() => import("./CloudPanel").then((m) => ({ default: m.CloudPanel })));
@@ -309,6 +310,11 @@ function App({ session }: { session?: PrivateSession }) {
     return (
       <div role="status" className="hub">
         {error || "Đang mở sổ…"}
+        {error && VaultPanel && (
+          <Suspense fallback={null}>
+            <VaultPanel />
+          </Suspense>
+        )}
       </div>
     );
   const library = data;
@@ -1531,6 +1537,21 @@ function App({ session }: { session?: PrivateSession }) {
                 data={library}
                 replace={transactAll}
                 disabled={saving || !!error || !!live}
+              />
+            </Suspense>
+          )}
+          {page === "backup" && VaultPanel && (
+            <Suspense fallback={<p>Đang mở kho…</p>}>
+              <VaultPanel
+                disabled={saving || !!error || !!live}
+                open={(id) => {
+                  const lesson = library.notes.find((n) => n.id === id);
+                  if (lesson) openLesson(lesson);
+                }}
+                restore={async (next, files) => {
+                  await transactAll(next, files);
+                  go("home");
+                }}
               />
             </Suspense>
           )}

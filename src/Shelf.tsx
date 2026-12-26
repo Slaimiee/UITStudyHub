@@ -854,7 +854,11 @@ export function Shelf({
           </div>
           {!data.docs.length ? (
             <section className="tile stack">
-              <span className="cap">Kho cá nhân · 256 MiB</span>
+              <span className="cap">
+                {import.meta.env.MODE === "desktop"
+                  ? "Kho trên ổ đĩa"
+                  : "Kho cá nhân · 256 MiB"}
+              </span>
               <h2>Lưu tệp hoặc gắn liên kết</h2>
               <p>
                 Đọc PDF ngay trong sổ tay. Với tài liệu đã có trên Drive,

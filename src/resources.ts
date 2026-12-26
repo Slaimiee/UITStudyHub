@@ -201,7 +201,8 @@ export function parseExtra(
       unique.set(d.hash, d);
     }
   }
-  check([...unique.values()].reduce((n, d) => n + d.size, 0) <= bucketLimit);
+  if (import.meta.env?.MODE !== "desktop")
+    check([...unique.values()].reduce((n, d) => n + d.size, 0) <= bucketLimit);
   for (const q of data.questions.concat(data.exams.flatMap((e) => e.frozen))) {
     check(
       byCourse.has(q.course) &&

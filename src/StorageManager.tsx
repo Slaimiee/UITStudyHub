@@ -217,17 +217,22 @@ export function StorageManager({
           <h2>Dung lượng trên máy</h2>
           <span className="badge jade">0 USD/tháng</span>
         </div>
-        <Meter
-          label="Hồ sơ hiện tại"
-          value={used}
-          limit={bucketLimit}
-          format={formatBytes}
-        />
+        {import.meta.env.MODE === "desktop" ? (
+          <p>Tệp đang dùng · {formatBytes(used)}</p>
+        ) : (
+          <Meter
+            label="Hồ sơ hiện tại"
+            value={used}
+            limit={bucketLimit}
+            format={formatBytes}
+          />
+        )}
         <p className="sub">
           {files.length} tệp riêng biệt ·{" "}
-          {data.docs.filter((d) => !d.hash).length} liên kết ngoài. Giới hạn của
-          ứng dụng chỉ áp dụng cho tệp. Dung lượng trình duyệt thực tế có thể
-          thấp hơn.
+          {data.docs.filter((d) => !d.hash).length} liên kết ngoài.{" "}
+          {import.meta.env.MODE === "desktop"
+            ? "Dung lượng phụ thuộc ổ đĩa. Mỗi tệp tối đa 64 MiB."
+            : "Giới hạn của ứng dụng chỉ áp dụng cho tệp. Dung lượng trình duyệt thực tế có thể thấp hơn."}
         </p>
         {missing.length > 0 && (
           <p className="error" role="alert">
@@ -322,7 +327,7 @@ export function StorageManager({
         ))}
         <div role="status">{message}</div>
       </section>
-      <Forecast bytes={used} />
+      {import.meta.env.MODE !== "desktop" && <Forecast bytes={used} />}
     </div>
   );
 }

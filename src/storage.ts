@@ -1,4 +1,5 @@
 import { openDB } from "idb";
+import { desktopStore, loadDesktop } from "./desktopStore";
 import {
   checkOfflineScope,
   connect,
@@ -22,9 +23,11 @@ export interface Repository {
 }
 
 export function createRepository(name = offlineName()): Repository {
-  const storage = localProvider(name);
+  const desktop = import.meta.env?.MODE === "desktop" && name === legacyName;
+  const storage = desktop ? desktopStore : localProvider(name);
   return {
     async load() {
+      if (desktop) return loadDesktop();
       const db = await connect(name);
       try {
         const row = await db.get("workspace", "local");
@@ -51,6 +54,18 @@ export function createRepository(name = offlineName()): Repository {
 export async function readLegacyBackup(): Promise<Blob | null> {
   const name = offlineName();
   if (name === legacyName) throw Error("Hãy đăng nhập trước khi sao lưu.");
+  return backupIndexedDb(name);
+}
+
+export async function legacyDesktopPack(): Promise<Blob> {
+  if (import.meta.env?.MODE !== "desktop" || offlineName() !== legacyName)
+    throw Error("Chỉ chuyển được kho cũ trong ứng dụng trên máy.");
+  const backup = await backupIndexedDb(legacyName);
+  if (!backup) throw Error("Không tìm thấy kho cũ trên máy này.");
+  return backup;
+}
+
+async function backupIndexedDb(name: string): Promise<Blob | null> {
   let missing = false;
   const db = await openDB(legacyName, undefined, {
     upgrade(_db, oldVersion, _newVersion, tx) {

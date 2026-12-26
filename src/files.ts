@@ -1,4 +1,5 @@
 import { openDB } from "idb";
+import { desktopStore } from "./desktopStore";
 import {
   bucketLimit,
   fileLimit,
@@ -140,7 +141,8 @@ export function localProvider(name = offlineName()): StorageProvider {
     },
   };
 }
-export let local = localProvider();
+export let local =
+  import.meta.env?.MODE === "desktop" ? desktopStore : localProvider();
 export function offlineOwnerName(id: string) {
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))
     throw Error("Mã tài khoản không hợp lệ.");
@@ -224,7 +226,11 @@ export async function pack(
   return new Blob(parts, { type: "application/octet-stream" });
 }
 export async function unpack(file: Blob) {
-  if (file.size > bucketLimit + maxBytes + 4) throw Error("Bản sao quá lớn.");
+  if (
+    import.meta.env?.MODE !== "desktop" &&
+    file.size > bucketLimit + maxBytes + 4
+  )
+    throw Error("Bản sao quá lớn.");
   const length = new DataView(await file.slice(0, 4).arrayBuffer()).getUint32(
     0,
   );
