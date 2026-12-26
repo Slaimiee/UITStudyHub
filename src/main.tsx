@@ -65,9 +65,10 @@ const QuickFind = lazy(() =>
 const KnowledgePanel = lazy(() =>
   import("./KnowledgePanel").then((m) => ({ default: m.KnowledgePanel })),
 );
-const CloudPanel = lazy(() =>
-  import("./CloudPanel").then((m) => ({ default: m.CloudPanel })),
-);
+const desktop = import.meta.env.MODE === "desktop";
+const CloudPanel = desktop
+  ? null
+  : lazy(() => import("./CloudPanel").then((m) => ({ default: m.CloudPanel })));
 const Exams = lazy(() => import("./Exams").then((m) => ({ default: m.Exams })));
 const Reports = lazy(() =>
   import("./ReportPanel").then((m) => ({ default: m.Reports })),
@@ -161,14 +162,16 @@ function App({ session }: { session?: PrivateSession }) {
     importing,
   } = useLibrary();
   const returning =
-    session?.client.isRecovery() ||
-    /[?&](code|error)=/.test(location.search) ||
-    location.hash.startsWith("#error=");
+    !desktop &&
+    (session?.client.isRecovery() ||
+      /[?&](code|error)=/.test(location.search) ||
+      location.hash.startsWith("#error="));
   const [avatar, setAvatar] = useState<{ url: string; letter: string }>({
     url: "",
     letter: "",
   });
   const [accountOpened, openAccount] = useState(() => {
+    if (desktop) return false;
     if (session) return true;
     try {
       return (
@@ -578,13 +581,15 @@ function App({ session }: { session?: PrivateSession }) {
           <>
             <nav aria-label="Chính">
               {nav}
-              <button
-                className={page === "groups" ? "on" : ""}
-                onClick={() => go("groups")}
-              >
-                <Icon name="groups" />
-                Nhóm học tập
-              </button>
+              {!desktop && (
+                <button
+                  className={page === "groups" ? "on" : ""}
+                  onClick={() => go("groups")}
+                >
+                  <Icon name="groups" />
+                  Nhóm học tập
+                </button>
+              )}
               <button
                 className={page === "knowledge" ? "on" : ""}
                 onClick={() => go("knowledge")}
@@ -658,34 +663,38 @@ function App({ session }: { session?: PrivateSession }) {
             >
               <Icon name={night ? "sun" : "moon"} />
             </button>
-            <button
-              aria-label="Tài khoản"
-              title="Tài khoản"
-              aria-current={page === "account" ? "page" : undefined}
-              onClick={() => go("account")}
-            >
-              {avatar.url ? (
-                <img
-                  src={avatar.url}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  width="30"
-                  height="30"
-                  style={{ borderRadius: "50%" }}
-                  onError={() =>
-                    setAvatar((v) =>
-                      v.url === avatar.url ? { ...v, url: "" } : v,
-                    )
-                  }
-                />
-              ) : avatar.letter ? (
-                <span aria-hidden="true" className="avatarInitial">
-                  {avatar.letter}
-                </span>
-              ) : (
-                <Icon name="account" />
-              )}
-            </button>
+            {desktop ? (
+              <small className="sub">Trên máy</small>
+            ) : (
+              <button
+                aria-label="Tài khoản"
+                title="Tài khoản"
+                aria-current={page === "account" ? "page" : undefined}
+                onClick={() => go("account")}
+              >
+                {avatar.url ? (
+                  <img
+                    src={avatar.url}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    width="30"
+                    height="30"
+                    style={{ borderRadius: "50%" }}
+                    onError={() =>
+                      setAvatar((v) =>
+                        v.url === avatar.url ? { ...v, url: "" } : v,
+                      )
+                    }
+                  />
+                ) : avatar.letter ? (
+                  <span aria-hidden="true" className="avatarInitial">
+                    {avatar.letter}
+                  </span>
+                ) : (
+                  <Icon name="account" />
+                )}
+              </button>
+            )}
           </div>
         </header>
         <main id="workspace" tabIndex={-1} ref={main}>
@@ -700,9 +709,11 @@ function App({ session }: { session?: PrivateSession }) {
               exit={() => go("home")}
             />
           )}
-          <div hidden={page !== "backup"}>
-            <Health disabled={saving || importing || !!live || !!error} />
-          </div>
+          {!desktop && (
+            <div hidden={page !== "backup"}>
+              <Health disabled={saving || importing || !!live || !!error} />
+            </div>
+          )}
           {live && page !== "exams" && (
             <button
               className="outline"
@@ -961,7 +972,9 @@ function App({ session }: { session?: PrivateSession }) {
                   <h3>Thử với hai môn mẫu</h3>
                   <p className="sub">
                     Cơ sở dữ liệu và Hệ điều hành · 6 bài, 10 câu tự kiểm tra.
-                    Dữ liệu mẫu được lưu trên trình duyệt này.
+                    {desktop
+                      ? "Dữ liệu mẫu được lưu trên máy này."
+                      : "Dữ liệu mẫu được lưu trên trình duyệt này."}
                   </p>
                   <div>
                     <button
@@ -1500,7 +1513,7 @@ function App({ session }: { session?: PrivateSession }) {
               )}
             </div>
           )}
-          {accountOpened && (
+          {CloudPanel && accountOpened && (
             <Suspense
               fallback={
                 page === "account" ? (
@@ -1666,7 +1679,9 @@ function Arrows({
   );
 }
 const root = createRoot(document.getElementById("root")!);
-if (
+if (desktop) {
+  root.render(<App />);
+} else if (
   location.hostname === "uitstudyhub.onrender.com" ||
   import.meta.env.VITE_PRIVATE_MODE === "true"
 ) {

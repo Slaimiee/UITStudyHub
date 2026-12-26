@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 
 import { VitePWA } from "vite-plugin-pwa";
 import { loadRenderHeaders } from "./renderHeaders.ts";
-export default defineConfig({
+const web = defineConfig({
   plugins: [
     {
       name: "preview-render-headers",
@@ -57,3 +57,16 @@ export default defineConfig({
     }),
   ],
 });
+
+// The installed app serves its own assets. Keep web credentials, service
+// workers and Render preview middleware out of the local build.
+export default defineConfig(({ mode }) =>
+  mode === "desktop"
+    ? {
+        plugins: [react()],
+        envDir: false,
+        envPrefix: [],
+        build: { outDir: "dist-desktop" },
+      }
+    : web,
+);

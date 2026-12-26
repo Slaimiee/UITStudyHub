@@ -391,8 +391,11 @@ export function Backup({
         {data.notes.reduce((sum, n) => sum + n.cards.length, 0)} câu hỏi
       </p>
       <p className="sub">
-        Lưu trên trình duyệt này. Tệp sao lưu gồm cả môn lưu trữ và lịch sử ôn.
-        Tệp không mã hóa, hãy giữ riêng tư.
+        {import.meta.env.MODE === "desktop"
+          ? "Lưu trên máy này."
+          : "Lưu trên trình duyệt này."}{" "}
+        Tệp sao lưu gồm cả môn lưu trữ và lịch sử ôn. Tệp không mã hóa, hãy giữ
+        riêng tư.
       </p>
       <button className="primary" onClick={() => download(data)}>
         {data.docs.some((d) => d.hash)
