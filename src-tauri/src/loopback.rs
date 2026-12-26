@@ -4,12 +4,12 @@ use rand::{rngs::OsRng, TryRngCore};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
     io::{Read, Write},
     net::{Ipv4Addr, Shutdown, TcpListener, TcpStream},
     sync::{mpsc, Arc, Mutex},
     thread,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{Emitter, EventTarget, State, WebviewWindow};
 
@@ -29,12 +29,29 @@ fn nonce() -> Result<String> {
 #[derive(Default)]
 struct Active {
     stopped: bool,
+    errors: VecDeque<(u64, u16)>,
     socket: Option<TcpStream>,
     pending: Option<(String, mpsc::Sender<Reply>)>,
 }
 
-#[derive(Default)]
-struct Grant(Arc<Mutex<Active>>);
+const HISTORY_LIMIT: usize = 32;
+impl Active {
+    // Never retain HTTP headers, request IDs, arguments or response bodies.
+    fn record_error(&mut self, at: u64, code: u16) {
+        if let Some((last, previous)) = self.errors.back_mut() {
+            if *previous == code && at.saturating_sub(*last) < 15_000 {
+                *last = at;
+                return;
+            }
+        }
+        if self.errors.len() == HISTORY_LIMIT {
+            self.errors.pop_front();
+        }
+        self.errors.push_back((at, code));
+    }
+}
+
+struct Grant(Arc<Mutex<Active>>, thread::JoinHandle<()>);
 impl Drop for Grant {
     fn drop(&mut self) {
         if let Ok(mut a) = self.0.lock() {
@@ -55,6 +72,19 @@ impl Server {
     }
     fn stop(&self, id: &str) {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).remove(id);
+    }
+    fn health(&self, id: &str) -> Result<Value> {
+        let grants = self.0.lock().map_err(|_| UNAVAILABLE)?;
+        let Some(grant) = grants.get(id) else {
+            return Ok(json!({"listening": false, "errors": []}));
+        };
+        let active = grant.0.lock().map_err(|_| UNAVAILABLE)?;
+        let errors: Vec<_> = active
+            .errors
+            .iter()
+            .map(|(at, code)| json!({"at":at, "code":code}))
+            .collect();
+        Ok(json!({"listening": !active.stopped && !grant.1.is_finished(), "errors": errors}))
     }
     fn reply(&self, request: String, body: Value, status: u16) -> Result<()> {
         if status != 200 && !(400..=599).contains(&status) {
@@ -87,10 +117,10 @@ impl Server {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| UNAVAILABLE)?;
         let addr = listener.local_addr().map_err(|_| UNAVAILABLE)?;
         listener.set_nonblocking(true).map_err(|_| UNAVAILABLE)?;
-        let grant = Grant::default();
-        let active = grant.0.clone();
+        let state = Arc::new(Mutex::new(Active::default()));
+        let active = Arc::clone(&state);
         let name = id.clone();
-        thread::Builder::new()
+        let listener_thread = thread::Builder::new()
             .name("study-agent".into())
             .spawn(move || {
                 let host = addr.to_string();
@@ -158,6 +188,16 @@ impl Server {
                         if a.stopped {
                             break;
                         }
+                        let code = match &result {
+                            Ok((code, _)) | Err(code) => *code,
+                        };
+                        if code >= 400 {
+                            let at = SystemTime::now()
+                                .duration_since(UNIX_EPOCH)
+                                .unwrap_or_default()
+                                .as_millis() as u64;
+                            a.record_error(at, code);
+                        }
                     }
                     let (code, value) =
                         result.unwrap_or_else(|code| (code, json!({"error":"Request refused"})));
@@ -168,7 +208,7 @@ impl Server {
                 }
             })
             .map_err(|_| UNAVAILABLE)?;
-        grants.insert(id, grant);
+        grants.insert(id, Grant(state, listener_thread));
         Ok(json!({"port":addr.port(),"token":token}))
     }
 }
@@ -294,6 +334,13 @@ pub fn agent_start(window: WebviewWindow, state: State<'_, Server>, id: String) 
     })
 }
 #[tauri::command]
+pub fn agent_health(window: WebviewWindow, state: State<'_, Server>, id: String) -> Result<Value> {
+    if window.label() != "main" {
+        return Err(UNAVAILABLE.into());
+    }
+    state.health(&id)
+}
+#[tauri::command]
 pub fn agent_stop(state: State<'_, Server>, id: String) {
     state.stop(&id)
 }
@@ -352,6 +399,59 @@ mod tests {
         assert!(response.starts_with("HTTP/1.1 200"));
         assert!(response.ends_with(r#"{"tools":[]}"#));
         assert!(s.reply(req, Value::Null, 200).is_err());
+    }
+
+    #[test]
+    fn history_is_bounded_and_coalesces_consecutive_errors() {
+        let mut a = Active::default();
+        a.record_error(1000, 408);
+        a.record_error(2000, 408);
+        assert_eq!(a.errors.len(), 1);
+        assert_eq!(a.errors.back(), Some(&(2000, 408)));
+        a.record_error(17000, 408);
+        assert_eq!(a.errors.len(), 2);
+        for i in 0..HISTORY_LIMIT {
+            a.record_error(18000 + i as u64, if i % 2 == 0 { 429 } else { 504 });
+        }
+        assert_eq!(a.errors.len(), HISTORY_LIMIT);
+        assert_eq!(a.errors.front(), Some(&(18000, 429)));
+    }
+
+    #[test]
+    fn health_is_redacted_and_isolated_per_grant() {
+        let s = Server::default();
+        let (tx, rx) = mpsc::channel();
+        let c = s.start("one".into(), move |e| tx.send(e).is_ok()).unwrap();
+        let other = s.start("two".into(), |_| false).unwrap();
+        let mut invalid = c.clone();
+        invalid["token"] = json!("wrong");
+        assert!(post(invalid, "").starts_with("HTTP/1.1 401"));
+        assert!(post(other, "").starts_with("HTTP/1.1 503"));
+        let call = thread::spawn(move || post(c, ""));
+        let event = rx.recv_timeout(Duration::from_secs(3)).unwrap();
+        s.reply(
+            event["request"].as_str().unwrap().into(),
+            json!({"private":"hidden"}),
+            409,
+        )
+        .unwrap();
+        assert!(call.join().unwrap().starts_with("HTTP/1.1 409"));
+        let health = s.health("one").unwrap();
+        let errors = health["errors"].as_array().unwrap();
+        assert_eq!(errors.len(), 2);
+        assert_eq!(errors[0]["code"], 401);
+        assert_eq!(errors[1]["code"], 409);
+        for error in errors {
+            assert_eq!(error.as_object().unwrap().len(), 2);
+            assert!(error["at"].as_u64().unwrap() > 1_000_000_000_000);
+        }
+        assert_eq!(health["listening"], true);
+        s.stop("one");
+        assert_eq!(
+            s.health("one").unwrap(),
+            json!({"listening":false, "errors":[]})
+        );
+        assert_eq!(s.health("two").unwrap()["errors"][0]["code"], 503);
     }
 
     #[test]

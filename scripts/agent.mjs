@@ -11,7 +11,30 @@ import {
 const maxBytes = 96 * 1024 * 1024;
 const { UITSTUDY_PORT: port, UITSTUDY_TOKEN: token } = process.env;
 class SafeError extends Error {}
-class DesktopBusy extends SafeError {}
+class DesktopFailure extends SafeError {
+  constructor(status) {
+    super(
+      "Desktop từ chối yêu cầu (HTTP " +
+        status +
+        "). Kiểm tra quyền và lịch sử trước khi gửi lại.",
+    );
+    this.status = status;
+  }
+}
+function temporary(error) {
+  if (error instanceof DesktopFailure)
+    return [408, 409, 429].includes(error.status) || error.status >= 500;
+  return [
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "ETIMEDOUT",
+    "EPIPE",
+    "EHOSTUNREACH",
+    "ENETUNREACH",
+    "ABORT_ERR",
+    "ERR_STREAM_PREMATURE_CLOSE",
+  ].includes(error?.code);
+}
 const message = (e) =>
   e instanceof SafeError
     ? e.message
@@ -54,12 +77,7 @@ async function post(path, data, signal) {
   });
   if (response.statusCode !== 200) {
     response.destroy();
-    const Failure = response.statusCode === 409 ? DesktopBusy : SafeError;
-    throw new Failure(
-      "Desktop từ chối yêu cầu (HTTP " +
-        response.statusCode +
-        "). Kiểm tra quyền và lịch sử trước khi gửi lại.",
-    );
+    throw new DesktopFailure(response.statusCode);
   }
   const result = await limited(response);
   if (JSON.stringify(result).includes(token))
@@ -102,11 +120,26 @@ async function main() {
   }
   const server = new Server(
     { name: "uitstudyhub", version: "0.19.0" },
-    { capabilities: { tools: {} } },
+    { capabilities: { tools: { listChanged: true } } },
   );
   // A client may cache its tool list. Register even if it never asks for tools.
   const lifetime = new AbortController();
-  let timer, probe;
+  let timer, probe, denied;
+  let retries = 0;
+  let lastMessage = "";
+  function diagnostic(text) {
+    if (lastMessage !== text && !lifetime.signal.aborted) {
+      process.stderr.write("[UITStudyHub] " + text + "\n");
+      lastMessage = text;
+    }
+  }
+  function revoke(error) {
+    denied = error;
+    diagnostic(
+      "Khóa bị từ chối. Kiểm tra phiên Agent và cập nhật cấu hình MCP.",
+    );
+    stop();
+  }
   function stop() {
     clearTimeout(timer);
     lifetime.abort();
@@ -118,17 +151,39 @@ async function main() {
     timer.unref();
   }
   function check() {
+    if (denied) return Promise.reject(denied);
     if (probe) return probe;
     clearTimeout(timer);
     // Heartbeats and tools/list share a single request and one renewal timer.
     probe = list(AbortSignal.any([lifetime.signal, AbortSignal.timeout(10000)]))
       .then((result) => {
+        if (lifetime.signal.aborted)
+          throw denied || new SafeError("Phiên đã đóng.");
+        if (retries) {
+          retries = 0;
+          diagnostic("Đã kết nối lại.");
+          void server.sendToolListChanged().catch(() => {});
+        }
         schedule(12000);
         return result;
       })
       .catch((error) => {
-        // Only retry an authenticated, temporarily busy Desktop.
-        if (error instanceof DesktopBusy) schedule(3000);
+        if (lifetime.signal.aborted) throw error;
+        if (temporary(error)) {
+          const delay = Math.min(30000, 2000 * 2 ** Math.min(retries++, 4));
+          const reason =
+            error instanceof DesktopFailure
+              ? "HTTP " + error.status
+              : "mất kết nối";
+          diagnostic("Desktop tạm ngắt (" + reason + "). Đang tự kết nối lại.");
+          schedule(delay);
+          return { tools: [] };
+        }
+        if ([401, 403].includes(error.status)) revoke(error);
+        else
+          diagnostic(
+            "Desktop phản hồi không hợp lệ. Kiểm tra cổng và cấu hình MCP.",
+          );
         throw error;
       })
       .finally(() => {
@@ -148,9 +203,19 @@ async function main() {
   });
   server.setRequestHandler(CallToolRequestSchema, async ({ params }, extra) => {
     try {
-      const result = await call(params, extra.signal);
+      if (denied) throw denied;
+      const result = await call(
+        params,
+        AbortSignal.any([extra.signal, lifetime.signal]),
+      );
       return { content: [{ type: "text", text: JSON.stringify(result) }] };
     } catch (e) {
+      // A forbidden action does not imply that all access was revoked.
+      // Recheck the tool list only. Retrying a write could duplicate changes.
+      if (!lifetime.signal.aborted && !extra.signal.aborted) {
+        if (e.status === 401) revoke(e);
+        else if (temporary(e) || e.status === 403) schedule(250);
+      }
       return { isError: true, content: [{ type: "text", text: message(e) }] };
     }
   });

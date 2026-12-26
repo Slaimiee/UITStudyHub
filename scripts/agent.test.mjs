@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
+import { ToolListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 const { test } = process.env.VITEST
@@ -32,6 +33,7 @@ async function withDesktop(fn) {
       req.headers.authorization === "Bearer " + token,
       JSON.parse(body),
     ]);
+    if (status === "disconnect") return req.socket.destroy();
     if (status === 302) res.setHeader("Location", "/unexpected");
     res.writeHead(status, { "content-type": "application/json" });
     res.end(
@@ -124,6 +126,53 @@ test("a client with cached tools registers, retries busy and stops after denial"
       await waitForRequests(2);
       await new Promise((resolve) => setTimeout(resolve, 13000));
       assert.equal(seen.length, 2);
+    } finally {
+      await client.close();
+    }
+  });
+}, 30000);
+test("SDK survives a dropped socket, announces recovered tools, and never retries a write", async () => {
+  await withDesktop(async ({ env, seen, setStatus }) => {
+    const client = new Client({ name: "recovery", version: "1" });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [script],
+      env,
+      stderr: "pipe",
+    });
+    let logs = "",
+      changes = 0;
+    transport.stderr.on("data", (buf) => (logs += buf));
+    client.setNotificationHandler(ToolListChangedNotificationSchema, () => {
+      changes++;
+    });
+    try {
+      setStatus("disconnect");
+      await client.connect(transport);
+      assert.equal(client.getServerCapabilities().tools.listChanged, true);
+      assert.deepEqual((await client.listTools()).tools, []);
+      setStatus(429);
+      assert.deepEqual((await client.listTools()).tools, []);
+      setStatus(503);
+      assert.deepEqual((await client.listTools()).tools, []);
+      setStatus(200);
+      for (let i = 0; i < 220 && !changes; i++)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      assert.equal(changes, 1);
+      assert.deepEqual((await client.listTools()).tools, [tool]);
+      setStatus("disconnect");
+      assert.equal((await client.callTool(params)).isError, true);
+      setStatus(200);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      assert.equal(seen.filter((row) => row[1] === "/call").length, 1);
+      assert.equal(seen.at(-1)[1], "/tools");
+      setStatus(401);
+      await assert.rejects(client.listTools(), /401/);
+      const count = seen.length;
+      assert.equal((await client.callTool(params)).isError, true);
+      assert.equal(seen.length, count);
+      assert.equal(logs.includes(token), false);
+      assert.match(logs, /Đã kết nối lại/);
     } finally {
       await client.close();
     }

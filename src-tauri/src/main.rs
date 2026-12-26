@@ -22,6 +22,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             loopback::agent_start,
+            loopback::agent_health,
             loopback::agent_stop,
             loopback::agent_stop_all,
             loopback::agent_reply,

@@ -1,3 +1,4 @@
+import { ConnectionHistory, useAgentHealth } from "./AgentHealth";
 import { AgentCredentials } from "./AgentCredentials";
 import {
   connectionState,
@@ -177,13 +178,26 @@ export default function AgentPanel(props: Props) {
       show(g);
       status("");
     } catch {
+      record("Không mở được phiên.");
       status("Không mở được phiên.");
     } finally {
       busy.current = false;
     }
   }
   const p = pending.current;
-  const state = connectionState(lastSeen, now);
+  const signal = connectionState(lastSeen, now);
+  const { health, record, check, entries, checked } = useAgentHealth(
+    session?.id,
+    signal,
+    session?.port,
+  );
+  const latestError = health?.errors.at(-1);
+  const state =
+    health?.listening === false
+      ? "Cổng đã đóng"
+      : health?.listening === null
+        ? "Không rõ trạng thái"
+        : signal;
   const badge = !session
     ? ""
     : p
@@ -208,11 +222,22 @@ export default function AgentPanel(props: Props) {
         Chuyển trang vẫn giữ nguyên cổng, khóa và quyền. Thu hồi quyền, đổi kho,
         tải lại hoặc đóng ứng dụng sẽ kết thúc phiên.
       </p>
-      <div role="status" className="stack">
-        <strong>Khóa Agent · {session ? "Đang hoạt động" : "Chưa mở"}</strong>
-        {session && (
-          <>
-            <span>MCP · {state}</span>
+      {session ? (
+        <>
+          <div className="stack">
+            <strong role="status">
+              Cổng {session.port} · {state}
+            </strong>
+            <span>
+              Khóa Agent ·{" "}
+              {health === null
+                ? "Đang kiểm tra"
+                : health.listening === true
+                  ? "Đang hoạt động"
+                  : health.listening === false
+                    ? "Cổng đã đóng"
+                    : "Chưa xác định"}
+            </span>
             {lastSeen !== null && (
               <small>
                 Tín hiệu gần nhất lúc{" "}
@@ -220,47 +245,74 @@ export default function AgentPanel(props: Props) {
               </small>
             )}
             {disabled && (
-              <small>
-                Tạm dừng xử lý yêu cầu. Quyền của phiên vẫn được giữ.
+              <small>Tạm dừng xử lý yêu cầu trong lúc kho bận.</small>
+            )}
+            {health?.listening === false ? (
+              <p>
+                Thu hồi phiên này rồi mở lại và cập nhật cổng, token trong cấu
+                hình cũ.
+              </p>
+            ) : health?.listening === null ? (
+              <p>Không đọc được trạng thái cổng. Hãy kiểm tra lại.</p>
+            ) : latestError?.code === 401 &&
+              latestError.at > (lastSeen ?? 0) ? (
+              <p role="alert">
+                Token bị từ chối. Sao chép token của phiên này vào cấu hình MCP
+                cũ rồi khởi động lại MCP.
+              </p>
+            ) : (
+              state !== "Đã kết nối" && (
+                <p>
+                  {lastSeen === null
+                    ? "Đang chờ máy khách MCP."
+                    : "Đã quá 45 giây không có tín hiệu."}{" "}
+                  Nếu tiến trình còn chạy, MCP sẽ tự thử lại khi kết nối gián
+                  đoạn. Nếu đã dừng, hãy mở lại MCP trong Codex. Không cần thêm
+                  máy chủ mới.
+                </p>
+              )
+            )}
+            <div className="actions">
+              <button
+                type="button"
+                className="outline"
+                onClick={() => void check(true)}
+              >
+                Kiểm tra cổng
+              </button>
+            </div>
+            {checked && (
+              <small role="status">
+                Đã kiểm tra cổng lúc{" "}
+                {new Date(checked).toLocaleTimeString("vi-VN")}. Thao tác này
+                không khởi động MCP.
               </small>
             )}
-          </>
-        )}
-      </div>
-      {session && (
-        <>
-          <h3>Tiến trình MCP đang hoạt động ({clients.length})</h3>
-          {!clients.length ? (
-            <p>
-              {lastSeen === null
-                ? "Chưa nhận được yêu cầu từ MCP."
-                : state === "Đã mất tín hiệu"
-                  ? "MCP đã từng kết nối. Khóa vẫn dùng được, hãy khởi động lại MCP trong Codex."
-                  : "Đã nhận yêu cầu nhưng chưa có mã tiến trình."}
-            </p>
-          ) : (
-            <ul aria-label="Tiến trình MCP của phiên này">
-              {clients.map((row) => (
-                <li key={row.pid}>
-                  {session.name} · PID {row.pid} · Lần cuối{" "}
-                  {new Date(row.seen).toLocaleTimeString("vi-VN")}
-                </li>
-              ))}
-            </ul>
-          )}
-          {clients.length > 1 && (
-            <strong role="alert">
-              Có nhiều tiến trình dùng chung phiên. Kiểm tra cấu hình trùng
-              trong Codex.
-            </strong>
-          )}
-          <small>
-            Nếu đã thêm uitstudyhub trong Codex, hãy sửa cổng và token rồi khởi
-            động lại MCP. Mỗi tiến trình sẽ biến mất sau 45 giây mất tín hiệu.
-            Thu hồi quyền sẽ ngắt cả phiên.
-          </small>
+            <details>
+              <summary>Chi tiết tiến trình ({clients.length})</summary>
+              {clients.length === 0 ? (
+                <p>Chưa nhận được mã tiến trình đang hoạt động.</p>
+              ) : (
+                <ul aria-label="Tiến trình MCP của phiên này">
+                  {clients.map((row) => (
+                    <li key={row.pid}>
+                      PID {row.pid} ·{" "}
+                      {new Date(row.seen).toLocaleTimeString("vi-VN")}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <small>
+                Nhiều cửa sổ có thể dùng chung cổng. Thu hồi sẽ ngắt toàn bộ
+                phiên.
+              </small>
+            </details>
+          </div>
         </>
+      ) : (
+        <strong>Khóa Agent · Chưa mở</strong>
       )}
+      <ConnectionHistory entries={entries} />
       {!session ? (
         <fieldset className="stack" disabled={disabled || !ready}>
           <legend>Quyền trong kho này</legend>
@@ -361,6 +413,7 @@ export default function AgentPanel(props: Props) {
             onClick={async () => {
               try {
                 await invoke("agent_stop_all");
+                record("Thu hồi quyền · Cổng " + session.port);
                 reset();
                 status("Đã thu hồi.");
               } catch {
@@ -419,7 +472,7 @@ export default function AgentPanel(props: Props) {
         </div>
       )}
       <details>
-        <summary>Nhật ký thay đổi ({logs.length})</summary>
+        <summary>Nhật ký thay đổi dữ liệu ({logs.length})</summary>
         <p>
           Chỉ hoàn tác khi đợt này là lần ghi cuối để giữ các chỉnh sửa mới hơn.
         </p>

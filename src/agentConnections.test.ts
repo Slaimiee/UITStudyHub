@@ -20,3 +20,9 @@ it("distinguishes waiting, live, lost and reconnected without rotating a grant",
   expect(connectionState(100, 45100)).toBe("Đã mất tín hiệu");
   expect(connectionState(47000, 47001)).toBe("Đã kết nối");
 });
+import { describeFailure } from "./agentConnections";
+it("separates rejected credentials, busy and ambiguous timeouts", () => {
+  expect(describeFailure(401)).toContain("Token");
+  expect(describeFailure(409)).toContain("Kho bận");
+  expect(describeFailure(504)).toContain("nhật ký");
+});

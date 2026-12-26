@@ -40,3 +40,10 @@ Chỉ tạo cấu hình uitstudyhub một lần. Khi mở phiên mới, dùng **
 Danh sách chỉ phản ánh các tiến trình stdio đã gửi tín hiệu trong phiên Desktop hiện tại. PID do tiến trình tự báo, chỉ để nhận diện. Sau khi khởi tạo, tiến trình tự báo kể cả khi đã lưu danh sách công cụ. Mỗi tiến trình báo lại sau 12 giây và bị ẩn sau khoảng 45 giây mất tín hiệu. Nhiều tiến trình có thể do mở nhiều cửa sổ. Kiểm tra danh sách máy chủ trong Codex trước khi xóa cấu hình trùng. **Thu hồi quyền** ngắt toàn bộ phiên dùng chung token.
 
 Khóa đang hoạt động nghĩa là Desktop đang giữ phiên cấp quyền. Chưa kết nối nghĩa là chưa có yêu cầu xác thực thành công. Khi mất tín hiệu, thời gian liên lạc cuối vẫn hiển thị và khóa còn dùng được. Một lần gọi thử từ máy khách khác cũng cập nhật trạng thái này. Chỉ thử trực tiếp trong Instant mới xác nhận được quyền của Instant.
+
+## Khôi phục kết nối
+
+- Mở **Dữ liệu → Agent Connect → Kiểm tra cổng** để kiểm tra bộ lắng nghe của phiên. Cổng mở và tiến trình MCP đang chạy là hai trạng thái độc lập. Mở chi tiết để xem PID theo cổng.
+- Khi tiến trình stdio còn chạy, lỗi tạm thời kích hoạt kiểm tra lại sau 2, 4, 8, 16 rồi tối đa 30 giây mỗi lần. Sau khi kết nối lại, máy chủ báo danh sách công cụ đã thay đổi. Cầu nối chỉ tự thử đọc danh sách công cụ, không gửi lại thao tác ghi.
+- Nếu Codex đã đóng tiến trình, khởi động lại máy chủ trong Codex. Khi bị từ chối xác thực, kiểm tra cổng và token trước khi khởi động lại. Không tạo thêm cấu hình trùng.
+- Nhật ký kết nối giữ tối đa 60 sự kiện tại Desktop trong lần chạy hiện tại. Lỗi chỉ phát sinh phía máy khách có thể không tới Desktop. Nhật ký thay đổi dữ liệu vẫn được lưu riêng trong kho.
