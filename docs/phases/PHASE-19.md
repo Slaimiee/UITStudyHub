@@ -14,6 +14,11 @@ Sau khi dựng bản phát triển, chạy [install-desktop.ps1](../../scripts/i
 
 Bản bổ sung tự kết nối lại đã qua 232 kiểm thử JavaScript và 12 kiểm thử Rust. Ba kiểm thử chuyển kho có điều kiện không chạy. Kiểm tra cổng trong ứng dụng không xác nhận Instant có quyền sử dụng công cụ.
 
+## Cấu hình MCP theo kho trên Windows
+
+- Mở lại Desktop sẽ tự bật cấu hình đã chọn cho từng kho. Không sao chép khóa giữa QA và kho cá nhân. Xem [hướng dẫn bật, tắt và đổi khóa](../AGENT.md).
+- Kiểm thử 232 bài JavaScript và 18 bài Rust đạt, 3 bài có điều kiện bỏ qua. Đã kiểm tra lưu bằng DPAPI, phục hồi cổng, từ chối cổng bận, dừng, bật, đổi khóa và thu hồi trên dữ liệu giả. Bản Windows đã tự mở cổng tại trang chủ sau khi khởi động lại QA. Đây chưa phải kết quả từ Instant.
+
 ## Chờ Owner thử Instant
 
 Mở shortcut **UITStudyHub - QA 19** trên Desktop hoặc [instant-qa.cmd](../../scripts/instant-qa.cmd) nếu chạy từ thư mục dự án. Đóng cửa sổ thử cũ trước khi mở lại. Kiểm tra đường dẫn trong Dữ liệu kết thúc bằng `qa2\Study Vault`. Nếu kho trống, tạo hai môn mẫu. Chỉ dùng tệp thử và không nhập kho cá nhân.

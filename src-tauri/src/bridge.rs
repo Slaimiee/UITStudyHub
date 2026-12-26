@@ -8,9 +8,9 @@ use std::{
 use tauri::{Manager, State};
 
 pub struct VaultState {
-    home: PathBuf,
-    pending: Option<PathBuf>,
-    root: PathBuf,
+    pub(crate) home: PathBuf,
+    pub(crate) pending: Option<PathBuf>,
+    pub(crate) root: PathBuf,
 }
 type Store<'a> = State<'a, Mutex<VaultState>>;
 

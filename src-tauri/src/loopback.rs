@@ -1,4 +1,4 @@
-//! One transient, localhost-only listener per grant. No credentials on disk.
+//! One localhost-only listener per grant. Saved credentials come from the vault owner.
 //! We accept only length-delimited JSON POSTs, one request per TCP connection.
 use rand::{rngs::OsRng, TryRngCore};
 use serde_json::{json, Value};
@@ -51,14 +51,22 @@ impl Active {
     }
 }
 
-struct Grant(Arc<Mutex<Active>>, thread::JoinHandle<()>);
+struct Grant(Arc<Mutex<Active>>, Option<thread::JoinHandle<()>>);
 impl Drop for Grant {
     fn drop(&mut self) {
-        if let Ok(mut a) = self.0.lock() {
+        {
+            let mut a = self.0.lock().unwrap_or_else(|e| e.into_inner());
             a.stopped = true;
             a.pending.take();
             if let Some(stream) = a.socket.take() {
                 let _ = stream.shutdown(Shutdown::Both);
+            }
+        }
+        // Release both locks before waiting. Dropping the pending sender wakes
+        // recv_timeout immediately, including when no webview reply will arrive.
+        if let Some(worker) = self.1.take() {
+            if worker.thread().id() != thread::current().id() {
+                let _ = worker.join();
             }
         }
     }
@@ -68,10 +76,12 @@ impl Drop for Grant {
 pub struct Server(Mutex<HashMap<String, Grant>>);
 impl Server {
     pub fn stop_all(&self) {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        let grants = std::mem::take(&mut *self.0.lock().unwrap_or_else(|e| e.into_inner()));
+        drop(grants);
     }
-    fn stop(&self, id: &str) {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).remove(id);
+    pub fn stop(&self, id: &str) {
+        let grant = self.0.lock().unwrap_or_else(|e| e.into_inner()).remove(id);
+        drop(grant);
     }
     fn health(&self, id: &str) -> Result<Value> {
         let grants = self.0.lock().map_err(|_| UNAVAILABLE)?;
@@ -84,7 +94,9 @@ impl Server {
             .iter()
             .map(|(at, code)| json!({"at":at, "code":code}))
             .collect();
-        Ok(json!({"listening": !active.stopped && !grant.1.is_finished(), "errors": errors}))
+        Ok(
+            json!({"listening": !active.stopped && grant.1.as_ref().is_some_and(|worker| !worker.is_finished()), "errors": errors}),
+        )
     }
     fn reply(&self, request: String, body: Value, status: u16) -> Result<()> {
         if status != 200 && !(400..=599).contains(&status) {
@@ -100,9 +112,35 @@ impl Server {
         }
         Err(EXPIRED.into())
     }
+    pub fn open(
+        &self,
+        window: WebviewWindow,
+        id: String,
+        saved: Option<(u16, String)>,
+    ) -> Result<Value> {
+        if window.label() != "main" {
+            return Err(UNAVAILABLE.into());
+        }
+        self.start_with(id, saved, move |event| {
+            window
+                .emit_to(EventTarget::webview_window("main"), "agent-request", event)
+                .is_ok()
+        })
+    }
+
+    #[cfg(test)]
     fn start(
         &self,
         id: String,
+        dispatch: impl Fn(Value) -> bool + Send + 'static,
+    ) -> Result<Value> {
+        self.start_with(id, None, dispatch)
+    }
+
+    pub(crate) fn start_with(
+        &self,
+        id: String,
+        saved: Option<(u16, String)>,
         dispatch: impl Fn(Value) -> bool + Send + 'static,
     ) -> Result<Value> {
         if id.trim().is_empty() || id.len() > 180 {
@@ -112,9 +150,28 @@ impl Server {
         if grants.len() >= 8 && !grants.contains_key(&id) {
             return Err("Tối đa 8 kết nối Agent.".into());
         }
-        let token = nonce()?;
+        let (port, token) = match saved {
+            Some((port, token))
+                if port >= 1024
+                    && token.len() == 64
+                    && token
+                        .bytes()
+                        .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) =>
+            {
+                (port, token)
+            }
+            Some(_) => return Err("Cổng hoặc khóa Agent đã lưu không hợp lệ.".into()),
+            None => (0, nonce()?),
+        };
         let expected = Sha256::digest(format!("Bearer {token}").as_bytes());
-        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| UNAVAILABLE)?;
+        // Never move a saved token to an unrelated port.
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map_err(|error| {
+            if port != 0 && error.kind() == std::io::ErrorKind::AddrInUse {
+                "Cổng Agent đã được sử dụng. Hãy đóng phiên cũ rồi thử kết nối lại."
+            } else {
+                UNAVAILABLE
+            }
+        })?;
         let addr = listener.local_addr().map_err(|_| UNAVAILABLE)?;
         listener.set_nonblocking(true).map_err(|_| UNAVAILABLE)?;
         let state = Arc::new(Mutex::new(Active::default()));
@@ -208,7 +265,9 @@ impl Server {
                 }
             })
             .map_err(|_| UNAVAILABLE)?;
-        grants.insert(id, Grant(state, listener_thread));
+        let previous = grants.insert(id, Grant(state, Some(listener_thread)));
+        drop(grants);
+        drop(previous);
         Ok(json!({"port":addr.port(),"token":token}))
     }
 }
@@ -323,17 +382,6 @@ fn send(stream: &mut TcpStream, status: u16, body: Value) -> std::io::Result<()>
 }
 
 #[tauri::command]
-pub fn agent_start(window: WebviewWindow, state: State<'_, Server>, id: String) -> Result<Value> {
-    if window.label() != "main" {
-        return Err(UNAVAILABLE.into());
-    }
-    state.start(id, move |event| {
-        window
-            .emit_to(EventTarget::webview_window("main"), "agent-request", event)
-            .is_ok()
-    })
-}
-#[tauri::command]
 pub fn agent_health(window: WebviewWindow, state: State<'_, Server>, id: String) -> Result<Value> {
     if window.label() != "main" {
         return Err(UNAVAILABLE.into());
@@ -375,6 +423,57 @@ mod tests {
         let mut data = String::new();
         let _ = stream.read_to_string(&mut data);
         data
+    }
+
+    #[test]
+    fn saved_identity_survives_stop_with_pending_call_and_rejects_stale_reply() {
+        let s = Server::default();
+        let (tx, rx) = mpsc::channel();
+        let c = s.start("one".into(), move |e| tx.send(e).is_ok()).unwrap();
+        let port = c["port"].as_u64().unwrap() as u16;
+        let token = c["token"].as_str().unwrap().to_owned();
+        let before = c.clone();
+        let call = thread::spawn(move || post(before, ""));
+        let outstanding = rx.recv_timeout(Duration::from_secs(3)).unwrap();
+        s.stop_all();
+        let resumed = s
+            .start_with("another".into(), Some((port, token)), |_| false)
+            .unwrap();
+        assert!(call.join().unwrap().is_empty());
+        assert_eq!(resumed, c);
+        assert!(s
+            .reply(
+                outstanding["request"].as_str().unwrap().to_owned(),
+                Value::Null,
+                200
+            )
+            .is_err());
+        assert!(post(c.clone(), "").starts_with("HTTP/1.1 503"));
+        s.stop("another");
+        s.start_with("another".into(), Some((port, nonce().unwrap())), |_| false)
+            .unwrap();
+        assert!(post(c, "").starts_with("HTTP/1.1 401"));
+    }
+
+    #[test]
+    fn occupied_or_invalid_saved_identity_does_not_start_another_listener() {
+        let s = Server::default();
+        let occupied = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = occupied.local_addr().unwrap().port();
+        let token = nonce().unwrap();
+        assert!(s
+            .start_with("busy".into(), Some((port, token.clone())), |_| false)
+            .is_err());
+        drop(occupied);
+        for pair in [
+            (0, token.clone()),
+            (1023, token),
+            (port, "A".repeat(64)),
+            (port, "a".repeat(63)),
+        ] {
+            assert!(s.start_with("busy".into(), Some(pair), |_| false).is_err());
+        }
+        assert!(s.0.lock().unwrap().is_empty());
     }
 
     #[test]

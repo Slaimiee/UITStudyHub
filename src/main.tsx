@@ -1552,7 +1552,7 @@ function App({ session }: { session?: PrivateSession }) {
               />
             </Suspense>
           )}
-          {accountOpened && AgentPanel && (
+          {AgentPanel && (
             <Suspense fallback={null}>
               <AgentPanel
                 visible={page === "backup"}

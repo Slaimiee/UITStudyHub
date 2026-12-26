@@ -13,6 +13,19 @@ export function useAgentHealth(
   const [checked, setChecked] = useState<number | null>(null);
   const record = useCallback((text: string, at = Date.now()) => {
     setEntries((rows) => [...rows.slice(-59), { at, text }]);
+    void invoke("agent_profiles", {
+      action: "event",
+      id: "",
+      input: { at, text },
+    }).catch(() =>
+      setEntries((rows) => [
+        ...rows.slice(-59),
+        {
+          at: Date.now(),
+          text: "Không lưu được sự kiện vào nhật ký trên máy.",
+        },
+      ]),
+    );
   }, []);
   const check = useCallback(
     async (manual = false) => {
@@ -71,7 +84,14 @@ export function useAgentHealth(
       record("Cổng đã đóng. Thu hồi và mở lại phiên.");
     if (id && listening === null) record("Không kiểm tra được cổng trên máy.");
   }, [id, listening, record]);
-  return { health, check, record, entries, checked };
+  return {
+    health,
+    check,
+    record,
+    entries,
+    checked,
+    restoreHistory: setEntries,
+  };
 }
 
 export function ConnectionHistory({
@@ -83,15 +103,15 @@ export function ConnectionHistory({
     <details>
       <summary>Nhật ký kết nối ({entries.length})</summary>
       <small>
-        Giữ tối đa 60 sự kiện trong lần mở ứng dụng này. Không ghi token hay nội
-        dung bài học.
+        Giữ tối đa 60 sự kiện gần nhất của kho trên máy này. Không ghi token hay
+        nội dung bài học.
       </small>
       <ol>
         {[...entries]
           .sort((a, b) => b.at - a.at)
           .map(({ at, text }, i) => (
             <li key={i}>
-              {new Date(at).toLocaleTimeString("vi-VN")} · {text}
+              {new Date(at).toLocaleString("vi-VN")} · {text}
             </li>
           ))}
       </ol>

@@ -19,6 +19,23 @@ type Props = {
   save: (data: Library, files: Payload[], audit?: string) => Promise<void>;
 };
 type Session = Grant & { port: number; token: string };
+type Profile = Grant & { port: number };
+type View = {
+  profiles: Profile[];
+  enabled: string | null;
+  current?: Session;
+  events: { at: number; text: string }[];
+};
+function command(action: string, id = "", input: unknown = {}) {
+  return invoke<View>("agent_profiles", { action, id, input });
+}
+function available(data: Library, g: Grant) {
+  const c = data.courses.find((c) => c.id === g.course && !c.archived);
+  return (
+    !!c?.chapters.length &&
+    g.chapters.every((id) => c.chapters.some((h) => h.id === id))
+  );
+}
 type Log = { revision: number; at: number; label: string; undo: boolean };
 const options = [
   ["read", "Đọc bài và tệp"],
@@ -156,41 +173,113 @@ export default function AgentPanel(props: Props) {
       void invoke("agent_stop_all");
     };
   }, []);
-  async function start() {
-    if (!c || !name.trim() || active.current || busy.current) return;
-    busy.current = true;
-    try {
-      const id = crypto.randomUUID();
-      const conn = await invoke<{ port: number; token: string }>(
-        "agent_start",
-        { id },
-      );
-      const g = {
-        ...conn,
-        id,
-        course,
-        chapters: chapter ? [chapter] : [],
-        name: name.trim(),
-        permissions,
-        auto,
-      };
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [enabled, setEnabled] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [changing, setChanging] = useState(false);
+  const [attempt, refreshProfiles] = useState(0);
+  const [confirmAction, setConfirmAction] = useState<{
+    action: "rotate" | "revoke";
+    profile: Profile;
+  } | null>(null);
+  function apply(view: View) {
+    setProfiles(view.profiles);
+    setEnabled(view.enabled);
+    if (view.current) {
+      const g = view.current;
       active.current = g;
+      choose(g.course);
+      section(g.chapters[0] ?? "");
+      permit(g.permissions);
+      mode(g.auto);
+      label(g.name);
       show(g);
-      status("");
-    } catch {
-      record("Không mở được phiên.");
-      status("Không mở được phiên.");
+    }
+  }
+  async function update(
+    action: "start" | "pause" | "resume" | "rotate" | "revoke",
+    profile: Grant,
+  ) {
+    if (changing || busy.current) return;
+    busy.current = true;
+    setChanging(true);
+    setConfirmAction(null);
+    const affectsActive = active.current?.id === profile.id;
+    try {
+      const view = await command(
+        action,
+        profile.id,
+        action === "start" ? profile : {},
+      );
+      if (affectsActive) reset();
+      apply(view);
+      const message = {
+        start: "Đã lưu cấu hình và bật tự kết nối.",
+        pause: "Đã tắt. Cổng và khóa vẫn được lưu.",
+        resume: "Đã bật lại cổng. Máy khách MCP có thể kết nối.",
+        rotate: "Đã đổi khóa. Cập nhật cả cổng và token trong Codex.",
+        revoke: "Đã thu hồi và xóa cấu hình.",
+      }[action];
+      status(message);
+      if (action !== "start") record(message + " · " + profile.name);
+    } catch (e) {
+      if (affectsActive && (action === "resume" || action === "rotate")) {
+        await invoke("agent_stop_all").catch(() => {});
+        reset();
+      }
+      const message =
+        typeof e === "string" ? e : "Không cập nhật được cấu hình Agent.";
+      status(message);
+      record("Không thể cập nhật cấu hình MCP.");
     } finally {
       busy.current = false;
+      setChanging(false);
     }
+  }
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    setLoading(true);
+    void command("list")
+      .then(async (view) => {
+        if (!alive) return;
+        apply(view);
+        restoreHistory(view.events);
+        const g = view.profiles.find((x) => x.id === view.enabled);
+        if (g) {
+          if (available(current.current.data, g)) await update("resume", g);
+          else
+            status(
+              "Không tìm thấy phạm vi đã cấp trong kho này. Chưa khôi phục kết nối.",
+            );
+        }
+      })
+      .catch((e) => {
+        if (alive)
+          status(typeof e === "string" ? e : "Chưa đọc được cấu hình Agent.");
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [ready, attempt]);
+  function start() {
+    if (!c || !name.trim() || active.current || busy.current) return;
+    void update("start", {
+      id: crypto.randomUUID(),
+      course,
+      chapters: chapter ? [chapter] : [],
+      name: name.trim(),
+      permissions,
+      auto,
+    });
   }
   const p = pending.current;
   const signal = connectionState(lastSeen, now);
-  const { health, record, check, entries, checked } = useAgentHealth(
-    session?.id,
-    signal,
-    session?.port,
-  );
+  const { health, record, check, entries, checked, restoreHistory } =
+    useAgentHealth(session?.id, signal, session?.port);
   const latestError = health?.errors.at(-1);
   const state =
     health?.listening === false
@@ -198,17 +287,20 @@ export default function AgentPanel(props: Props) {
       : health?.listening === null
         ? "Không rõ trạng thái"
         : signal;
-  const badge = !session
-    ? ""
-    : p
-      ? "MCP · Chờ duyệt"
-      : disabled
-        ? "MCP · Tạm dừng"
-        : state === "Đã kết nối"
-          ? "MCP · Đã nối"
-          : lastSeen === null
-            ? "MCP · Chờ"
-            : "MCP · Ngắt";
+  const badge =
+    !session && enabled
+      ? "MCP · Cần kiểm tra"
+      : !session
+        ? ""
+        : p
+          ? "MCP · Chờ duyệt"
+          : disabled
+            ? "MCP · Tạm dừng"
+            : state === "Đã kết nối"
+              ? "MCP · Đã nối"
+              : lastSeen === null
+                ? "MCP · Chờ"
+                : "MCP · Ngắt";
   const { onBadge } = props;
   useEffect(() => {
     onBadge(badge);
@@ -219,8 +311,9 @@ export default function AgentPanel(props: Props) {
     <section className="tile stack" aria-label="Agent Connect">
       <h2>Agent Connect</h2>
       <p>
-        Chuyển trang vẫn giữ nguyên cổng, khóa và quyền. Thu hồi quyền, đổi kho,
-        tải lại hoặc đóng ứng dụng sẽ kết thúc phiên.
+        Mỗi kho bật một Agent. Cổng, khóa, quyền và nhật ký được mã hóa theo tài
+        khoản Windows. Khi mở lại kho, Agent đang bật sẽ tự khôi phục. Tắt Agent
+        để dừng kết nối mà vẫn giữ cấu hình.{" "}
       </p>
       {session ? (
         <>
@@ -313,8 +406,137 @@ export default function AgentPanel(props: Props) {
         <strong>Khóa Agent · Chưa mở</strong>
       )}
       <ConnectionHistory entries={entries} />
+      <p role="status">{message}</p>
+      {loading ? (
+        <p role="status">Đang kiểm tra cấu hình đã lưu…</p>
+      ) : (
+        <>
+          {profiles.length > 0 && <h3>Agent đã lưu ({profiles.length})</h3>}
+          {profiles.map((g) => {
+            const subject = data.courses.find(
+              (course) => course.id === g.course,
+            );
+            const selected = enabled === g.id;
+            const running = session?.id === g.id;
+            const valid = available(data, g);
+            return (
+              <div key={g.id} className="tile stack">
+                <strong>
+                  {g.name} · {subject?.code ?? "Môn không còn trong kho"} · Cổng{" "}
+                  {g.port}
+                </strong>
+                <small>
+                  {running
+                    ? "Đang bật"
+                    : selected
+                      ? "Chưa khôi phục"
+                      : "Đã tắt"}{" "}
+                  ·{" "}
+                  {g.chapters.length
+                    ? (subject?.chapters.find((h) => h.id === g.chapters[0])
+                        ?.name ?? "Thiếu chương")
+                    : "Toàn môn"}{" "}
+                  · {g.auto ? "Tự lưu nội dung mới" : "Duyệt trước"}
+                </small>
+                <small>
+                  {options
+                    .filter(([k]) => g.permissions.includes(k))
+                    .map(([, title]) => title)
+                    .join(" · ")}
+                </small>
+                {!valid && <p>Phạm vi đã lưu không còn khả dụng.</p>}
+                <div className="actions">
+                  {selected && (
+                    <button
+                      disabled={changing}
+                      className="outline"
+                      onClick={() => void update("pause", g)}
+                    >
+                      Tắt Agent
+                    </button>
+                  )}
+                  {(!enabled || selected) && valid && (
+                    <button
+                      disabled={changing || !!p || disabled}
+                      className="outline"
+                      onClick={() => void update("resume", g)}
+                    >
+                      {selected ? "Kết nối lại" : "Bật Agent"}
+                    </button>
+                  )}
+                  {(!enabled || selected) && valid && (
+                    <button
+                      disabled={changing || !!p || disabled}
+                      className="outline"
+                      onClick={() =>
+                        setConfirmAction({ action: "rotate", profile: g })
+                      }
+                    >
+                      Đổi khóa
+                    </button>
+                  )}
+                  <button
+                    disabled={changing}
+                    className="outline"
+                    onClick={() =>
+                      setConfirmAction({ action: "revoke", profile: g })
+                    }
+                  >
+                    Thu hồi quyền
+                  </button>
+                </div>
+                {confirmAction?.profile.id === g.id && (
+                  <div className="stack">
+                    <p>
+                      {confirmAction.action === "rotate"
+                        ? "Khóa cũ sẽ hết hiệu lực. Agent sẽ bật với thông tin mới. Cập nhật cổng và token trong Codex."
+                        : "Xóa cấu hình và khóa này khỏi máy? Các yêu cầu đang chờ của Agent này sẽ bị hủy."}
+                    </p>
+                    <div className="actions">
+                      <button
+                        className="outline"
+                        onClick={() => setConfirmAction(null)}
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        className="primary"
+                        onClick={() => void update(confirmAction.action, g)}
+                      >
+                        Xác nhận{" "}
+                        {confirmAction.action === "rotate"
+                          ? "đổi khóa"
+                          : "thu hồi"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {!session && !enabled && profiles.length > 0 && (
+            <p>Bật lại một Agent đã lưu hoặc tạo cấu hình khác bên dưới.</p>
+          )}
+          {!session && (
+            <button
+              className="outline"
+              onClick={() => {
+                status("");
+                refreshProfiles((n) => n + 1);
+              }}
+              disabled={changing}
+            >
+              Tải lại cấu hình
+            </button>
+          )}
+        </>
+      )}
+
       {!session ? (
-        <fieldset className="stack" disabled={disabled || !ready}>
+        <fieldset
+          className="stack"
+          disabled={disabled || !ready || changing || loading || !!enabled}
+        >
           <legend>Quyền trong kho này</legend>
           <label>
             Tên Agent
@@ -390,42 +612,13 @@ export default function AgentPanel(props: Props) {
         </fieldset>
       ) : (
         <>
-          <strong>
-            {session.name} · {c?.name} ·{" "}
-            {chapter
-              ? c?.chapters.find((h) => h.id === chapter)?.name
-              : "Toàn môn"}{" "}
-            · {auto ? "Tự động" : "Duyệt trước"}
-          </strong>
-          <p>
-            {options
-              .filter(([k]) => permissions.includes(k))
-              .map(([, v]) => v)
-              .join(" · ")}
-          </p>
           <AgentCredentials
-            key={session.id}
+            key={session.id + "-" + session.port}
             port={session.port}
             token={session.token}
-          />{" "}
-          <button
-            className="outline"
-            onClick={async () => {
-              try {
-                await invoke("agent_stop_all");
-                record("Thu hồi quyền · Cổng " + session.port);
-                reset();
-                status("Đã thu hồi.");
-              } catch {
-                status("Chưa thu hồi được. Hãy thử lại hoặc đóng ứng dụng.");
-              }
-            }}
-          >
-            Thu hồi quyền
-          </button>
+          />
         </>
       )}
-      <p role="status">{message}</p>
       {p && (
         <div className="stack">
           <h3>Xem trước thay đổi</h3>

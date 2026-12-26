@@ -1,10 +1,12 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod agent_store;
 mod bridge;
 mod loopback;
 mod objects;
 #[cfg(test)]
 mod portable;
+mod profiles;
 #[cfg(test)]
 mod transfer;
 mod vault;
@@ -40,6 +42,7 @@ fn main() {
         );
     }
     tauri::Builder::default()
+        .manage(profiles::Owner::default())
         .manage(loopback::Server::default())
         .on_page_load(|webview, _| {
             webview.state::<loopback::Server>().stop_all();
@@ -54,7 +57,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            loopback::agent_start,
+            profiles::agent_profiles,
             loopback::agent_health,
             loopback::agent_stop,
             loopback::agent_stop_all,
