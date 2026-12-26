@@ -10,6 +10,10 @@
 
 ## Chờ Owner thử Instant
 
+Trên Windows, sau khi dựng bản phát triển, mở [instant-qa.cmd](../../scripts/instant-qa.cmd). Kiểm tra đường dẫn trong Dữ liệu kết thúc bằng `qa2\Study Vault`. Nếu kho trống, tạo hai môn mẫu. Chỉ dùng tệp thử và không nhập kho cá nhân.
+
+Theo [hướng dẫn MCP của OpenAI](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), ứng dụng Desktop có mục **Settings → MCP servers → Add server**. Làm theo [cấu hình stdio](../AGENT.md), lưu và chọn **Restart** cho máy chủ. Kiểm tra bằng `/mcp` trong phiên định thử. ChatGPT web sử dụng công cụ MCP từ xa qua plugin. Nếu phiên không có máy chủ cục bộ, dừng và ghi nhận giới hạn này. Không công khai cổng trên máy hoặc gửi khóa vào chat.
+
 1. Dùng kho thử, bật quyền Quản lý tài liệu và Soạn bài và thẻ cho IT004. Tắt tự lưu. Kết nối theo hướng dẫn bên trên nếu ứng dụng khách hỗ trợ MCP cục bộ.
 2. Đính kèm [tệp thử](../../tests/fixtures/instant19.txt) vào phiên Instant và gửi yêu cầu sau.
 
