@@ -19,7 +19,7 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 | [15 · Hoàn thiện IT004](docs/phases/PHASE-15.md) | Đã nghiệm thu | Phòng thực hành SQL, chuyên đề lý thuyết, đề theo cấu trúc UIT, báo cáo năng lực |
 | [16 · Tái sử dụng](docs/phases/PHASE-16.md) | Đã nghiệm thu | Tách mẫu và công cụ từng môn, triển khai lần lượt IT001, IT002, IT003, IT007 rồi các môn tiếp theo |
 | [17 · Nền tảng Desktop](docs/phases/PHASE-17.md) | Đã nghiệm thu | Chạy giao diện hiện có trên Windows, giữ bản web độc lập |
-| [18 · Study Vault](docs/phases/PHASE-18.md) | Đã thử hai hồ sơ cùng máy | SQLite, tìm kiếm, chuyển kho, kiểm tra khôi phục |
+| [18 · Study Vault](docs/phases/PHASE-18.md) | Đã nghiệm thu | SQLite, tìm kiếm, chuyển kho và khôi phục trên Windows độc lập |
 | 19 · Agent Connect | Sau 18 | MCP, quyền theo kho, nhập từ chat và hoàn tác |
 | 20 · Tiện ích | Sau 19 | SDK, môi trường cách ly, vòng đời và phục hồi |
 | 21 · Agent tạo tiện ích | Sau 20 | Lịch tuần, khối bài học và mô phỏng IT007 |
