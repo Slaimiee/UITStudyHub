@@ -4,6 +4,8 @@ mod bridge;
 mod objects;
 #[cfg(test)]
 mod portable;
+#[cfg(test)]
+mod transfer;
 mod vault;
 use tauri::Manager;
 
