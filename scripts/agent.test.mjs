@@ -264,3 +264,33 @@ test("CLI checks port and token and never follows a redirect", async () => {
     assert.equal(seen.length, 3);
   });
 }, 30000);
+
+test("QA tunnel rejects writes, files and arguments before Desktop, and only returns IT004 metadata", async () => {
+  await withDesktop(async ({ env, seen }) => {
+    const c = new Client({ name: "qa-tunnel", version: "1" });
+    const t = new StdioClientTransport({
+      command: process.execPath,
+      args: [fileURLToPath(new URL("tunnel-qa.mjs", import.meta.url))],
+      env: { ...env, UITSTUDY_QA19: "readonly" },
+      stderr: "pipe",
+    });
+    try {
+      await c.connect(t);
+      assert.deepEqual((await c.listTools()).tools, []);
+      for (const name of ["submit", "read_file", "study", "contents"]) {
+        const response = await c.callTool({
+          name,
+          arguments: name === "contents" ? { id: "invalid" } : {},
+        });
+        assert.equal(response.isError, true);
+      }
+      assert.ok(seen.every((row) => row[1] === "/tools"));
+      assert.equal(
+        (await c.callTool({ name: "outline", arguments: {} })).isError,
+        true,
+      );
+    } finally {
+      await c.close();
+    }
+  });
+});

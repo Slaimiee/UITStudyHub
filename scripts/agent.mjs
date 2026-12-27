@@ -18,6 +18,7 @@ const connectionTool = {
   annotations: { readOnlyHint: true },
 };
 
+const qaTunnel = process.argv[2] === "--qa-tunnel";
 const maxBytes = 96 * 1024 * 1024;
 const { UITSTUDY_PORT: port, UITSTUDY_TOKEN: token } = process.env;
 class SafeError extends Error {}
@@ -115,8 +116,26 @@ async function post(path, data, signal) {
 }
 async function list(signal) {
   const { tools } = ListToolsResultSchema.parse(
-    await post("/tools", process.argv[2] ? {} : { pid: process.pid }, signal),
+    await post(
+      "/tools",
+      process.argv[2] && !qaTunnel ? {} : { pid: process.pid },
+      signal,
+    ),
   );
+  if (qaTunnel) {
+    return {
+      tools: tools
+        .filter((t) => ["outline", "contents"].includes(t.name))
+        .map((t) => ({
+          ...t,
+          description:
+            t.name === "contents"
+              ? "QA IT004: chỉ đọc tên bài và số tài liệu, câu hỏi"
+              : "QA IT004: chỉ đọc tên môn và chương",
+          annotations: { readOnlyHint: true, destructiveHint: false },
+        })),
+    };
+  }
   return { tools };
 }
 async function call(params, signal) {
@@ -124,7 +143,26 @@ async function call(params, signal) {
     method: "tools/call",
     params,
   }).params;
-  return post("/call", { name, arguments: args }, signal);
+  if (!qaTunnel) return post("/call", { name, arguments: args }, signal);
+  // Enforce the allowlist even when the caller skipped discovery.
+  if (!["outline", "contents"].includes(name) || Object.keys(args).length)
+    throw new SafeError("Tunnel QA chỉ hỗ trợ đọc danh mục.");
+  const scope = await post("/call", { name: "outline", arguments: {} }, signal);
+  if (scope.code !== "IT004" || !scope.permissions.includes("read"))
+    throw new SafeError("Sai phạm vi QA hoặc thiếu quyền đọc.");
+  if (name === "outline")
+    return {
+      code: scope.code,
+      name: scope.name,
+      chapters: scope.chapters.map((c) => c.name),
+      permissions: ["read"],
+    };
+  const data = await post("/call", { name, arguments: {} }, signal);
+  return {
+    lessons: data.notes.map((n) => n.title),
+    documentCount: data.docs.length,
+    questionCount: data.questions.length,
+  };
 }
 async function main() {
   if (
@@ -137,7 +175,7 @@ async function main() {
     );
   }
   const mode = process.argv[2];
-  if (mode) {
+  if (mode && !qaTunnel) {
     if (!["--tools", "--call"].includes(mode))
       throw new SafeError("Chỉ hỗ trợ --tools hoặc --call.");
     const result =
