@@ -1,0 +1,29 @@
+.hybrid fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.hybrid label {
+  overflow-wrap: anywhere;
+}
+.hybrid pre {
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hybrid input[type="checkbox"] {
+  width: auto;
+}
+.hybrid :is(input, select, progress, button) {
+  max-width: 100%;
+}
+.hybrid summary {
+  cursor: pointer;
+  padding: 0.6rem 0;
+}
+.hybrid {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

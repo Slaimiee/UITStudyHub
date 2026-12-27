@@ -1,3 +1,4 @@
+import { hybridFetch } from "./hybrid";
 import { bucketLimit, fileLimit, MiB } from "../src/resources";
 import { maxBytes, parseLibrary, type Library } from "../src/study";
 import { readState, saveState } from "./postgres";
@@ -23,6 +24,7 @@ interface Bucket {
 export interface Env {
   BUCKET: Bucket;
   SUPABASE_URL: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   ALLOWED_USER_ID: string;
   APP_ORIGIN: string;
@@ -128,8 +130,9 @@ async function upload(
   bucket: Bucket,
   prefix: string,
   hash: string,
+  folder = "",
 ) {
-  const key = prefix + hash;
+  const key = prefix + folder + hash;
   const raw = req.headers.get("content-length");
   const length = raw === null ? null : Number(raw);
   check(
@@ -200,6 +203,8 @@ async function upload(
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    if (new URL(req.url).pathname.startsWith("/hybrid/"))
+      return hybridFetch(req, env, { authenticate, bounded, inventory, upload });
     const headers = new Headers({
       "Cache-Control": "private, no-store",
       Vary: "Origin",

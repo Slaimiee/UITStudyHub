@@ -71,6 +71,7 @@ const KnowledgePanel = lazy(() =>
 const desktop = import.meta.env.MODE === "desktop";
 const AgentPanel = desktop ? lazy(() => import("./AgentPanel")) : null;
 const VaultPanel = desktop ? lazy(() => import("./VaultPanel")) : null;
+const HybridPanel = lazy(() => import("./hybrid/HybridPanel"));
 const CloudPanel = desktop
   ? null
   : lazy(() => import("./CloudPanel").then((m) => ({ default: m.CloudPanel })));
@@ -1690,6 +1691,17 @@ function App({ session }: { session?: PrivateSession }) {
                 data={library}
                 save={transactAll}
                 disabled={saving || !!error || !!live}
+              />
+            </Suspense>
+          )}
+          {page === "backup" && ownerScope && !scope && (
+            <Suspense fallback={<p role="status">Đang mở sao lưu…</p>}>
+              <HybridPanel
+                data={library}
+                disabled={saving || !!error || !!live}
+                replace={transactAll}
+                session={session}
+                scope={ownerScope}
               />
             </Suspense>
           )}
