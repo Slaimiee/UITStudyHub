@@ -50,7 +50,8 @@ const describe = (a: Library) =>
     a.courses.length + " môn",
     a.notes.length + " bài",
     a.docs.length + " tài liệu",
-    a.questions.length + " câu hỏi",
+    a.notes.reduce((n, lesson) => n + lesson.cards.length, 0) + " thẻ ôn tập",
+    a.questions.length + " câu hỏi ngân hàng",
   ].join(" · ");
 
 export default function HybridPanel(props: Props) {

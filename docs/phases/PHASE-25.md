@@ -33,3 +33,4 @@ powershell.exe -NoProfile -File scripts/release25.ps1 -Mode Test -Previous priva
 Kiểm tra lại với hai tệp thực thi Windows thật 0.17.0 và 0.25.0 trên kho giả 12 tệp đã đạt các bước trên. ZIP cục bộ chỉ gồm bộ cài và gói cập nhật. Chưa ký Authenticode và chưa phát hành công khai.
 Kiểm tra bổ sung với transfer::verify_transfer trên bản sao kho thử Phase 18 tại đường dẫn mới. Đạt đọc SQLite, tệp đính kèm, lịch sử ôn, tìm kiếm, sửa bài và mở lại phiên bản 3 bằng mã lưu trữ hiện tại. Đây là kiểm thử lớp lưu trữ.
 Bản 0.25.1 đã thử nâng cấp từ 0.25.0, quay lui và kiểm tra toàn vẹn kho thử. ZIP cục bộ có SHA-256 073E6C45FFE6EE3DC7D974B1566F90B6FAE9B4C122F91E91F151ABBEDD69CA27.
+0.25.2 · Thử nâng cấp và quay lui với 0.25.1 thành công. Kiểm thử trình duyệt độc lập ở 1440 và 375 px, chuyển tệp .uitsecure sau 30 phút mô phỏng, giải mã và khôi phục hai môn, sáu bài và mười thẻ ôn tập. ZIP SHA-256 77701E798DA89E8021AA4D1C2B06C72B0A8FC38FE2E74DAAC5C2829C0D48589E.
