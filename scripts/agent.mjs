@@ -35,10 +35,29 @@ function temporary(error) {
     "ERR_STREAM_PREMATURE_CLOSE",
   ].includes(error?.code);
 }
-const message = (e) =>
-  e instanceof SafeError
-    ? e.message
-    : "Không kết nối được UITStudyHub. Kiểm tra Desktop và quyền Agent. Kiểm tra lịch sử trước khi gửi lại.";
+function message(e) {
+  if (e instanceof SafeError) return e.message;
+  const warning = " Kiểm tra lịch sử trước khi gửi lại thay đổi.";
+  if (e?.code === "ECONNREFUSED")
+    return (
+      "Desktop từ chối kết nối (ECONNREFUSED). Mở đúng kho, bật Agent và kiểm tra UITSTUDY_PORT." +
+      warning
+    );
+  if (
+    ["ETIMEDOUT", "EACCES", "EPERM", "EHOSTUNREACH", "ENETUNREACH"].includes(
+      e?.code,
+    )
+  )
+    return (
+      "Không truy cập được Desktop trên 127.0.0.1 (" +
+      e.code +
+      "). Kiểm tra cổng và quyền truy cập mạng cục bộ. Trong Codex, dùng công cụ MCP đã cấu hình thay vì chạy script trong terminal bị giới hạn mạng." +
+      warning
+    );
+  if (temporary(e))
+    return "Kết nối Desktop bị gián đoạn (" + e.code + ")." + warning;
+  return "Không nhận được phản hồi hợp lệ từ UITStudyHub Desktop." + warning;
+}
 
 async function limited(stream) {
   const chunks = [];
@@ -174,7 +193,7 @@ async function main() {
           const reason =
             error instanceof DesktopFailure
               ? "HTTP " + error.status
-              : "mất kết nối";
+              : error.code;
           diagnostic("Desktop tạm ngắt (" + reason + "). Đang tự kết nối lại.");
           schedule(delay);
           return { tools: [] };

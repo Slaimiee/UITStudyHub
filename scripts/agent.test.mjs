@@ -161,7 +161,13 @@ test("SDK survives a dropped socket, announces recovered tools, and never retrie
       assert.equal(changes, 1);
       assert.deepEqual((await client.listTools()).tools, [tool]);
       setStatus("disconnect");
-      assert.equal((await client.callTool(params)).isError, true);
+      const dropped = await client.callTool(params);
+      assert.equal(dropped.isError, true);
+      assert.match(
+        dropped.content[0].text,
+        /ECONNRESET|EPIPE|ERR_STREAM_PREMATURE_CLOSE/,
+      );
+      assert.equal(dropped.content[0].text.includes(token), false);
       setStatus(200);
       await new Promise((resolve) => setTimeout(resolve, 1000));
       assert.equal(seen.filter((row) => row[1] === "/call").length, 1);
