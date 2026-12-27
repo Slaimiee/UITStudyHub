@@ -116,6 +116,13 @@ test("hybrid Worker, private R2 quota and SQL CAS reject stale or revoked sessio
       B = client(jwtB, two);
     await expect(client(jwtOut, one).enroll("other")).rejects.toThrow();
     await expect(A.status()).rejects.toThrow();
+    const failInventory = () =>
+      vi
+        .spyOn(env.BUCKET, "list")
+        .mockRejectedValueOnce(new Error("inventory unavailable"));
+    failInventory();
+    await expect(A.enroll("A")).rejects.toThrow();
+    await expect(A.status()).rejects.toThrow();
     const state = await A.enroll("A");
     expect(state.devices).toHaveLength(1);
     expect((await B.enroll("B")).devices).toHaveLength(2);
@@ -127,6 +134,9 @@ test("hybrid Worker, private R2 quota and SQL CAS reject stale or revoked sessio
     expect(objects.has(owner + "/.upload-lock")).toBe(false);
     objects.set(owner + "/legacy", { size: 33 } as Blob);
     await A.write(hash, file);
+    failInventory();
+    await expect(A.publish(0, hash)).rejects.toThrow();
+    expect((await A.status()).revision).toBe(0);
     const saved = await A.publish(0, hash);
     expect(saved.used).toBe(33 + file.size);
     expect(saved.hybrid).toBe(file.size);
@@ -134,6 +144,9 @@ test("hybrid Worker, private R2 quota and SQL CAS reject stale or revoked sessio
     expect(saved.revision).toBe(1);
     await expect(B.publish(0, hash)).rejects.toThrow("Máy khác");
     expect(await (await B.read(hash)).text()).toBe("test ciphertext");
+    failInventory();
+    await expect(A.revoke(two)).rejects.toThrow();
+    expect((await B.status()).revision).toBe(1);
     await A.revoke(two);
     await expect(B.read(hash)).rejects.toThrow();
     await expect(B.status()).rejects.toThrow();

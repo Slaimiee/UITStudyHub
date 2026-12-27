@@ -23,3 +23,4 @@ Trạng thái đang kiểm thử. Mặc định mọi thay đổi chỉ lưu tr�
 `npx vitest run src/hybrid` kiểm tra mã sai, hỏng hoặc cắt tệp, khôi phục bằng mã dự phòng, gói tiện ích không tự cài, hai máy mô phỏng sửa ngoại tuyến, từ chối ghi đè bản mới, truyền phần thay đổi, giới hạn môn, quyền và dung lượng. Thử Worker qua PGlite với Auth và R2 giả lập.
 
 Còn cần thử Worker đã triển khai cùng hai thiết bị Windows độc lập trên kho thử, đối chiếu số byte R2, tải lại bằng mã khôi phục, kiểm tra thu hồi thiết bị và xác nhận hoạt động ngoại tuyến khi mất mạng. Chưa dùng dữ liệu Owner hay triển khai cloud trong bước này.
+Kiểm thử lỗi R2 khi thống kê dung lượng cho đăng ký thiết bị, gửi phiên bản và thu hồi quyền. Lỗi không làm thay đổi trạng thái máy chủ. Thử lại với cùng phiên bản vẫn thành công.

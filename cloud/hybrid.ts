@@ -169,9 +169,12 @@ export async function hybridFetch(
       if ((await rpc("authorize")).ok !== true) return fail(403);
       if (!(await env.BUCKET.head(prefix + args.digest))) return fail(422);
     }
-    const state = await rpc(path, args);
-    if (state.conflict) return fail(409);
-    if (state.owner !== user) return fail(403);
+    if (
+      (path === "revoke" || path === "status") &&
+      (await rpc("authorize")).ok !== true
+    )
+      return fail(403);
+    // Finish fallible R2 reads before committing a device or revision change.
     const inventory = await services.inventory(env.BUCKET, root);
     let used = 0,
       hybrid = 0;
@@ -179,6 +182,9 @@ export async function hybridFetch(
       used += size;
       if (key.startsWith(prefix)) hybrid += size;
     }
+    const state = await rpc(path, args);
+    if (state.conflict) return fail(409);
+    if (state.owner !== user) return fail(403);
     return json({ ...state, used, hybrid, limit: bucketLimit });
   } catch (e) {
     const status =
