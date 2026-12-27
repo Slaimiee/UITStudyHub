@@ -55,3 +55,10 @@ Khóa đang hoạt động nghĩa là Desktop đang giữ phiên cấp quyền. 
 - **Tắt Agent** dừng cấp quyền nhưng giữ cấu hình. **Bật Agent** và **Kết nối lại** dùng lại cổng và khóa. Nếu cổng bận, đóng tiến trình chiếm cổng rồi thử lại. Nếu môn hoặc chương đã biến mất, ứng dụng không mở rộng phạm vi quyền.
 - **Đổi khóa** bật Agent với thông tin mới và vô hiệu khóa cũ. **Thu hồi quyền** dừng và xóa cấu hình của Agent đó. Khi dùng máy chung, tắt hoặc thu hồi Agent trước khi rời máy.
 - Chỉ cửa sổ đầu tiên của mỗi hồ sơ Windows được quản lý kết nối. Đóng cửa sổ đó rồi chọn **Tải lại cấu hình** ở cửa sổ còn lại. Không mở thêm phiên khi máy khách đã có cấu hình phù hợp.
+
+## Khi Codex không thấy công cụ
+
+- Kiểm tra trong chính cuộc trò chuyện cần dùng. Yêu cầu gọi trực tiếp `outline` và `contents` từ MCP tích hợp, không chạy lệnh trong terminal. Một phiên Codex dự án đọc được dữ liệu chưa chứng minh phiên ChatGPT Work khác đã được cấp công cụ.
+- Nếu không có tên máy chủ, kiểm tra nơi đăng ký MCP và môi trường đang chọn. Khi chỉ cấu hình stdio cục bộ, dùng phiên Codex dự án trên máy Windows đã cấu hình. ChatGPT có luồng [thêm MCP riêng](https://developers.openai.com/api/docs/guides/custom-mcp-server). Đừng dán khóa vào chat hay mở cổng Desktop ra Internet.
+- Từ phiên bản cầu nối 0.19.1, nếu Desktop đang khởi động hoặc bận, cầu nối thử lại việc lấy danh sách trong thời gian ngắn. Nếu lỗi tạm thời vẫn còn, chỉ công bố `connection_status`. Gọi với `{}` để thử lại. Khi nhận `connected: true`, làm mới danh sách công cụ. Nếu ứng dụng khách vẫn giữ danh sách cũ, khởi động lại kết nối MCP đã có.
+- `ETIMEDOUT` cho biết phiên gọi không nhận được phản hồi đúng hạn. Đối chiếu cổng và kiểm tra bằng công cụ tích hợp. Terminal giới hạn mạng có thể không truy cập được ngay cả khi Desktop đang mở. HTTP 401 hoặc 403 khi lấy danh sách sẽ dừng kết nối. Không tự gửi lại lệnh ghi.

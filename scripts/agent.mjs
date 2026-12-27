@@ -8,6 +8,16 @@ import {
   ListToolsResultSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
+import { setTimeout as wait } from "node:timers/promises";
+
+const connectionTool = {
+  name: "connection_status",
+  description:
+    "Kiểm tra lại kết nối với UITStudyHub Desktop. Khi đã kết nối, tải lại danh sách công cụ MCP.",
+  inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true },
+};
+
 const maxBytes = 96 * 1024 * 1024;
 const { UITSTUDY_PORT: port, UITSTUDY_TOKEN: token } = process.env;
 class SafeError extends Error {}
@@ -138,13 +148,14 @@ async function main() {
     return;
   }
   const server = new Server(
-    { name: "uitstudyhub", version: "0.19.0" },
+    { name: "uitstudyhub", version: "0.19.1" },
     { capabilities: { tools: { listChanged: true } } },
   );
   // A client may cache its tool list. Register even if it never asks for tools.
   const lifetime = new AbortController();
   let timer, probe, denied;
-  let retries = 0;
+  let retries = 0,
+    lastFailure;
   let lastMessage = "";
   function diagnostic(text) {
     if (lastMessage !== text && !lifetime.signal.aborted) {
@@ -178,6 +189,7 @@ async function main() {
       .then((result) => {
         if (lifetime.signal.aborted)
           throw denied || new SafeError("Phiên đã đóng.");
+        lastFailure = undefined;
         if (retries) {
           retries = 0;
           diagnostic("Đã kết nối lại.");
@@ -196,7 +208,8 @@ async function main() {
               : error.code;
           diagnostic("Desktop tạm ngắt (" + reason + "). Đang tự kết nối lại.");
           schedule(delay);
-          return { tools: [] };
+          lastFailure = reason;
+          return { tools: [connectionTool] };
         }
         if ([401, 403].includes(error.status)) revoke(error);
         else
@@ -215,7 +228,16 @@ async function main() {
   process.stdin.once("end", stop);
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     try {
-      return await check();
+      // Give a starting/busy Desktop a short grace period before the client
+      // caches discovery. Never replay a call or keep stale permissions.
+      let result = await check();
+      for (const delay of [250, 600]) {
+        if (!["HTTP 409", "ECONNREFUSED", "ECONNRESET"].includes(lastFailure))
+          break;
+        await wait(delay, undefined, { signal: lifetime.signal });
+        result = await check();
+      }
+      return result;
     } catch (e) {
       throw new SafeError(message(e));
     }
@@ -223,6 +245,13 @@ async function main() {
   server.setRequestHandler(CallToolRequestSchema, async ({ params }, extra) => {
     try {
       if (denied) throw denied;
+      if (params.name === connectionTool.name) {
+        await check();
+        const status = lastFailure
+          ? { connected: false, reason: lastFailure }
+          : { connected: true, refreshTools: true };
+        return { content: [{ type: "text", text: JSON.stringify(status) }] };
+      }
       const result = await call(
         params,
         AbortSignal.any([extra.signal, lifetime.signal]),

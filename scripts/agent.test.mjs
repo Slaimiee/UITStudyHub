@@ -147,18 +147,38 @@ test("SDK survives a dropped socket, announces recovered tools, and never retrie
       changes++;
     });
     try {
-      setStatus("disconnect");
+      setStatus(503);
       await client.connect(transport);
       assert.equal(client.getServerCapabilities().tools.listChanged, true);
-      assert.deepEqual((await client.listTools()).tools, []);
+      const fallback = (await client.listTools()).tools;
+      assert.deepEqual(
+        fallback.map((t) => t.name),
+        ["connection_status"],
+      );
+      assert.equal(fallback[0].annotations.readOnlyHint, true);
       setStatus(429);
-      assert.deepEqual((await client.listTools()).tools, []);
-      setStatus(503);
-      assert.deepEqual((await client.listTools()).tools, []);
+      const offline = await client.callTool({
+        name: "connection_status",
+        arguments: {},
+      });
+      assert.deepEqual(JSON.parse(offline.content[0].text), {
+        connected: false,
+        reason: "HTTP 429",
+      });
+      assert.ok(seen.every((row) => row[1] === "/tools"));
+      assert.deepEqual((await client.listTools()).tools, fallback);
       setStatus(200);
       for (let i = 0; i < 220 && !changes; i++)
         await new Promise((resolve) => setTimeout(resolve, 50));
       assert.equal(changes, 1);
+      const online = await client.callTool({
+        name: "connection_status",
+        arguments: {},
+      });
+      assert.deepEqual(JSON.parse(online.content[0].text), {
+        connected: true,
+        refreshTools: true,
+      });
       assert.deepEqual((await client.listTools()).tools, [tool]);
       setStatus("disconnect");
       const dropped = await client.callTool(params);
@@ -184,6 +204,33 @@ test("SDK survives a dropped socket, announces recovered tools, and never retrie
     }
   });
 }, 30000);
+test("initial discovery waits for a busy Desktop without replaying calls", async () => {
+  await withDesktop(async ({ env, seen, setStatus }) => {
+    setStatus(409);
+    const client = new Client({ name: "startup", version: "1" });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [script],
+      env,
+      stderr: "pipe",
+    });
+    try {
+      await client.connect(transport);
+      const listing = client.listTools();
+      for (let i = 0; i < 50 && !seen.length; i++)
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(seen.length, 1);
+      setStatus(200);
+      assert.deepEqual((await listing).tools, [tool]);
+      assert.deepEqual(
+        seen.map((row) => row[1]),
+        ["/tools", "/tools"],
+      );
+    } finally {
+      await client.close();
+    }
+  });
+});
 async function cli(mode, env) {
   const child = spawn(process.execPath, [script, mode], {
     env: { ...process.env, ...env },
