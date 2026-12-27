@@ -3710,7 +3710,7 @@ dependencies = [
 
 [[package]]
 name = "uitstudyhub"
-version = "0.17.0"
+version = "0.25.0"
 dependencies = [
  "httparse",
  "rand",

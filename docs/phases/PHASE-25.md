@@ -1,0 +1,33 @@
+# Phase 25 · Phát hành Windows x64
+
+## Người học
+
+1. Đóng UITStudyHub và xuất bản sao kho trước khi chuyển phiên bản. Giữ kho ở thư mục riêng, bên ngoài thư mục cài ứng dụng. Windows cần có WebView2 Runtime và .NET Framework 4.8.
+2. Kiểm tra mã SHA-256 của ZIP từ nguồn phát hành tin cậy. Giải nén cả hai tệp vào cùng một thư mục. Mở `UITStudyHub-Setup.exe` để cài riêng cho tài khoản Windows hiện tại. Dùng lối tắt **UITStudyHub - Release** trên Desktop. Lối tắt thử nghiệm hiện có vẫn giữ nguyên.
+3. Để cập nhật, chép **UITStudyHub.uitupdate** của bản mới vào `%LOCALAPPDATA%\Programs\UITStudyHub-Release\Updates`. Lần mở tiếp theo từ lối tắt, trình khởi chạy tự xác minh chữ ký, chuẩn bị bản mới và chuyển phiên bản. Có thể dùng thư mục này khi ngoại tuyến. Nếu gói lỗi, xem `update-error.txt` trong thư mục cài đặt và thay gói. Chưa có kênh tải bản phát hành qua Internet.
+4. Để quay lui, đóng ứng dụng rồi mở `%LOCALAPPDATA%\Programs\UITStudyHub-Release\Rollback.lnk`. Sau đó mở lối tắt Desktop như thường lệ. Chạy Rollback thêm lần nữa để đổi lại. Sau khi quay lui, gói vừa bị bỏ qua sẽ không tự áp dụng lại. Chỉ bản cao hơn mốc đã nhận mới được tự cài.
+
+## Đóng gói
+
+Chạy từ thư mục gốc sau khi dựng bản phát hành. Phiên bản ba phần trong cấu hình Tauri phải trùng ProductVersion trên tệp exe.
+
+```powershell
+npm run desktop:ui
+cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+powershell.exe -NoProfile -File scripts/release25.ps1 -Mode Package
+```
+
+Đầu ra nằm trong `private/phase25/UITStudyHub-<phiên bản>-win-x64.zip`. Không thêm vào Git. Lần đóng gói đầu tiên sử dụng kho khóa CSP của tài khoản Windows để tạo khóa RSA 3072 bit không cho xuất. Cần giữ nguyên tài khoản và máy ký cho cả dòng phát hành. Nếu mất khóa, chuyển sang bản cài mới qua một nguồn phân phối tin cậy. Khóa riêng không đi vào gói. Cần xác thực độc lập bản cài đầu tiên vì bộ cài chưa có chữ ký Authenticode.
+
+Gói cập nhật mang chữ ký RSA/SHA-256 của toàn bộ tệp exe, gồm thông tin sản phẩm và phiên bản. Trình khởi chạy có khóa công khai cố định. Từng phiên bản có thư mục riêng, tệp trạng thái chứa phiên bản đang dùng, phiên bản trước và mốc cao nhất. Sau khi kiểm tra bản mới trên đĩa, trình khởi chạy thay tệp trạng thái nguyên tử. Nếu tệp exe bị hỏng, trình khởi chạy phục hồi từ bản có chữ ký hoặc quay về phiên bản trước còn hợp lệ. Bộ cập nhật không thay đổi kho, không chuyển đổi schema và không tự khôi phục dữ liệu đã được ứng dụng sửa. Mỗi thay đổi schema vẫn cần kiểm thử khả năng đọc bằng cả hai phiên bản.
+
+## Kiểm thử
+
+```powershell
+powershell.exe -NoProfile -File scripts/release25.ps1 -Mode Test
+# Nếu có hai bản thật và kho giả tạo từ Phase 18
+powershell.exe -NoProfile -File scripts/release25.ps1 -Mode Test -Previous private/phase25/baseline.exe -FixtureVault private/fixture18
+```
+
+Đã chạy trên Windows với hai tệp thực thi mô phỏng 0.17.0 và 0.25.0 cùng bản sao 12 tệp thử, gồm SQLite. Đạt cài mới, xác minh lối tắt, từ chối gói sai chữ ký, tự nâng cấp, sửa exe lỗi, quay lui, chặn cài lại bản cũ và tự phục hồi sau khi gói đã cài bị hỏng. Sau mỗi bước so sánh đường dẫn và SHA-256 của toàn bộ tệp thử. Bản kiểm tra dùng khóa tạm, thư mục tạm và bỏ qua thao tác mở cửa sổ ứng dụng. Kiểm tra này chưa chứng minh ứng dụng mới và cũ cùng đọc được một kho sau khi sửa dữ liệu bằng giao diện.
+Kiểm tra lại với hai tệp thực thi Windows thật 0.17.0 và 0.25.0 trên kho giả 12 tệp đã đạt các bước trên. ZIP cục bộ chỉ gồm bộ cài và gói cập nhật. Chưa ký Authenticode và chưa phát hành công khai.

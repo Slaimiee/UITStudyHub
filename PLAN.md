@@ -125,7 +125,7 @@ Ghi nhận ngày 23/12/2026. Theo dõi riêng các phần còn thiếu, giữ ng
 
 ## Định hướng đã chốt sau Phase 16 · Desktop, dữ liệu cá nhân và AI Agent
 
-**Đã thống nhất phạm vi, chưa triển khai Phase 17–25.** Desktop là sản phẩm chính. Người học có thể yêu cầu Agent quản lý học liệu hoặc tạo tiện ích riêng mà không cần nhà phát triển sửa lõi, đưa lên GitHub hay triển khai lại Render. Duy trì bản web hiện có để học trên điện thoại và máy khác. Giữ nguyên lịch sử nghiệm thu Phase 0–16 và danh sách khắc phục README.
+**Đã nghiệm thu 17–18. Các bước 19–25 đang được kiểm chứng theo [lộ trình](ROADMAP.md).** Desktop là sản phẩm chính. Người học có thể yêu cầu Agent quản lý học liệu hoặc tạo tiện ích riêng mà không cần nhà phát triển sửa lõi, đưa lên GitHub hay triển khai lại Render. Duy trì bản web hiện có để học trên điện thoại và máy khác. Giữ nguyên lịch sử nghiệm thu Phase 0–16 và danh sách khắc phục README.
 
 ### Ba chế độ sử dụng
 
@@ -176,7 +176,7 @@ Member, VIP và Owner đều có Desktop, kho Local, AI cục bộ, Agent và ti
 | 21 | Agent tạo tiện ích và khối học tương tác | Tạo lịch tuần và bài mô phỏng IT007 mà không sửa lõi |
 | 22 | Dashboard, widget và giao diện | Lưu, đổi và khôi phục bố cục riêng theo người dùng và môn |
 | 23 | Đồng bộ Hybrid và quản lý thiết bị | Thử hai máy sửa ngoại tuyến, xử lý xung đột, khôi phục bản mã hóa và kiểm tra dung lượng |
-| 24 | Kho chia sẻ tiện ích · để sau | Kiểm tra nguồn, phiên bản, quyền và khả năng gỡ tiện ích chia sẻ |
+| 24 | Kho chia sẻ tiện ích · trao đổi tệp riêng | Kiểm tra nguồn, phiên bản, quyền và khả năng gỡ tiện ích chia sẻ |
 | 25 | Đóng gói, tự cập nhật và phát hành | Thử cài mới, nâng cấp và quay lui trên Windows mà vẫn giữ kho học tập |
 
 Ưu tiên cao nhất cho Phase 17–21, tiếp theo là 22–23. Xác nhận lại thời điểm thực hiện Phase 24 khi ứng dụng ổn định. Nghiệm thu và ghi kết quả từng phase trước khi chuyển tiếp. Commit và push từng bước hoàn chỉnh, giữ học liệu riêng và bí mật ngoài Git, không phát sinh chi phí khi chưa được phép.
