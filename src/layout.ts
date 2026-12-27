@@ -1,0 +1,71 @@
+import { z } from "zod";
+const list = z.array(z.string().max(180)).max(512);
+export const design = z.object({
+  accent: z.enum(["blue", "jade", "violet", "clay"]),
+  font: z.enum(["default", "serif", "system"]),
+  single: z.boolean(),
+  profile: z.enum(["classic", "center", "private"]),
+  order: list,
+  hidden: list,
+  menu: list,
+  omit: list,
+});
+const book = z.object({
+  current: z.string(),
+  layouts: z
+    .array(z.object({ name: z.string().trim().min(1).max(50), design }))
+    .min(1)
+    .max(12),
+});
+export type Design = z.infer<typeof design>;
+export type Book = z.infer<typeof book>;
+export const original: Design = {
+  accent: "blue",
+  font: "default",
+  single: false,
+  profile: "classic",
+  order: [],
+  hidden: [],
+  menu: [],
+  omit: [],
+};
+export function prefKey(owner: string, course?: string) {
+  return "uit-layout-v1:" + JSON.stringify([owner, course ?? null]);
+}
+export function readBook(raw: string | null): Book {
+  try {
+    const b = book.parse(JSON.parse(raw || "null"));
+    if (
+      b.layouts.some((x) => x.name === b.current) &&
+      new Set(b.layouts.map((x) => x.name)).size === b.layouts.length
+    )
+      return b;
+  } catch {}
+  return {
+    current: "Mặc định",
+    layouts: [{ name: "Mặc định", design: original }],
+  };
+}
+export function sorted(ids: string[], order: string[]) {
+  const available = new Set(ids);
+  return [...new Set([...order.filter((id) => available.has(id)), ...ids])];
+}
+export function move(ids: string[], id: string, to: string) {
+  const i = ids.indexOf(id),
+    j = ids.indexOf(to);
+  if (i < 0 || j < 0 || i === j) return ids;
+  const next = [...ids];
+  next.splice(i, 1);
+  next.splice(j, 0, id);
+  return next;
+}
+export function chosen(b: Book) {
+  return b.layouts.find((x) => x.name === b.current)!.design;
+}
+export function storeBook(
+  storage: Pick<Storage, "setItem">,
+  key: string,
+  b: Book,
+) {
+  storage.setItem(key, JSON.stringify(book.parse(b)));
+}

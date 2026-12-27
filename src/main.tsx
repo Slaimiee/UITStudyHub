@@ -1,3 +1,4 @@
+import { LayoutEditor, Ordered, useDesign, useOwnerScope } from "./Personalize";
 import { Health } from "./Health";
 import {
   CourseDashboard,
@@ -198,6 +199,8 @@ function App({ session }: { session?: PrivateSession }) {
     id: "",
   });
   const [courseId, selectCourse] = useState("");
+  const ownerScope = useOwnerScope(desktop, session?.account.id);
+  const layout = useDesign(ownerScope, courseId || undefined);
   const [questionId, selectQuestion] = useState("");
   const [anchor, jump] = useState("");
   const [noteId, selectNote] = useState("");
@@ -223,6 +226,15 @@ function App({ session }: { session?: PrivateSession }) {
       return false;
     }
   });
+  useEffect(() => {
+    if (!ownerScope) return;
+    try {
+      setNight(
+        (localStorage.getItem("uit-theme:" + ownerScope) ??
+          localStorage.getItem("uit-theme")) === "night",
+      );
+    } catch {}
+  }, [ownerScope]);
   const [font, setFont] = useState(17);
   const [notice, setNotice] = useState("");
   const main = useRef<HTMLElement>(null);
@@ -457,8 +469,26 @@ function App({ session }: { session?: PrivateSession }) {
       </span>
     </button>
   );
+  const mainMenu = {
+    home: "Hôm nay",
+    notes: "Sổ tay",
+    review: "Ôn tập",
+    shelf: "Thư viện",
+    exams: "Đề thi",
+    backup: "Dữ liệu",
+  };
+  const widgetNames: Record<string, string> = scope
+    ? {
+        lead: "Học tiếp",
+        progress: "Tiến độ",
+        priority: "Ưu tiên ôn tập",
+        schedule: "Lịch thi",
+        docs: "Tài liệu gần đây",
+        lookup: "Tra cứu",
+      }
+    : { continue: "Học tiếp", review: "Sổ sai" };
   const nav = (
-    <>
+    <Ordered d={layout.d} ids={Object.keys(mainMenu)} menu>
       <button
         className={page === "home" ? "on" : ""}
         onClick={() => go("home")}
@@ -511,7 +541,7 @@ function App({ session }: { session?: PrivateSession }) {
         <Icon name="db" />
         Dữ liệu
       </button>
-    </>
+    </Ordered>
   );
   const back = (text: string, fn: () => void) => (
     <button onClick={fn}>
@@ -567,7 +597,7 @@ function App({ session }: { session?: PrivateSession }) {
   );
   return (
     <div
-      className={"hub " + (night ? "night" : "")}
+      className={"hub " + layout.style + (night ? " night" : "")}
       inert={importing}
       aria-busy={importing}
     >
@@ -578,6 +608,7 @@ function App({ session }: { session?: PrivateSession }) {
         {brand}
         {scope ? (
           <CourseMenu
+            design={layout.d}
             course={scope}
             all={allActive}
             page={page}
@@ -665,7 +696,11 @@ function App({ session }: { session?: PrivateSession }) {
               onClick={() => {
                 setNight(!night);
                 try {
-                  localStorage.setItem("uit-theme", night ? "day" : "night");
+                  if (ownerScope)
+                    localStorage.setItem(
+                      "uit-theme:" + ownerScope,
+                      night ? "day" : "night",
+                    );
                 } catch {}
               }}
             >
@@ -718,6 +753,7 @@ function App({ session }: { session?: PrivateSession }) {
         <main id="workspace" tabIndex={-1} ref={main}>
           {scope && (
             <CourseMenu
+              design={layout.d}
               mobile
               course={scope}
               all={allActive}
@@ -895,6 +931,29 @@ function App({ session }: { session?: PrivateSession }) {
               {notice}
             </p>
           )}
+          {ownerScope && ["home", "course", "account"].includes(page) && (
+            <div className="personalTools">
+              <button onClick={layout.open} aria-label="Tùy chỉnh bố cục">
+                <Icon name="layers" />{" "}
+                {layout.b.current === "Mặc định" ? "Bố cục" : layout.b.current}
+              </button>
+            </div>
+          )}
+          {layout.editing && (
+            <LayoutEditor
+              key={layout.key}
+              ui={layout}
+              widgets={widgetNames}
+              menu={
+                scope
+                  ? Object.fromEntries(
+                      destinations(scope).map(([id, name]) => [id, name]),
+                    )
+                  : mainMenu
+              }
+              course={scope?.code || scope?.name}
+            />
+          )}
           {page === "home" && (
             <>
               <div className="pageTitle">
@@ -929,56 +988,58 @@ function App({ session }: { session?: PrivateSession }) {
                 </button>
               </div>
               <div className="grid">
-                <section className="hero">
-                  <img className="art" src={art} alt="" />
-                  <span className="cap">
-                    {latestCourse
-                      ? latestCourse.code + " · " + latestCourse.term
-                      : "Sổ tay cá nhân"}
-                  </span>
-                  <h2>
-                    {latest?.title ??
-                      (active.length ? "Bài học đầu tiên" : "Bắt đầu học kỳ")}
-                  </h2>
-                  <small>
-                    {latestCourse?.name ??
-                      (active.length
-                        ? "Tạo bài và thêm câu tự kiểm tra."
-                        : "Tạo môn học hoặc thử với IT004 và IT007.")}
-                  </small>
-                  <button
-                    onClick={() => (latest ? openLesson(latest) : startNew())}
-                  >
-                    {latest
-                      ? "Học tiếp"
-                      : active.length
-                        ? "Viết bài đầu tiên"
-                        : "Tạo môn đầu tiên"}
-                    <Icon name="right" />
-                  </button>
-                </section>
-                <section className="tile stack review">
-                  <span className="badge amber">
-                    <Icon name="redo" /> Sổ sai
-                  </span>
-                  <div>
+                <Ordered d={layout.d} ids={["continue", "review"]}>
+                  <section className="hero">
+                    <img className="art" src={art} alt="" />
+                    <span className="cap">
+                      {latestCourse
+                        ? latestCourse.code + " · " + latestCourse.term
+                        : "Sổ tay cá nhân"}
+                    </span>
                     <h2>
-                      {wrong.length + paperErrors.length
-                        ? wrong.length + paperErrors.length + " câu cần ôn"
-                        : "Sổ sai đang trống"}
+                      {latest?.title ??
+                        (active.length ? "Bài học đầu tiên" : "Bắt đầu học kỳ")}
                     </h2>
                     <small>
-                      {wrong.length + paperErrors.length
-                        ? "Thử lại các câu chưa nhớ."
-                        : "Câu chưa nhớ sẽ xuất hiện ở đây."}
+                      {latestCourse?.name ??
+                        (active.length
+                          ? "Tạo bài và thêm câu tự kiểm tra."
+                          : "Tạo môn học hoặc thử với IT004 và IT007.")}
                     </small>
-                  </div>
-                  <button className="outline" onClick={() => go("wrong")}>
-                    {wrong.length + paperErrors.length
-                      ? "Ôn lại"
-                      : "Xem sổ sai"}
-                  </button>
-                </section>
+                    <button
+                      onClick={() => (latest ? openLesson(latest) : startNew())}
+                    >
+                      {latest
+                        ? "Học tiếp"
+                        : active.length
+                          ? "Viết bài đầu tiên"
+                          : "Tạo môn đầu tiên"}
+                      <Icon name="right" />
+                    </button>
+                  </section>
+                  <section className="tile stack review">
+                    <span className="badge amber">
+                      <Icon name="redo" /> Sổ sai
+                    </span>
+                    <div>
+                      <h2>
+                        {wrong.length + paperErrors.length
+                          ? wrong.length + paperErrors.length + " câu cần ôn"
+                          : "Sổ sai đang trống"}
+                      </h2>
+                      <small>
+                        {wrong.length + paperErrors.length
+                          ? "Thử lại các câu chưa nhớ."
+                          : "Câu chưa nhớ sẽ xuất hiện ở đây."}
+                      </small>
+                    </div>
+                    <button className="outline" onClick={() => go("wrong")}>
+                      {wrong.length + paperErrors.length
+                        ? "Ôn lại"
+                        : "Xem sổ sai"}
+                    </button>
+                  </section>
+                </Ordered>
               </div>
               <div className="pageTitle">
                 <h2>Môn học của bạn</h2>
@@ -1024,6 +1085,7 @@ function App({ session }: { session?: PrivateSession }) {
           )}
           {page === "course" && scope && (
             <CourseDashboard
+              design={layout.d}
               data={lib}
               course={scope}
               go={navigate}
