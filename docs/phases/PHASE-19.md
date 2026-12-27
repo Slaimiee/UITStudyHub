@@ -58,3 +58,14 @@ Một số phiên giữ nguyên danh sách công cụ lúc khởi tạo, kể c�
 Trường sources tùy chọn liệt kê tên tệp và mã tham chiếu. Chỉ sử dụng các tệp người dùng chủ động chọn. Gói không tự đọc đường dẫn. Tối đa 20 tệp nguồn, tổng 64 MiB mỗi đợt, tính cả nguồn trong 200 thao tác. Một bài trích nguồn thì tệp gắn vào bài đó. Nhiều bài dùng chung thì tệp ở cấp môn. Kiểm tra tên, định dạng và trùng nội dung không chứng minh nguồn chính xác. Cần đối chiếu trước khi duyệt.
 
 Máy khách MCP SDK mới gọi thành công outline và contents với Desktop QA thật, đọc IT004 gồm một chương và ba bài. Kiểm thử giao diện tests/agent-import.html bằng bộ mẫu ở 1440 và 375 px đã kiểm tra từ chối thiếu nguồn, hủy không lưu và xác nhận một lần với bộ lưu giả lập. Chờ Owner xác nhận Instant và hoàn tác thật.
+
+### Kiểm tra nhật ký trên Windows
+
+Chạy ở thư mục dự án với Node, Cargo và các phụ thuộc đã cài.
+
+```powershell
+$env:UIT_NATIVE_IMPORT_TEST = '1'
+try { npx --no-install vitest run tests/agent-vault.test.ts } finally { Remove-Item Env:UIT_NATIVE_IMPORT_TEST }
+```
+
+Đã thử bộ mẫu instant19 qua trình đọc .uitagent và desktopStore. Bài kiểm thử thu các lệnh tại ranh giới Tauri rồi chuyển đúng dữ liệu đó sang lớp lưu trữ Rust trong thư mục tạm. SQLite từ chối lưu khi thiếu tệp, không tạo nhật ký lỗi. Sau khi nhận tệp, kho ghi một đợt, mở lại đúng tệp, bài và hai thẻ, hoàn tác về dữ liệu cũ, từ chối ghi từ phiên bản cũ. Bản đã nhập vẫn có thể được phục hồi từ lịch sử. Bài này chạy riêng khi đặt biến trên, không tự thao tác cửa sổ Desktop hoặc Instant.

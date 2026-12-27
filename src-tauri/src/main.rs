@@ -2,6 +2,8 @@
 
 mod agent_store;
 mod bridge;
+#[cfg(test)]
+mod chat_import;
 mod loopback;
 mod objects;
 #[cfg(test)]
