@@ -1,3 +1,7 @@
+import { snapshot, saveCloudBackup, loadCloudBackup } from "./sync";
+import { recoveryCode } from "./encryption";
+import { withSamples } from "../samples";
+import { blank } from "../study";
 import { PGlite } from "@electric-sql/pglite";
 import { test, expect, vi } from "vitest";
 import migration from "../../supabase/migrations/20261227000100_hybrid.sql?raw";
@@ -137,10 +141,27 @@ test("hybrid Worker, private R2 quota and SQL CAS reject stale or revoked sessio
     failInventory();
     await expect(A.publish(0, hash)).rejects.toThrow();
     expect((await A.status()).revision).toBe(0);
-    const saved = await A.publish(0, hash);
-    expect(saved.used).toBe(33 + file.size);
-    expect(saved.hybrid).toBe(file.size);
-    expect(saved.history[0].digest).toBe(hash);
+    const startState = await A.status();
+    expect(startState.used).toBe(33 + file.size);
+    expect(startState.hybrid).toBe(file.size);
+    const code = recoveryCode();
+    const initial = await snapshot(
+      A,
+      startState,
+      "qa-password-for-worker",
+      code,
+    );
+    const sample = withSamples(blank);
+    const saved = await saveCloudBackup(A, initial, sample);
+    expect(saved.history[0].digest).toBe(saved.digest);
+    expect(saved.used).toBe(
+      Array.from(objects.values()).reduce((n, b) => n + b.size, 0),
+    );
+    expect(saved.hybrid).toBe(saved.used - 33);
+    const view = await snapshot(B, await B.status(), code);
+    const restored = await loadCloudBackup(B, view, view.catalog.backups[0].id);
+    expect(restored.data).toEqual(sample);
+    expect(restored.data.notes.flatMap((n) => n.cards)).toHaveLength(10);
     expect(saved.revision).toBe(1);
     await expect(B.publish(0, hash)).rejects.toThrow("Máy khác");
     expect(await (await B.read(hash)).text()).toBe("test ciphertext");
