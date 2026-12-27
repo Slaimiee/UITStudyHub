@@ -24,3 +24,4 @@ Trạng thái đang kiểm thử. Mặc định mọi thay đổi chỉ lưu tr�
 
 Còn cần thử Worker đã triển khai cùng hai thiết bị Windows độc lập trên kho thử, đối chiếu số byte R2, tải lại bằng mã khôi phục, kiểm tra thu hồi thiết bị và xác nhận hoạt động ngoại tuyến khi mất mạng. Chưa dùng dữ liệu Owner hay triển khai cloud trong bước này.
 Kiểm thử lỗi R2 khi thống kê dung lượng cho đăng ký thiết bị, gửi phiên bản và thu hồi quyền. Lỗi không làm thay đổi trạng thái máy chủ. Thử lại với cùng phiên bản vẫn thành công.
+Trong Dữ liệu → Sao lưu định kỳ trên máy, chọn 15, 30 hoặc 60 phút sau khi nhập mật khẩu riêng. Bản đầu tạo ngay. Khi sổ thay đổi, bản mới thay bản gần nhất trong IndexedDB của ứng dụng. Khóa chỉ tồn tại trong phiên. Tải lại hoặc đổi kho sẽ dừng lịch. Đã mô phỏng 30 phút và mở lại bản mã hóa sau khi thêm hai môn, sáu bài.

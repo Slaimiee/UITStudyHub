@@ -1,5 +1,6 @@
 import { useExtensions, ExtensionManager, ExtensionView } from "./extensions";
 import { examples, renderers } from "./extensions/examples";
+import { usePeriodic } from "./hybrid/periodic";
 import { LayoutEditor, Ordered, useDesign, useOwnerScope } from "./Personalize";
 import { Health } from "./Health";
 import {
@@ -351,6 +352,11 @@ function App({ session }: { session?: PrivateSession }) {
       openSource(id);
     },
   });
+  const periodic = usePeriodic(
+    ownerScope,
+    data,
+    saving || !!error || !!live || !!importing,
+  );
   if (!data)
     return (
       <div role="status" className="hub">
@@ -979,6 +985,11 @@ function App({ session }: { session?: PrivateSession }) {
               </button>
               <button onClick={() => void flush()}>Thử lưu lại</button>
             </div>
+          )}
+          {periodic.issue && (
+            <p role="alert" className="case alert">
+              {periodic.issue}
+            </p>
           )}
           {notice && (
             <p role="status" className="highlight alert">
@@ -1697,6 +1708,7 @@ function App({ session }: { session?: PrivateSession }) {
           {page === "backup" && ownerScope && !scope && (
             <Suspense fallback={<p role="status">Đang mở sao lưu…</p>}>
               <HybridPanel
+                periodic={periodic}
                 data={library}
                 disabled={saving || !!error || !!live}
                 replace={transactAll}

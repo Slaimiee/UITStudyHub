@@ -24,7 +24,9 @@ import {
 } from "./sync";
 import "./hybrid.css";
 
+import { latest, type Periodic } from "./periodic";
 type Props = {
+  periodic: Periodic;
   data: Library;
   disabled: boolean;
   replace: (data: Library, files: Payload[]) => Promise<void>;
@@ -56,7 +58,22 @@ export default function HybridPanel(props: Props) {
     <Panel key={props.scope + ":" + props.session?.account.id} {...props} />
   );
 }
-function Panel({ data, disabled, replace, session, scope }: Props) {
+function Panel({ data, disabled, replace, session, scope, periodic }: Props) {
+  const [copy, setCopy] = useState<Awaited<ReturnType<typeof latest>>>();
+  const [minutes, interval] = useState(30);
+  useEffect(() => {
+    let alive = true;
+    latest(scope)
+      .then((value) => {
+        if (alive) setCopy(value);
+      })
+      .catch(() => {
+        if (alive) notify("Không mở được kho sao lưu định kỳ.");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [scope, periodic.stamp]);
   const [busy, setBusy] = useState(false),
     [message, notify] = useState("");
   const [pass, setPass] = useState(""),
@@ -315,6 +332,69 @@ function Panel({ data, disabled, replace, session, scope }: Props) {
             }}
           />
         </label>
+        <details>
+          <summary>
+            Sao lưu định kỳ trên máy {periodic.minutes ? "· Đang bật" : ""}
+          </summary>
+          <p>
+            Lưu ngay toàn bộ môn và tệp, sau đó cập nhật khi sổ thay đổi. Máy
+            giữ một bản mã hóa trong bộ nhớ ứng dụng, không kèm tiện ích hay bố
+            cục. Lịch dừng khi đóng ứng dụng, tải lại hoặc đổi kho. Tải bản sao
+            ra ngoài trước khi xóa dữ liệu ứng dụng.
+          </p>
+          {copy && (
+            <button
+              className="outline"
+              onClick={() =>
+                saveFile(copy.body, "UITStudyHub-" + copy.at + ".uitsecure")
+              }
+            >
+              Tải bản ngày {new Date(copy.at).toLocaleString("vi-VN")}
+            </button>
+          )}
+          {periodic.minutes ? (
+            <button className="outline" onClick={periodic.stop}>
+              Dừng lịch {periodic.minutes} phút
+            </button>
+          ) : (
+            <>
+              <label>
+                Chu kỳ
+                <select
+                  value={minutes}
+                  onChange={(e) => interval(Number(e.target.value))}
+                >
+                  {[15, 30, 60].map((n) => (
+                    <option key={n} value={n}>
+                      {n} phút
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="outline"
+                disabled={pass.trim().length < 12}
+                onClick={() =>
+                  run(async () => {
+                    await periodic.start(
+                      pass,
+                      recovery || undefined,
+                      minutes,
+                      copy?.serial,
+                    );
+                    setPass("");
+                    setRecovery("");
+                    notify("Đã tạo bản sao và bật lịch trong phiên này.");
+                  })
+                }
+              >
+                {copy
+                  ? "Thay bản gần nhất và bật lịch"
+                  : "Sao lưu ngay và bật lịch"}
+              </button>
+            </>
+          )}
+        </details>
       </fieldset>
       {!endpoint ? (
         <p>Chưa cấu hình dịch vụ Hybrid.</p>

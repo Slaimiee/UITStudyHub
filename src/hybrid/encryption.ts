@@ -176,7 +176,9 @@ export async function unframe(blob: Blob) {
   };
 }
 export async function protect(pack: Blob, pass: string, recovery?: string) {
-  const { key, wraps } = await createKeys(pass, recovery);
+  return protectWithKeys(pack, await createKeys(pass, recovery));
+}
+export async function protectWithKeys(pack: Blob, { key, wraps }: Keys) {
   const compressed = await zip(pack);
   const header = {
     format: magic,
