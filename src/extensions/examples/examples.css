@@ -1,0 +1,346 @@
+.ex21 {
+  container-type: inline-size;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ex21 :where(label, div, section, fieldset) {
+  min-width: 0;
+}
+.ex21 .ex-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ex21 .ex-tools button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--blue);
+}
+.ex21 .ex-tools .ex-warning,
+.ex21 .ex-warning {
+  color: var(--rust);
+}
+.ex21 button:disabled {
+  cursor: not-allowed;
+}
+.ex21 select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--mut);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 9px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ex21 .ex-upcoming,
+.ex21 .ex-day ul {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 8px;
+}
+.ex21 .ex-upcoming time {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--blue);
+  padding-inline-end: 8px;
+}
+.ex21 .ex-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+.ex21 .ex-day {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 168px;
+  padding: 9px;
+  border-top: 3px solid var(--line);
+  background: var(--bg);
+  border-radius: 0 0 9px 9px;
+}
+.ex21 .ex-day[aria-current="date"] {
+  border-color: var(--blue);
+}
+.ex21 .ex-day h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 14px;
+}
+.ex21 .ex-day h3 time {
+  color: var(--mut);
+}
+.ex21 .ex-day[aria-current="date"] h3 time {
+  color: var(--blue);
+}
+.ex21 .ex-day .ex-add {
+  font-size: 14px;
+  color: var(--blue);
+  justify-content: flex-start;
+  padding-left: 4px;
+}
+.ex21 .ex-event {
+  display: grid;
+  gap: 5px;
+  border-left: 3px solid var(--blue);
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 9px;
+  font-size: 14px;
+}
+.ex21 .ex-event[data-kind="1"],
+.ex21 .ex-event[data-kind="3"] {
+  border-color: var(--rust);
+}
+.ex21 .ex-event[data-kind="2"] {
+  border-color: var(--green);
+}
+.ex21 .ex-event[data-done="true"] {
+  background: var(--mint);
+  color: var(--green);
+}
+.ex21 .ex-event[data-done="true"] b {
+  text-decoration: line-through;
+}
+.ex21 .ex-event .ex-tools {
+  gap: 0;
+  justify-content: space-between;
+}
+.ex21 .ex-event button {
+  padding: 3px;
+  min-width: 44px;
+  font-size: 14px;
+}
+.ex21 .ex-editor,
+.ex21 .ex-alert {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ex21 .ex-alert {
+  gap: 5px;
+  background: var(--sand);
+  color: var(--rust);
+}
+.ex21 .ex-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+}
+.ex21 .ex-scroll {
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  padding: 5px;
+}
+.ex21 .ex-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.ex21 .ex-scroll :is(td, th) {
+  border-bottom: 1px solid var(--line);
+  padding: 8px;
+}
+.ex21 .ex-scroll caption {
+  color: var(--mut);
+  padding-bottom: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.ex21 .ex-scroll td input {
+  min-width: 72px;
+  padding: 9px;
+}
+.ex21 input[type="range"] {
+  accent-color: var(--blue);
+  padding: 0;
+  min-height: 30px;
+}
+.ex21 .ex-gantt {
+  display: flex;
+  width: max-content;
+  gap: 3px;
+}
+.ex21 .ex-gantt button {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  font-weight: 400;
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+.ex21 .ex-gantt button[data-color="0"] {
+  background: var(--wash);
+  color: var(--blue);
+}
+.ex21 .ex-gantt button[data-color="1"] {
+  background: var(--mint);
+  color: var(--green);
+}
+.ex21 .ex-gantt button[data-color="2"] {
+  background: var(--sand);
+  color: var(--rust);
+}
+.ex21 .ex-gantt button[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 -3px 0 currentColor;
+}
+.ex21.ex-blocks > section {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 18px;
+}
+.ex21.ex-blocks > section:last-child {
+  border: none;
+}
+.ex21.ex-blocks pre {
+  margin: 0;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: 8px;
+  overflow: auto;
+}
+.ex21.ex-blocks summary {
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+  padding: 10px 0;
+}
+.ex21.ex-blocks :is(ol, ul) {
+  padding-left: 24px;
+  margin-block: 4px;
+}
+.ex21 .ex-map {
+  display: grid;
+  gap: 4px;
+}
+.ex21 .ex-map details {
+  margin-left: 16px;
+  border-left: 2px solid var(--line);
+  padding: 0 12px;
+}
+.ex21.ex-blocks .ex-flow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+}
+.ex21 .ex-flow li {
+  padding: 8px;
+  background: var(--wash);
+  color: var(--blue);
+  border-radius: 6px;
+}
+.ex21 .ex-flow li:not(:last-child):after {
+  content: " →";
+  font-weight: 700;
+}
+.ex21 .ex-timeline li {
+  padding: 6px 8px;
+  border-left: 2px solid var(--blue);
+}
+.ex21 .ex-chart {
+  display: grid;
+  gap: 6px;
+}
+.ex21 .ex-chart button {
+  display: grid;
+  grid-template-columns: minmax(30px, 20%) 1fr auto;
+  text-align: left;
+  padding: 8px;
+}
+.ex21 .ex-chart button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--blue);
+}
+.ex21 .ex-chart meter {
+  width: 100%;
+  height: 22px;
+}
+.ex21 .ex-test {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.ex21 .ex-test fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+}
+.ex21 .ex-test label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 400;
+  min-height: 44px;
+}
+.ex21 .ex-test input[type="radio"] {
+  height: 18px;
+  width: 18px;
+  flex: none;
+  accent-color: var(--blue);
+}
+.ex21 .ex-test fieldset p {
+  background: var(--wash);
+  padding: 10px;
+  border-radius: 8px;
+}
+@container (max-width:960px) {
+  .ex21 .ex-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width:610px) {
+  .ex21 .ex-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ex21 .ex-day {
+    min-height: 94px;
+  }
+}
+@container (max-width:430px) {
+  .ex21 .ex-week {
+    grid-template-columns: 1fr;
+  }
+  .ex21 .ex-day {
+    min-height: 0;
+  }
+  .ex21 .ex-scroll :is(td, th) {
+    padding: 3px;
+    font-size: 14px;
+  }
+  .ex21 .ex-scroll td input {
+    padding: 6px;
+    min-width: 54px;
+  }
+  .ex21 .ex-scroll td button {
+    min-width: 32px;
+    padding: 4px;
+  }
+  .ex21 .ex-editor {
+    padding: 10px;
+  }
+}

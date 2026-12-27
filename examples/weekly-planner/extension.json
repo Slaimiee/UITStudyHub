@@ -1,0 +1,20 @@
+{
+  "manifest": {
+    "id": "weekly-planner",
+    "sdk": 1,
+    "name": "Lịch tuần",
+    "version": "1.0.0",
+    "author": "UITStudyHub",
+    "description": "Xếp lịch học, lịch thi, ôn tập và hạn nộp. Theo dõi nhắc lịch trên trang Hôm nay.",
+    "permissions": ["storage", "dashboard", "sidebar", "courses"]
+  },
+  "view": {
+    "type": "weekly-planner",
+    "config": {
+      "reminder": 15
+    }
+  },
+  "theme": {
+    "accent": "blue"
+  }
+}

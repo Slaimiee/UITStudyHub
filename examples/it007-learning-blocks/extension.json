@@ -1,0 +1,221 @@
+{
+  "manifest": {
+    "id": "it007-learning-blocks",
+    "sdk": 1,
+    "name": "IT007 · Lập lịch CPU",
+    "version": "1.0.0",
+    "author": "UITStudyHub",
+    "description": "Ôn từ sơ đồ, mã giả và công thức đến mô phỏng và thi thử. Liên kết PDF và video theo lựa chọn.",
+    "permissions": ["storage", "dashboard", "sidebar", "documents"]
+  },
+  "view": {
+    "type": "learning-blocks",
+    "config": {
+      "blocks": [
+        {
+          "id": "intro",
+          "title": "Lập lịch chia lượt",
+          "content": {
+            "type": "markdown",
+            "text": "**Round Robin** phân CPU cho từng tiến trình theo thứ tự trong hàng đợi sẵn sàng. Mỗi lượt kéo dài tối đa một *Quantum*. Ví dụ này giả sử chỉ có một CPU và không có I/O."
+          }
+        },
+        {
+          "id": "formula",
+          "title": "Thời gian chờ",
+          "content": {
+            "type": "latex",
+            "formula": "W_i = C_i - A_i - B_i"
+          }
+        },
+        {
+          "id": "terms",
+          "title": "Ghi nhớ ký hiệu",
+          "content": {
+            "type": "card",
+            "front": "C, A và B là gì?",
+            "back": "C là thời điểm hoàn tất, A là lúc đến và B là tổng thời gian CPU cần cho tác vụ."
+          }
+        },
+        {
+          "id": "map",
+          "title": "Các yếu tố cần nhớ",
+          "content": {
+            "type": "map",
+            "root": "Round Robin",
+            "branches": [
+              {
+                "name": "Đầu vào",
+                "leaves": ["Thời điểm đến", "Thời gian CPU", "Quantum"]
+              },
+              {
+                "name": "Kết quả",
+                "leaves": [
+                  "Biểu đồ Gantt",
+                  "Thời gian chờ",
+                  "Thời gian đáp ứng"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "flow",
+          "title": "Một lượt xử lý",
+          "content": {
+            "type": "flow",
+            "steps": [
+              "Lấy đầu hàng",
+              "Chạy tối đa Q",
+              "Nhận tiến trình vừa tới",
+              "Xếp lại nếu còn CPU"
+            ]
+          }
+        },
+        {
+          "id": "timeline",
+          "title": "Ba thời điểm đầu, Q = 2",
+          "content": {
+            "type": "timeline",
+            "steps": [
+              "0 · P1 chạy",
+              "1 · P2 đến",
+              "2 · P3 đến trước khi P1 xếp lại, P2 chạy"
+            ]
+          }
+        },
+        {
+          "id": "code",
+          "title": "Mã giả",
+          "content": {
+            "type": "code",
+            "language": "Mã giả",
+            "source": "duration = min(remaining, quantum)\nclock += duration\nremaining -= duration"
+          }
+        },
+        {
+          "id": "sql",
+          "title": "Thống kê lịch sử",
+          "content": {
+            "type": "sql",
+            "source": "SELECT AVG(1.0 * (completion - arrival - burst)) AS mean_wait\nFROM processes;"
+          }
+        },
+        {
+          "id": "cpu",
+          "title": "Nhu cầu CPU theo tiến trình",
+          "content": {
+            "type": "chart",
+            "values": [
+              {
+                "label": "P1",
+                "value": 5
+              },
+              {
+                "label": "P2",
+                "value": 3
+              },
+              {
+                "label": "P3",
+                "value": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "hints",
+          "title": "Tự tìm mốc hoàn tất",
+          "content": {
+            "type": "hints",
+            "steps": [
+              "Theo dõi CPU còn lại sau mỗi lượt.",
+              "Ghi mốc kết thúc của lượt cuối cùng từng tiến trình."
+            ]
+          }
+        },
+        {
+          "id": "lab",
+          "title": "Thử thay đổi Quantum",
+          "content": {
+            "type": "simulation",
+            "work": {
+              "quantum": 2,
+              "processes": [
+                {
+                  "name": "P1",
+                  "arrival": 0,
+                  "burst": 5
+                },
+                {
+                  "name": "P2",
+                  "arrival": 1,
+                  "burst": 3
+                },
+                {
+                  "name": "P3",
+                  "arrival": 2,
+                  "burst": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "quiz",
+          "title": "Tự kiểm tra",
+          "content": {
+            "type": "quiz",
+            "question": {
+              "prompt": "Khi giảm Quantum trong Round Robin, điều gì thường tăng?",
+              "options": [
+                "Số lần chuyển ngữ cảnh",
+                "Số tiến trình đầu vào",
+                "Tổng thời gian CPU cần thiết cho mỗi tác vụ"
+              ],
+              "answer": 0,
+              "explanation": "Mỗi lượt chạy ngắn hơn có thể khiến cùng một tác vụ phải quay về hàng đợi nhiều lần."
+            }
+          }
+        },
+        {
+          "id": "exam",
+          "title": "Thi thử nội dung lập lịch",
+          "content": {
+            "type": "exam",
+            "questions": [
+              {
+                "prompt": "P1 đến ở mốc 1 và kết thúc ở mốc 9, tổng thời gian dùng CPU là 5. P1 đã chờ bao lâu nếu không có I/O?",
+                "options": ["8", "5", "3"],
+                "answer": 2,
+                "explanation": "Thời gian chờ bằng 9 − 1 − 5 = 3."
+              },
+              {
+                "prompt": "Hai tiến trình đến cùng lúc tại 0, P1 cần 5, P2 cần 2. Nếu P1 chạy trước và Q = 2 thì P2 hoàn tất lúc nào?",
+                "options": ["2", "4", "7"],
+                "answer": 1,
+                "explanation": "P1 chạy từ 0 đến 2, sau đó P2 chạy từ 2 đến 4."
+              }
+            ]
+          }
+        },
+        {
+          "id": "pdf",
+          "title": "Đối chiếu giáo trình",
+          "content": {
+            "type": "pdf"
+          }
+        },
+        {
+          "id": "video",
+          "title": "Xem lại bài giảng",
+          "content": {
+            "type": "video"
+          }
+        }
+      ]
+    }
+  },
+  "theme": {
+    "accent": "rust"
+  }
+}

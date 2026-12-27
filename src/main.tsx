@@ -1,3 +1,5 @@
+import { useExtensions, ExtensionManager, ExtensionView } from "./extensions";
+import { examples, renderers } from "./extensions/examples";
 import { LayoutEditor, Ordered, useDesign, useOwnerScope } from "./Personalize";
 import { Health } from "./Health";
 import {
@@ -320,6 +322,34 @@ function App({ session }: { session?: PrivateSession }) {
       document.removeEventListener("visibilitychange", check);
     };
   }, [live, data, importing]);
+  const [panel, showPanel] = useState("");
+  const pane = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (panel && pane.current) pane.current.showModal();
+  }, [panel]);
+  useEffect(() => showPanel(""), [ownerScope, courseId]);
+  const allowed =
+    data?.courses.filter(
+      (c) => !c.archived && (!courseId || courseId === c.id),
+    ) ?? [];
+  const extensions = useExtensions({
+    scope: ownerScope || "",
+    examples,
+    renderers,
+    courses: allowed.map(({ id, code, name }) => ({ id, code, name })),
+    documents: data?.docs
+      .filter((d) => allowed.some((c) => c.id === d.course))
+      .map(({ id, title, course, type }) => ({
+        id,
+        name: title,
+        course,
+        type,
+      })),
+    openDocument: (id) => {
+      showPanel("");
+      openSource(id);
+    },
+  });
   if (!data)
     return (
       <div role="status" className="hub">
@@ -620,6 +650,12 @@ function App({ session }: { session?: PrivateSession }) {
           <>
             <nav aria-label="Chính">
               {nav}
+              {ownerScope &&
+                extensions.sidebar.map((m) => (
+                  <button key={m.id} onClick={() => showPanel(m.id)}>
+                    {m.name}
+                  </button>
+                ))}
               {!desktop && (
                 <button
                   className={page === "groups" ? "on" : ""}
@@ -750,6 +786,23 @@ function App({ session }: { session?: PrivateSession }) {
             )}
           </div>
         </header>
+        {ownerScope && panel && (
+          <dialog
+            className="ext-dialog"
+            ref={pane}
+            aria-label="Tiện ích"
+            onCancel={() => showPanel("")}
+          >
+            <button className="outline" onClick={() => showPanel("")}>
+              Đóng tiện ích
+            </button>
+            {panel === ":manager" ? (
+              <ExtensionManager extensions={extensions} />
+            ) : (
+              <ExtensionView key={panel} extensions={extensions} id={panel} />
+            )}
+          </dialog>
+        )}
         <main id="workspace" tabIndex={-1} ref={main}>
           {scope && (
             <CourseMenu
@@ -931,6 +984,11 @@ function App({ session }: { session?: PrivateSession }) {
               {notice}
             </p>
           )}
+          {ownerScope && ["home", "course", "backup"].includes(page) && (
+            <button className="outline" onClick={() => showPanel(":manager")}>
+              Tiện ích
+            </button>
+          )}
           {ownerScope && ["home", "course", "account"].includes(page) && (
             <div className="personalTools">
               <button onClick={layout.open} aria-label="Tùy chỉnh bố cục">
@@ -939,6 +997,16 @@ function App({ session }: { session?: PrivateSession }) {
               </button>
             </div>
           )}
+          {ownerScope &&
+            ["home", "course"].includes(page) &&
+            extensions.dashboard.map((m) => (
+              <section className="panel" key={m.id}>
+                <button className="outline" onClick={() => showPanel(m.id)}>
+                  Mở {m.name}
+                </button>
+                <ExtensionView extensions={extensions} id={m.id} compact />
+              </section>
+            ))}
           {layout.editing && (
             <LayoutEditor
               key={layout.key}

@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "id": "it007-round-robin",
+    "sdk": 1,
+    "name": "IT007 · Round Robin",
+    "version": "1.0.0",
+    "author": "UITStudyHub",
+    "description": "Chỉnh Quantum, theo dõi từng lượt CPU và tự giải trước khi xem đáp án.",
+    "permissions": ["storage", "dashboard", "sidebar"]
+  },
+  "view": {
+    "type": "round-robin",
+    "config": {
+      "quantum": 2,
+      "processes": [
+        {
+          "name": "P1",
+          "arrival": 0,
+          "burst": 5
+        },
+        {
+          "name": "P2",
+          "arrival": 1,
+          "burst": 3
+        },
+        {
+          "name": "P3",
+          "arrival": 2,
+          "burst": 1
+        }
+      ]
+    }
+  },
+  "theme": {
+    "accent": "green"
+  }
+}
