@@ -47,3 +47,14 @@ Theo [hướng dẫn MCP của OpenAI](https://learn.chatgpt.com/docs/extend/mcp
 Một số phiên giữ nguyên danh sách công cụ lúc khởi tạo, kể cả khi Desktop đã báo kết nối lại. Khi gặp lỗi tạm thời, MCP cục bộ mới vẫn khai báo connection_status, outline và contents. Mỗi yêu cầu đọc kiểm tra danh sách quyền trực tiếp từ Desktop rồi mới chuyển tiếp. Không cấp thêm quyền tệp hoặc ghi. Tunnel QA vẫn giữ giới hạn riêng.
 
 Đã tái hiện tình trạng danh sách cũ trong Codex. Sau sửa, 7/7 bài thử SDK qua stdio đạt, gồm trường hợp máy khách giữ nguyên danh sách lúc ngoại tuyến rồi đọc sau khi Desktop hoạt động và bị từ chối khi mất quyền. Để nạp thay đổi cho tiến trình cũ, mở Desktop QA 19 trước rồi khởi động lại MCP trong Codex. Chưa xác minh lại trên Instant.
+
+### Nhập tệp nguồn do người dùng chọn · Windows 0.25.4
+
+1. Mở **UITStudyHub - QA 19** đã cập nhật. Chỉ thử với kho QA có đúng một môn IT004 đang hoạt động.
+2. Vào Dữ liệu → Agent Connect → Nhập từ chat bằng tệp .uitagent. Trong cùng hộp thoại, giữ Ctrl và chọn [gói mẫu](../../tests/fixtures/instant19.uitagent) và [bài đọc gốc](../../tests/fixtures/instant19.txt).
+3. Kiểm tra một chương, một bài, một tệp, hai thẻ. Chọn Hủy để bỏ toàn bộ. Nếu xác nhận, kiểm tra bài trong sổ và tệp đính kèm, sau đó hoàn tác ở nhật ký trước khi ghi mới.
+4. Với Instant, gửi tệp nguồn và mẫu cho phiên chat của bạn, yêu cầu tạo gói mới cho đúng mã môn. Chọn lại tệp gốc cùng kết quả tải về. Không cần gửi mã truy cập. Đây là nhập qua tệp, không chứng minh Instant được quyền ghi qua MCP.
+
+Trường sources tùy chọn liệt kê tên tệp và mã tham chiếu. Chỉ sử dụng các tệp người dùng chủ động chọn. Gói không tự đọc đường dẫn. Tối đa 20 tệp nguồn, tổng 64 MiB mỗi đợt, tính cả nguồn trong 200 thao tác. Một bài trích nguồn thì tệp gắn vào bài đó. Nhiều bài dùng chung thì tệp ở cấp môn. Kiểm tra tên, định dạng và trùng nội dung không chứng minh nguồn chính xác. Cần đối chiếu trước khi duyệt.
+
+Máy khách MCP SDK mới gọi thành công outline và contents với Desktop QA thật, đọc IT004 gồm một chương và ba bài. Kiểm thử giao diện tests/agent-import.html bằng bộ mẫu ở 1440 và 375 px đã kiểm tra từ chối thiếu nguồn, hủy không lưu và xác nhận một lần với bộ lưu giả lập. Chờ Owner xác nhận Instant và hoàn tác thật.

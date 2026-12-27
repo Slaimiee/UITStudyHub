@@ -126,8 +126,20 @@ export async function planChanges(
   course: string,
   chapters: string[],
   actions: unknown,
+  originals: { file: File; ref: string }[] = [],
 ) {
-  const batch = batchSchema.parse(actions);
+  const batch = [
+    ...originals.map(({ file, ref }) => ({
+      op: "file" as const,
+      ref,
+      name: file.name,
+      file,
+      lesson: undefined,
+      title: undefined,
+    })),
+    ...batchSchema.parse(actions),
+  ];
+  if (batch.length > 200) throw Error("Tối đa 200 thao tác kể cả tài liệu.");
   const data = structuredClone(input);
   const c = requireScope(
     data.courses.find((x) => x.id === course && !x.archived),
@@ -173,6 +185,7 @@ export async function planChanges(
   };
   const summary: string[] = [],
     files: Payload[] = [];
+  const linked = new Map(originals.map(({ ref }) => [ref, [] as string[]]));
   const permissions = new Set<string>();
   let sensitive = false;
   for (const a of batch) {
@@ -204,6 +217,7 @@ export async function planChanges(
           data.notes.filter((n) => n.chapter === ch.id).map((n) => n.title),
           a.title,
         );
+        if (a.op === "lesson" && a.source) linked.get(a.source)?.push(id);
         const body =
           a.op === "lesson"
             ? a.body + sourceLine(a)
@@ -252,7 +266,9 @@ export async function planChanges(
         if (a.op === "link" && !safeUrl(url))
           throw Error("Liên kết phải dùng HTTPS.");
         const f =
-          a.op === "file" ? await prepare(decode(a.base64), a.name) : undefined;
+          a.op === "file"
+            ? await prepare("file" in a ? a.file : decode(a.base64), a.name)
+            : undefined;
         if (
           data.docs.some(
             (d) => docAllowed(d) && (f ? d.hash === f.hash : d.url === url),
@@ -430,6 +446,9 @@ export async function planChanges(
     }
     summary.push(label);
   }
+  // A source shared by multiple lessons stays at course level.
+  for (const [ref, ids] of linked)
+    if (ids.length === 1) doc(ref).lesson = ids[0];
   const checked = parseLibrary(data);
   return {
     data: checked,

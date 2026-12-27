@@ -73,25 +73,42 @@ export default function AgentImport({
             Hãy chuyển tài liệu tôi gửi thành một tệp JSON UTF-8 có đuôi
             .uitagent theo mẫu sau. Thay mã môn, tên chương và nội dung cho
             đúng. Dùng mã tham chiếu riêng cho từng bài. Ghi nguồn trong bài nếu
-            có. Không chứa token hoặc tệp nhúng.
+            có. Không chứa token hoặc tệp nhúng. Nếu có tệp gốc, thêm trường{" "}
+            <code>{'"sources":[{"name":"slide.pdf","ref":"$src"}]'}</code> ở cấp
+            ngoài cùng, thay slide.pdf bằng đúng tên tệp. Trong bài dùng{" "}
+            <code>{'"source":"$src"'}</code> và thêm trường page khi biết số
+            trang.
           </p>
           <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
             {JSON.stringify(example, null, 2)}
           </pre>
         </details>
         <label>
-          Chọn gói học tập
+          Chọn một gói .uitagent và các tệp nguồn được liệt kê trong gói (nếu
+          có). Chọn cùng lúc, tối đa 20 tệp nguồn và tổng 64 MiB.
           <input
             type="file"
-            accept=".uitagent"
+            multiple
             disabled={disabled || working}
             onChange={(e) => {
-              const f = e.target.files?.[0];
+              const chosen = Array.from(e.target.files ?? []);
+              const packages = chosen.filter((x) =>
+                /\.uitagent$/i.test(x.name),
+              );
+              const f = packages[0];
               e.target.value = "";
-              if (!f) return;
+              if (!chosen.length) return;
               setView(undefined);
+              if (packages.length !== 1) {
+                status("Cần chọn đúng một tệp .uitagent.");
+                return;
+              }
               void run(async () => {
-                const result = await previewPackage(data, f);
+                const result = await previewPackage(
+                  data,
+                  f,
+                  chosen.filter((x) => x !== f),
+                );
                 setView({ ...result, base: data, raw: await f.text() });
               });
             }}

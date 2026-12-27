@@ -44,3 +44,4 @@ powershell.exe -NoProfile -File scripts/release25-verify.ps1 -TrustedZip private
 ```
 
 Kiểm tra ngoại tuyến, không chạy tệp trong ZIP. Lấy khóa công khai trong trình khởi chạy cũ, xác minh chữ ký của hai gói cập nhật và đối chiếu từng byte của ứng dụng đích với bản dựng. Với bản cũ hơn dùng thêm -Candidate và -Binary trỏ tới ZIP và tệp thực thi tương ứng. Đã đạt với cả 0.25.1 và 0.25.2, từ chối mã băm mốc sai và tệp thực thi khác phiên bản. Cơ chế này không xác nhận danh tính nhà phát hành qua Authenticode. Luôn kiểm tra mã băm toàn bộ ZIP mới từ nguồn tin cậy trước khi chạy bộ cài.
+0.25.4 · Đã kiểm tra nâng cấp, quay lui từ 0.25.3, giữ nguyên kho thử và đối chiếu chữ ký với 0.25.0. ZIP SHA-256 8E0D7E5FB9C14B564BEFDCCB27FFC113F0938F8FB4560F61F97EF73C668BD3CE.

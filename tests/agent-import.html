@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kiểm tra nhập bài từ chat</title>
+  <body class="hub">
+    <section class="tile stack">
+      <h1>Kho giả lập · IT004</h1>
+      <p>Chỉ chọn dữ liệu thử. Trang này không ghi vào sổ.</p>
+      <div id="root"></div>
+      <output id="result">0 lần lưu</output>
+    </section>
+    <script type="module">
+      import React from "react";
+      import { createRoot } from "react-dom/client";
+      import AgentImport from "../src/AgentImport";
+      import { blank } from "../src/study";
+      import "../src/styles.css";
+      import "../src/phase3.css";
+      import "../src/workspace.css";
+      const data = {
+        ...blank,
+        courses: [
+          {
+            id: "test",
+            name: "Cơ sở dữ liệu",
+            code: "IT004",
+            term: "HK1",
+            archived: false,
+            chapters: [],
+          },
+        ],
+      };
+      let saves = 0;
+      createRoot(document.getElementById("root")).render(
+        React.createElement(AgentImport, {
+          data,
+          disabled: false,
+          async save(next, files) {
+            document.getElementById("result").textContent =
+              ++saves +
+              " lần lưu · " +
+              next.notes.length +
+              " bài · " +
+              files.length +
+              " tệp · " +
+              next.notes.flatMap((n) => n.cards).length +
+              " thẻ";
+          },
+        }),
+      );
+    </script>
+  </body>
+</html>

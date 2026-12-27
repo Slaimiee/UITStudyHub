@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "courseCode": "IT004",
+  "sources": [
+    {
+      "name": "instant19.txt",
+      "ref": "$source"
+    }
+  ],
+  "actions": [
+    {
+      "op": "chapter",
+      "name": "Thử nhập từ chat · IT004",
+      "ref": "$chapter"
+    },
+    {
+      "op": "lesson",
+      "title": "Instant 19 · Lọc đơn hàng",
+      "body": "Chỉ giữ những đơn đã giao, sau đó nhóm theo khách hàng và lọc những nhóm có ít nhất ba dòng.\n\nSELECT MaKH FROM DonHang WHERE TrangThai = 'Da giao' GROUP BY MaKH HAVING COUNT(*) >= 3;",
+      "chapter": "$chapter",
+      "ref": "$lesson",
+      "source": "$source"
+    },
+    {
+      "op": "card",
+      "lesson": "$lesson",
+      "prompt": "Điều kiện nào lọc đơn trước khi nhóm?",
+      "answer": "WHERE TrangThai = 'Da giao'",
+      "source": "$source"
+    },
+    {
+      "op": "card",
+      "lesson": "$lesson",
+      "prompt": "Vì sao chỉ khách A xuất hiện trong kết quả?",
+      "answer": "A có ba đơn đã giao nên đạt HAVING COUNT(*) >= 3. B chỉ có hai đơn đã giao.",
+      "source": "$source"
+    }
+  ]
+}

@@ -109,3 +109,70 @@ describe("offline .uitagent", () => {
     await expect(previewPackage(fixture(), large)).rejects.toThrow(/2 MiB/);
   });
 });
+describe("source files chosen alongside a chat package", () => {
+  const source = { name: "Bài học.txt", ref: "$original" };
+  const request = {
+    ...sample,
+    sources: [source],
+    actions: [
+      chapter,
+      { ...lesson, source: source.ref, page: 2 },
+      sample.actions[2],
+    ],
+  };
+  const attachment = new File(["COUNT(*)"], source.name);
+  it("links the selected bytes and citation in a single preview without writing", async () => {
+    const data = fixture();
+    const { plan } = await previewPackage(data, pack(request), [attachment]);
+    expect(plan.files).toHaveLength(1);
+    expect(plan.data.docs[0].lesson).toBe(plan.data.notes[0].id);
+    expect(await plan.files[0].blob.text()).toBe("COUNT(*)");
+    expect(plan.data.docs[0]).toMatchObject({
+      course: "a",
+      hash: plan.files[0].hash,
+      name: source.name,
+    });
+    expect(plan.data.notes[0].body).toContain("Bài học.txt · tr. 2");
+    expect(data).toEqual(fixture());
+    await expect(
+      previewPackage(plan.data, pack(request), [attachment]),
+    ).rejects.toThrow(/tồn tại/);
+  });
+  it("keeps a shared source at course level", async () => {
+    const { plan } = await previewPackage(
+      fixture(),
+      pack({
+        ...request,
+        actions: [
+          ...request.actions,
+          { ...lesson, title: "Lọc", ref: "$second", source: source.ref },
+        ],
+      }),
+      [attachment],
+    );
+    expect(plan.data.docs[0].lesson).toBe("");
+  });
+  it("rejects missing, unrequested, ambiguous, invalid or path-like sources", async () => {
+    for (const chosen of [
+      [],
+      [attachment, attachment],
+      [attachment, new File(["x"], "other.txt")],
+      [new File([""], source.name)],
+      [new File(["y"], "other.txt")],
+    ]) {
+      await expect(
+        previewPackage(fixture(), pack(request), chosen),
+      ).rejects.toThrow();
+    }
+    await expect(
+      previewPackage(
+        fixture(),
+        pack({ ...request, sources: [{ ...source, name: "../Bài học.txt" }] }),
+        [attachment],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      previewPackage(fixture(), pack(sample), [attachment]),
+    ).rejects.toThrow();
+  });
+});
