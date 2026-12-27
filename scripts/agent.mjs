@@ -19,6 +19,19 @@ const connectionTool = {
 };
 
 const qaTunnel = process.argv[2] === "--qa-tunnel";
+
+// Some hosts keep the first discovery result for the whole chat. Only offer
+// read requests here. Desktop must still advertise and authorize each call.
+const deferredReads = ["outline", "contents"].map((name) => ({
+  name,
+  description:
+    (name === "outline"
+      ? "Đọc môn và chương"
+      : "Đọc bài, thẻ và danh mục tài liệu") +
+    " sau khi Desktop kết nối và xác nhận quyền.",
+  inputSchema: connectionTool.inputSchema,
+  annotations: { readOnlyHint: true, destructiveHint: false },
+}));
 const maxBytes = 96 * 1024 * 1024;
 const { UITSTUDY_PORT: port, UITSTUDY_TOKEN: token } = process.env;
 class SafeError extends Error {}
@@ -247,7 +260,11 @@ async function main() {
           diagnostic("Desktop tạm ngắt (" + reason + "). Đang tự kết nối lại.");
           schedule(delay);
           lastFailure = reason;
-          return { tools: [connectionTool] };
+          return {
+            tools: qaTunnel
+              ? [connectionTool]
+              : [connectionTool, ...deferredReads],
+          };
         }
         if ([401, 403].includes(error.status)) revoke(error);
         else
@@ -289,6 +306,20 @@ async function main() {
           ? { connected: false, reason: lastFailure }
           : { connected: true, refreshTools: true };
         return { content: [{ type: "text", text: JSON.stringify(status) }] };
+      }
+
+      if (!qaTunnel && deferredReads.some((t) => t.name === params.name)) {
+        if (Object.keys(params.arguments ?? {}).length)
+          throw new SafeError("Lệnh đọc này không nhận tham số.");
+        const current = await check();
+        if (lastFailure)
+          throw new SafeError(
+            "Desktop chưa kết nối (" +
+              lastFailure +
+              "). Hãy mở đúng kho và bật Agent.",
+          );
+        if (!current.tools.some((t) => t.name === params.name))
+          throw new SafeError("Desktop chưa cấp quyền đọc này.");
       }
       const result = await call(
         params,

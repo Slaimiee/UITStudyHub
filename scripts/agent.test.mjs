@@ -20,7 +20,7 @@ const tool = {
 const params = { name: tool.name, arguments: { id: "Bài một" } };
 const result = { lesson: "Đây là dữ liệu giả." };
 
-async function withDesktop(fn) {
+async function withDesktop(fn, available = [tool]) {
   const seen = [];
   let status = 200;
   const app = createServer(async (req, res) => {
@@ -40,7 +40,7 @@ async function withDesktop(fn) {
       JSON.stringify(
         status === 200
           ? req.url === "/tools"
-            ? { tools: [tool] }
+            ? { tools: available }
             : result
           : { error: token },
       ),
@@ -153,7 +153,7 @@ test("SDK survives a dropped socket, announces recovered tools, and never retrie
       const fallback = (await client.listTools()).tools;
       assert.deepEqual(
         fallback.map((t) => t.name),
-        ["connection_status"],
+        ["connection_status", "outline", "contents"],
       );
       assert.equal(fallback[0].annotations.readOnlyHint, true);
       setStatus(429);
@@ -294,3 +294,43 @@ test("QA tunnel rejects writes, files and arguments before Desktop, and only ret
     }
   });
 });
+
+test("cached initial read requests recover without relisting and cannot exceed the live grant", async () => {
+  const available = ["outline", "contents"].map((name) => ({ ...tool, name }));
+  await withDesktop(async ({ env, setStatus, seen }) => {
+    const client = new Client({ name: "cached-discovery", version: "1" });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [script],
+      env,
+      stderr: "pipe",
+    });
+    try {
+      setStatus(503);
+      await client.connect(transport);
+      const first = (await client.listTools()).tools;
+      assert.deepEqual(
+        first.map((t) => t.name),
+        ["connection_status", "outline", "contents"],
+      );
+      assert.ok(first.every((t) => t.annotations.readOnlyHint));
+      const read = (name) => client.callTool({ name, arguments: {} });
+      assert.equal((await read("contents")).isError, true);
+      assert.equal(seen.filter((r) => r[1] === "/call").length, 0);
+      setStatus(200);
+      for (const name of ["outline", "contents"])
+        assert.deepEqual(
+          JSON.parse((await read(name)).content[0].text),
+          result,
+        );
+      available.pop();
+      assert.equal((await read("contents")).isError, true);
+      assert.deepEqual(
+        seen.filter((r) => r[1] === "/call").map((r) => r[3].name),
+        ["outline", "contents"],
+      );
+    } finally {
+      await client.close();
+    }
+  }, available);
+}, 20000);

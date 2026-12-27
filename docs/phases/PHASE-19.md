@@ -41,3 +41,9 @@ Theo [hướng dẫn MCP của OpenAI](https://learn.chatgpt.com/docs/extend/mcp
 - Chế độ QA chỉ trả danh mục và số lượng. Không cấp quyền đọc nội dung bài, tải tệp hoặc ghi. Không mở cổng công khai. Chưa kiểm thử riêng chế độ Instant, chưa nghiệm thu luồng nhập và hoàn tác từ Instant.
 - Trên máy thử, mở kho QA 19 và bật Agent IT004 trước. Trong menu Start, chọn **UITStudyHub - Tunnel QA 19 (5 min)**. Đợi thông báo **QA tunnel ready**, giữ cửa sổ mở và chọn **UITStudyHub QA 19** trong ChatGPT Personal. Phiên tự dừng sau 5 phút. Plugin vẫn được lưu nhưng cần phiên đang chạy để truy vấn.
 - Chưa liên kết workspace Business. Trước khi mở rộng cần xác thực từng người dùng và xác minh phạm vi hiển thị, quyền của quản trị viên và chi phí. Giữ khóa trong kho bảo mật cục bộ.
+
+### Khởi động Codex trước Desktop
+
+Một số phiên giữ nguyên danh sách công cụ lúc khởi tạo, kể cả khi Desktop đã báo kết nối lại. Khi gặp lỗi tạm thời, MCP cục bộ mới vẫn khai báo connection_status, outline và contents. Mỗi yêu cầu đọc kiểm tra danh sách quyền trực tiếp từ Desktop rồi mới chuyển tiếp. Không cấp thêm quyền tệp hoặc ghi. Tunnel QA vẫn giữ giới hạn riêng.
+
+Đã tái hiện tình trạng danh sách cũ trong Codex. Sau sửa, 7/7 bài thử SDK qua stdio đạt, gồm trường hợp máy khách giữ nguyên danh sách lúc ngoại tuyến rồi đọc sau khi Desktop hoạt động và bị từ chối khi mất quyền. Để nạp thay đổi cho tiến trình cũ, mở Desktop QA 19 trước rồi khởi động lại MCP trong Codex. Chưa xác minh lại trên Instant.
