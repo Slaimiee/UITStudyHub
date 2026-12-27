@@ -1,0 +1,159 @@
+.hub .extensions,
+.hub .ext-runtime,
+.hub .ext-dialog {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.hub .extensions .ext-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-block-end: 18px;
+}
+.hub .extensions .ext-row > div:first-child {
+  flex: 1 1 250px;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.hub .ext-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.hub .ext-actions [aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--blue);
+}
+.hub .extensions summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--blue);
+}
+.hub .extensions code,
+.hub .extensions pre {
+  display: block;
+  font-size: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 30vh;
+  overflow: auto;
+}
+.hub .extensions textarea {
+  font-family: ui-monospace, Consolas, monospace;
+  resize: vertical;
+}
+.hub .ext-import {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.hub .ext-import input {
+  max-width: 100%;
+}
+.hub .extensions :is(fieldset, label) {
+  min-width: 0;
+}
+.hub .ext-origin {
+  display: grid;
+  gap: 5px;
+}
+.hub .ext-dialog {
+  margin: auto;
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  padding: clamp(16px, 4vw, 28px);
+  box-shadow: 0 12px 45px #07102435;
+}
+.hub .ext-dialog::backdrop {
+  background: #0e172b88;
+  backdrop-filter: blur(4px);
+}
+.hub .ext-runtime .ext-check,
+.hub .ext-dialog .ext-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.hub .ext-check input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--blue);
+}
+.hub .ext-dialog fieldset {
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.hub .ext-actions .ext-danger,
+.hub .extensions .ext-warning {
+  background: var(--sand);
+  color: var(--rust);
+}
+.hub .extensions .ext-success {
+  background: var(--mint);
+  color: var(--green);
+}
+.hub .extensions :is(.ext-success, .ext-warning) {
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.hub .ext-runtime {
+  --ext-tone: var(--blue);
+  contain: layout;
+  isolation: isolate;
+}
+.hub .ext-runtime[data-accent="green"] {
+  --ext-tone: var(--green);
+}
+.hub .ext-runtime[data-accent="rust"] {
+  --ext-tone: var(--rust);
+}
+.hub .ext-preview {
+  border-inline-start: 3px solid var(--blue);
+  padding-inline-start: 18px;
+}
+.hub .ext-form {
+  display: grid;
+  gap: 12px;
+}
+.hub .ext-runtime[data-density="compact"] .ext-form {
+  gap: 4px;
+}
+.hub .ext-total {
+  display: grid;
+  gap: 6px;
+  color: var(--ext-tone);
+  font-weight: 600;
+}
+.hub .ext-total progress {
+  width: 100%;
+  accent-color: var(--ext-tone);
+}
+.hub .ext-runtime .ext-check input {
+  accent-color: var(--ext-tone);
+}
+.hub .ext-form p {
+  white-space: pre-wrap;
+}
+.hub .extensions button:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}

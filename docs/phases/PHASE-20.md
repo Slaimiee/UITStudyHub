@@ -1,0 +1,5 @@
+# Phase 20 · Tiện ích theo kho
+
+Mở Tiện ích ở Hôm nay, trang môn hoặc Dữ liệu. Để tạo gói mới, vào Nhập và soạn gói, chỉnh mẫu và kiểm tra bản xem trước. Hợp đồng trong src/extensions/sdk.ts quy định manifest, view, quyền, cấu hình và giới hạn. Gói nhập là dữ liệu khai báo. Chỉ mã hiển thị được biên dịch sẵn trong ứng dụng mới chạy. Gói không được chạy JavaScript tùy ý, truy cập khóa, cơ sở dữ liệu hay mạng trực tiếp.
+
+Duyệt từng quyền trước khi cài. Nếu gặp lỗi, bật chế độ an toàn, tắt gói hoặc quay về phiên bản trước. Lưu trữ cục bộ theo kho và tài khoản, không dùng làm nơi chứa bí mật. Kiểm tra bằng vitest run src/extensions/sdk.test.tsx. Các ca kiểm tra gồm dữ liệu sai, xung đột, cô lập quyền, khôi phục và hiển thị văn bản không thực thi.
