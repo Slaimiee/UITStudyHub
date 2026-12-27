@@ -34,3 +34,13 @@ Kiểm tra lại với hai tệp thực thi Windows thật 0.17.0 và 0.25.0 tr�
 Kiểm tra bổ sung với transfer::verify_transfer trên bản sao kho thử Phase 18 tại đường dẫn mới. Đạt đọc SQLite, tệp đính kèm, lịch sử ôn, tìm kiếm, sửa bài và mở lại phiên bản 3 bằng mã lưu trữ hiện tại. Đây là kiểm thử lớp lưu trữ.
 Bản 0.25.1 đã thử nâng cấp từ 0.25.0, quay lui và kiểm tra toàn vẹn kho thử. ZIP cục bộ có SHA-256 073E6C45FFE6EE3DC7D974B1566F90B6FAE9B4C122F91E91F151ABBEDD69CA27.
 0.25.2 · Thử nâng cấp và quay lui với 0.25.1 thành công. Kiểm thử trình duyệt độc lập ở 1440 và 375 px, chuyển tệp .uitsecure sau 30 phút mô phỏng, giải mã và khôi phục hai môn, sáu bài và mười thẻ ôn tập. ZIP SHA-256 77701E798DA89E8021AA4D1C2B06C72B0A8FC38FE2E74DAAC5C2829C0D48589E.
+
+## Đối chiếu tệp ZIP thực tế
+
+Dùng SHA-256 của bộ cài đã kiểm tra từ trước. Chạy trong thư mục dự án sau khi đóng gói. Lệnh sau kiểm tra bản 0.25.0 làm mốc và bản vừa dựng làm đích.
+
+```powershell
+powershell.exe -NoProfile -File scripts/release25-verify.ps1 -TrustedZip private/phase25/UITStudyHub-0.25.0-win-x64.zip -TrustedSHA256 32C152B346B7809156BEC2BB12ACB1D634A00A1B97A407ACAB0AE35CB0932DCE
+```
+
+Kiểm tra ngoại tuyến, không chạy tệp trong ZIP. Lấy khóa công khai trong trình khởi chạy cũ, xác minh chữ ký của hai gói cập nhật và đối chiếu từng byte của ứng dụng đích với bản dựng. Với bản cũ hơn dùng thêm -Candidate và -Binary trỏ tới ZIP và tệp thực thi tương ứng. Đã đạt với cả 0.25.1 và 0.25.2, từ chối mã băm mốc sai và tệp thực thi khác phiên bản. Cơ chế này không xác nhận danh tính nhà phát hành qua Authenticode. Luôn kiểm tra mã băm toàn bộ ZIP mới từ nguồn tin cậy trước khi chạy bộ cài.
