@@ -8,6 +8,7 @@ import {
   limits,
   packageDigest,
   readPackage,
+  sharePackage,
   type ExtensionPackage,
   type ExtensionRenderer,
   type ExtensionProps,
@@ -389,4 +390,29 @@ describe("least privilege rendering", () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+it("reimports exported .uitext bytes in another vault with fresh consent", async () => {
+  const db = memory(),
+    from = createStore(scope, {}, db),
+    to = createStore("recipient", {}, db);
+  const original = await packageDigest(compilePackage(starter));
+  from.commit({ ...install, digest: original });
+  from.commit({ ...save, digest: original });
+  expect(JSON.stringify(from.state)).toContain("private answer");
+  const file = sharePackage(from.state.entries[0].pkg);
+  expect(file.name.endsWith(".uitext")).toBe(true);
+  expect(file.text).not.toContain("private answer");
+  const pkg = compilePackage(
+    await readPackage([new File([file.text], file.name)]),
+  );
+  const hash = await packageDigest(pkg);
+  expect(hash).toBe(original);
+  const change = { ...install, pkg, digest: hash };
+  expect(() => to.commit({ ...change, approved: [] })).toThrow();
+  expect(to.state.entries).toHaveLength(0);
+  to.commit(change);
+  const restored = createStore("recipient", {}, db);
+  expect(restored.state.entries[0].pkg).toEqual(pkg);
+  expect(JSON.stringify(restored.state)).not.toContain("private answer");
 });

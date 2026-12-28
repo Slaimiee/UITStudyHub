@@ -249,6 +249,11 @@ export function decodeJSON(text: string): unknown {
   }
 }
 
+export function sharePackage(pkg: ExtensionPackage) {
+  const { id, version } = pkg.manifest;
+  return { name: id + "-" + version + ".uitext", text: JSON.stringify(pkg) };
+}
+
 export async function readPackage(files: File[]) {
   if (
     !files.length ||

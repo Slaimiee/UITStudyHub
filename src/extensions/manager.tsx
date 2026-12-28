@@ -4,6 +4,7 @@ import {
   decodeJSON,
   packageDigest,
   readPackage,
+  sharePackage,
   newer,
   permissionNames,
   starter,
@@ -254,12 +255,10 @@ function EntryRow({
             </button>
             <button
               className="outline"
-              onClick={() =>
-                download(
-                  JSON.stringify(entry.pkg),
-                  m.id + "-" + m.version + ".uitext",
-                )
-              }
+              onClick={() => {
+                const file = sharePackage(entry.pkg);
+                download(file.text, file.name);
+              }}
             >
               Xuất gói chia sẻ
             </button>
