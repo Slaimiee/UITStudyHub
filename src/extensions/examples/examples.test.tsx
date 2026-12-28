@@ -70,6 +70,30 @@ describe("SDK samples", () => {
     expect(done).toContain("Đúng 1/2");
     expect(done).toContain("P1 chạy từ 0 đến 2, sau đó P2 chạy từ 2 đến 4.");
   });
+  it("distinguishes denied access from missing and available media", () => {
+    const config = examples[2].view.config;
+    const denied = renderToStaticMarkup(
+      <LearningBlocks {...empty} config={config} openDocument={undefined} />,
+    );
+    expect(denied).toContain("chưa có quyền mở tài liệu");
+    const allowed = { ...empty, config, openDocument: () => {} };
+    const blank = renderToStaticMarkup(<LearningBlocks {...allowed} />);
+    expect(blank).not.toContain("chưa có quyền");
+    expect(blank).toContain("Chưa có PDF");
+    expect(blank).toContain("Chưa có Video");
+    const files = renderToStaticMarkup(
+      <LearningBlocks
+        {...allowed}
+        documents={[
+          { id: "1", course: "IT007", name: "OS.pdf", type: "PDF" },
+          { id: "2", course: "IT007", name: "CPU.mp4", type: "Video" },
+        ]}
+      />,
+    );
+    expect(files).toContain("OS.pdf");
+    expect(files).toContain("CPU.mp4");
+    expect(files).not.toContain("Chưa có PDF");
+  });
   it("rejects unknown blocks, invalid answer indices and duplicates", () => {
     const b = {
       id: "intro",

@@ -314,9 +314,20 @@ function BlockView(props: ExtensionProps & { block: Block }) {
       const options = documents.filter((d) => d.type === type);
       const id = typeof value === "string" ? value : b.documentId;
       const doc = options.find((d) => d.id === id);
-      return !openDocument || !options.length ? (
-        <p>Hãy cấp quyền tài liệu và thêm {type} vào thư viện để mở tại đây.</p>
-      ) : (
+      if (!openDocument)
+        return (
+          <p>
+            Tiện ích chưa có quyền mở tài liệu. Kiểm tra mục Nguồn và quyền.
+          </p>
+        );
+      if (!options.length)
+        return (
+          <p>
+            Chưa có {type} trong thư viện. Thêm tệp ở mục Thư viện rồi quay lại
+            đây để liên kết.
+          </p>
+        );
+      return (
         <div className="ex-tools">
           <label>
             Liên kết {type}

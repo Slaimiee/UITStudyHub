@@ -39,3 +39,5 @@ Ví dụ `view.config` cho lịch cá nhân, dùng giờ địa phương. Đặt
 ## Kiểm chứng
 
 `npx vitest run src/extensions/examples` đạt 13/13 ca. Kiểm tra biên dịch và hiển thị hai chế độ của ba gói, 15 loại khối, ẩn lời giải, chặn nội dung không hợp lệ, lịch và lời nhắc, mô phỏng với Quantum 1–30, nhập hai gói tùy chỉnh qua SDK, lưu và mở lại với hai phạm vi kho tách biệt. Kiểm thử này dùng bộ nhớ mô phỏng. Cần đối chiếu thêm trên giao diện đã tích hợp, gồm mở PDF và video thực tế khi được cấp quyền.
+
+28/12/2026 · Đã mở mô phỏng, câu hỏi và hai mục tài liệu trên Desktop QA 19. Kho chưa có PDF và video phù hợp. Đã sửa thông báo và kiểm thử hiển thị riêng khi thiếu quyền, khi thư viện trống và khi có hai tệp mẫu. Vẫn cần mở tệp thật từ tiện ích.
