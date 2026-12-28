@@ -47,3 +47,5 @@ Kiểm tra ngoại tuyến, không chạy tệp trong ZIP. Lấy khóa công kha
 0.25.4 · Đã kiểm tra nâng cấp, quay lui từ 0.25.3, giữ nguyên kho thử và đối chiếu chữ ký với 0.25.0. ZIP SHA-256 8E0D7E5FB9C14B564BEFDCCB27FFC113F0938F8FB4560F61F97EF73C668BD3CE.
 
 0.25.5 · Làm mới phiên Desktop trước khi đồng bộ Hybrid. Đã kiểm tra chữ ký gói cập nhật theo mốc 0.25.0. Trình cài thử nâng cấp từ 0.25.4, quay lui và phục hồi sau khi gói hỏng, giữ nguyên 12 tệp kho mẫu. Kiểm thử này chưa thao tác giao diện học tập. ZIP SHA-256 1F571C403A7413F0BAE72D86F269711282D033C0BCF76DF5E9367EA1E6D29768.
+
+0.25.6 · Sửa trạng thái tài liệu IT007 và cập nhật bố cục khi nhập hoặc lưu ở tab khác. Chữ ký cập nhật khớp mốc 0.25.0. Trình cài thử nâng cấp, quay lui từ 0.25.5, giữ 12 tệp mẫu. Đạt 285 kiểm thử Vitest và 18 kiểm thử Rust mặc định. Chạy riêng thành công hai kiểm thử chuyển kho trên cùng máy và nhập rồi hoàn tác qua lớp lưu trữ Desktop. Chưa chạy verify_local_pack trên bản sao người dùng. ZIP SHA-256 55DD26F29A87A769785415E8A1E2F77DCEFB9F36C168085C907CB01B33B18507.
