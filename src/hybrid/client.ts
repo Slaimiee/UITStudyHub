@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { CloudClient } from "../cloudClient";
 import { syncEndpoint } from "../syncEndpoint";
 import { digest } from "../resources";
 
@@ -60,7 +59,7 @@ const failure = (status: number) => {
   }
 };
 export function remoteFor(
-  client: Pick<CloudClient, "token">,
+  client: { token(): string | Promise<string> },
   owner: string,
   device: string,
   url = endpoint,
@@ -76,7 +75,7 @@ export function remoteFor(
       credentials: "omit",
       cache: "no-store",
       headers: {
-        Authorization: "Bearer " + client.token(),
+        Authorization: "Bearer " + (await client.token()),
         "X-Study-Device": device,
         "Content-Type":
           typeof body === "string"
@@ -141,12 +140,25 @@ export async function desktopLogin(email: string, password: string) {
   try {
     const { data, error } = await auth.signInWithPassword({ email, password });
     if (error || !data.session || !data.user.email) throw failure(403);
-    const session = data.session;
+    const owner = data.user.id;
+    let closed = false;
     return {
       account: { id: data.user.id, email: data.user.email },
       client: {
-        token: () => session.access_token,
+        async token() {
+          if (closed) throw failure(401);
+          const { data, error } = await auth.getSession();
+          if (
+            closed ||
+            error ||
+            !data.session ||
+            data.session.user.id !== owner
+          )
+            throw failure(401);
+          return data.session.access_token;
+        },
         logout: async () => {
+          closed = true;
           await auth.signOut({ scope: "local" });
         },
       },
