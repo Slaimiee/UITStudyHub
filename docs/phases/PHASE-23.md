@@ -1,6 +1,6 @@
 # Phase 23 · Đồng bộ Hybrid và quản lý thiết bị
 
-Trạng thái đang kiểm thử. Mặc định mọi thay đổi chỉ lưu trên máy. Trang Dữ liệu cho phép xuất và khôi phục bản mã hóa khi ngoại tuyến. Bản .uitpack và JSON thông thường vẫn là bản rõ.
+Đã triển khai dịch vụ, chờ nghiệm thu trên hai máy Windows. Mặc định mọi thay đổi chỉ lưu trên máy. Trang Dữ liệu cho phép xuất và khôi phục bản mã hóa khi ngoại tuyến. Bản .uitpack và JSON thông thường vẫn là bản rõ.
 
 ## Cách dùng
 
@@ -13,7 +13,7 @@ Trạng thái đang kiểm thử. Mặc định mọi thay đổi chỉ lưu tr�
 
 ## Triển khai và giới hạn
 
-- Trước triển khai cần sao lưu, xác minh dự án UITStudy và áp dụng `supabase/migrations/20261227000100_hybrid.sql` sau các migration quyền chủ kho. Cấu hình Worker hiện có với `SUPABASE_PUBLISHABLE_KEY` của cùng dự án để bật đăng nhập Desktop. Giữ khóa quản trị ở Worker và bucket riêng tư. Không đổi cấu hình dự án khác.
+- Khi triển khai lại trên môi trường mới cần sao lưu, xác minh dự án UITStudy và áp dụng `supabase/migrations/20261227000100_hybrid.sql` sau các migration quyền chủ kho. Cấu hình Worker hiện có với `SUPABASE_PUBLISHABLE_KEY` của cùng dự án để bật đăng nhập Desktop. Giữ khóa quản trị ở Worker và bucket riêng tư. Không đổi cấu hình dự án khác.
 - PostgreSQL lưu thiết bị, liên kết phiên và con trỏ phiên bản. R2 lưu đối tượng mã hóa dưới thư mục hybrid của từng chủ kho. Sổ được chia theo môn và nhóm dữ liệu. Chỉ gửi nhóm có thay đổi cùng tệp chưa có. Mỗi lần xuất toàn sổ là một bản nén độc lập. Mã hóa AES-GCM với khóa ngẫu nhiên, mật khẩu và mã dự phòng bọc khóa riêng bằng PBKDF2. Máy chủ vẫn thấy kích thước, thiết bị và lịch sử phiên bản.
 - Dung lượng dựa trên danh sách đối tượng của tài khoản, gồm cả bản cũ và các phần đã gửi nhưng chưa công bố. Đây là hạn mức ứng dụng. Chưa tự dọn phiên bản hoặc mảnh tải dở. Bản sao toàn sổ được tạo thủ công, chưa có lịch nền. Máy phải có đủ bộ nhớ để xử lý bản sao.
 - Dữ liệu chọn lọc được kiểm tra trước khi áp dụng. Khi hai máy cùng công bố, bản cũ bị từ chối. Nếu ghi cục bộ lỗi sau khi cloud đã công bố, mở lại danh mục và so sánh trước khi gửi tiếp.
@@ -22,7 +22,14 @@ Trạng thái đang kiểm thử. Mặc định mọi thay đổi chỉ lưu tr�
 
 `npx vitest run src/hybrid` kiểm tra mã sai, hỏng hoặc cắt tệp, khôi phục bằng mã dự phòng, gói tiện ích không tự cài, hai máy mô phỏng sửa ngoại tuyến, từ chối ghi đè bản mới, truyền phần thay đổi, giới hạn môn, quyền và dung lượng. Thử Worker qua PGlite với Auth và R2 giả lập.
 
-Còn cần thử Worker đã triển khai cùng hai thiết bị Windows độc lập trên kho thử, đối chiếu số byte R2, tải lại bằng mã khôi phục, kiểm tra thu hồi thiết bị và xác nhận hoạt động ngoại tuyến khi mất mạng. Chưa dùng dữ liệu Owner hay triển khai cloud trong bước này.
+Cần thử từ hai thiết bị Windows độc lập trên kho thử, đối chiếu số byte R2, tải lại bằng mã khôi phục, kiểm tra thu hồi thiết bị và xác nhận hoạt động ngoại tuyến khi mất mạng.
 Kiểm thử lỗi R2 khi thống kê dung lượng cho đăng ký thiết bị, gửi phiên bản và thu hồi quyền. Lỗi không làm thay đổi trạng thái máy chủ. Thử lại với cùng phiên bản vẫn thành công.
 Trong Dữ liệu → Sao lưu định kỳ trên máy, chọn 15, 30 hoặc 60 phút sau khi nhập mật khẩu riêng. Bản đầu tạo ngay. Khi sổ thay đổi, bản mới thay bản gần nhất trong IndexedDB của ứng dụng. Khóa chỉ tồn tại trong phiên. Tải lại hoặc đổi kho sẽ dừng lịch. Đã mô phỏng 30 phút và mở lại bản mã hóa sau khi thêm hai môn, sáu bài.
-Kiểm thử tích hợp cục bộ qua Worker và PGlite, giả lập Auth và R2. Máy A mã hóa hai môn mẫu. Máy B dùng mã khôi phục để đọc lại đủ nội dung, gồm 10 thẻ. Dung lượng đã dùng khớp tổng kích thước đối tượng giả lập. Đã thử xung đột phiên bản và thu hồi thiết bị. Vẫn cần kiểm tra dịch vụ thật.
+Kiểm thử tích hợp cục bộ qua Worker và PGlite, giả lập Auth và R2. Máy A mã hóa hai môn mẫu. Máy B dùng mã khôi phục để đọc lại đủ nội dung, gồm 10 thẻ. Dung lượng đã dùng khớp tổng kích thước đối tượng giả lập. Đã thử xung đột phiên bản và thu hồi thiết bị.
+
+## Kiểm tra triển khai ngày 28/12/2026
+
+- Đã đối chiếu bản sao quyền Owner và dữ liệu bảng library trong schema riêng của UITStudy trước khi áp dụng migration Hybrid. Bản sao này không chứa tệp R2. Cả ba bảng Hybrid bật RLS. Chỉ service_role trong ba vai trò API được gọi hàm đồng bộ.
+- Đã thử hai thiết bị giả lập trực tiếp trong giao dịch PostgreSQL. Ghi phiên bản đầu thành công, bản cũ bị từ chối, phiên thiết bị bị thu hồi mất quyền. Sau hoàn tác còn 0 thiết bị và 0 phiên bản.
+- Worker uitstudyhub-sync bản e289b198 trả cấu hình đúng cho Desktop và Render (200), từ chối nguồn ngoài (403) và yêu cầu trạng thái thiếu phiên (401). Khi triển khai lại phải giữ cấu hình đang chạy, đặc biệt APP_ORIGIN của Render và ALLOWED_USER_ID. Không dùng mặc định localhost trên production.
+- Lệnh ghi thử R2 trực tiếp bằng Wrangler bị từ chối (10000). Kết quả này chưa xác định được khả năng ghi qua Worker. Chưa nghiệm thu luồng đăng nhập, truyền và khôi phục trên hai máy thật.
