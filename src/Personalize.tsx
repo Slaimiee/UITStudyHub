@@ -2,6 +2,8 @@ import {
   Children,
   Fragment,
   useState,
+  useMemo,
+  useSyncExternalStore,
   useEffect,
   useRef,
   type ReactNode,
@@ -15,6 +17,7 @@ import {
   readBook,
   sorted,
   storeBook,
+  watchBook,
   type Book,
   type Design,
 } from "./layout";
@@ -46,17 +49,43 @@ export function useOwnerScope(desktop: boolean, account?: string) {
   }, [desktop]);
   return desktop ? vault : account ? "account-" + account : "browser-local";
 }
-function read(key: string) {
-  try {
-    return readBook(localStorage.getItem(key));
-  } catch {
-    return readBook(null);
-  }
+function layoutSource(key: string) {
+  return {
+    read() {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    subscribe(notify: () => void) {
+      let storage: Storage;
+      try {
+        storage = localStorage;
+      } catch {
+        return () => {};
+      }
+      const stop = watchBook(storage, key, notify);
+      const update = (event: StorageEvent) => {
+        if (
+          event.storageArea === storage &&
+          (event.key === null || event.key === key)
+        )
+          notify();
+      };
+      window.addEventListener("storage", update);
+      return () => {
+        stop();
+        window.removeEventListener("storage", update);
+      };
+    },
+  };
 }
 export function useDesign(owner: string, course?: string) {
   const key = prefKey(owner, course);
-  const [entry, set] = useState(() => ({ key, b: read(key) }));
-  const b = key === entry.key ? entry.b : read(key);
+  const source = useMemo(() => layoutSource(key), [key]);
+  const raw = useSyncExternalStore(source.subscribe, source.read, () => null);
+  const b = useMemo(() => readBook(raw), [raw]);
   const [editor, edit] = useState("");
   const d = chosen(b);
   return {
@@ -77,7 +106,6 @@ export function useDesign(owner: string, course?: string) {
     save: (next: Book) => {
       if (!owner) return;
       storeBook(localStorage, key, next);
-      set({ key, b: next });
       edit("");
     },
   };

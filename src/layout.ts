@@ -62,10 +62,25 @@ export function move(ids: string[], id: string, to: string) {
 export function chosen(b: Book) {
   return b.layouts.find((x) => x.name === b.current)!.design;
 }
+// Native storage events reach other tabs only. Notify this window after a
+// successful save or Hybrid import, scoped to the same storage and layout.
+const changes = new EventTarget();
+export function watchBook(
+  storage: Pick<Storage, "setItem">,
+  key: string,
+  notify: () => void,
+) {
+  const onChange = (e: Event) => {
+    if ((e as CustomEvent).detail === storage) notify();
+  };
+  changes.addEventListener(key, onChange);
+  return () => changes.removeEventListener(key, onChange);
+}
 export function storeBook(
   storage: Pick<Storage, "setItem">,
   key: string,
   b: Book,
 ) {
   storage.setItem(key, JSON.stringify(book.parse(b)));
+  changes.dispatchEvent(new CustomEvent(key, { detail: storage }));
 }
