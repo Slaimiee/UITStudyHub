@@ -69,3 +69,5 @@ try { npx --no-install vitest run tests/agent-vault.test.ts } finally { Remove-I
 ```
 
 Đã thử bộ mẫu instant19 qua trình đọc .uitagent và desktopStore. Bài kiểm thử thu các lệnh tại ranh giới Tauri rồi chuyển đúng dữ liệu đó sang lớp lưu trữ Rust trong thư mục tạm. SQLite từ chối lưu khi thiếu tệp, không tạo nhật ký lỗi. Sau khi nhận tệp, kho ghi một đợt, mở lại đúng tệp, bài và hai thẻ, hoàn tác về dữ liệu cũ, từ chối ghi từ phiên bản cũ. Bản đã nhập vẫn có thể được phục hồi từ lịch sử. Bài này chạy riêng khi đặt biến trên, không tự thao tác cửa sổ Desktop hoặc Instant.
+
+28/12/2026 · Nhập gói tạo từ cuộc trò chuyện ChatGPT Work cùng instant19.txt qua hộp chọn tệp Windows của QA 19. Đã duyệt ba thay đổi. MCP đọc 2 chương, 4 bài, 1 tài liệu sau khi nhập. Tắt Agent, hoàn tác phiên bản 5 rồi bật lại Agent đã lưu. MCP đọc lại 3 bài và 0 tài liệu. Đây là kiểm tra bằng tệp Work, chưa xác nhận mô hình Instant. Khi chạy kiểm thử gốc có thể đặt thêm UIT_QA_LESSON trỏ tới gói thử IT004 một bài không có thẻ, cùng tệp nguồn instant19.txt. Giữ gói riêng ngoài Git.

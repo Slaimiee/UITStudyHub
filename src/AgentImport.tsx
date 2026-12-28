@@ -167,7 +167,7 @@ export default function AgentImport({
                     );
                     setView(undefined);
                     status(
-                      "Đã nhập. Có thể hoàn tác lần ghi mới nhất trong nhật ký thay đổi dữ liệu.",
+                      "Đã nhập. Mở Nhật ký thay đổi dữ liệu để xem đợt vừa ghi. Nếu cần hoàn tác, hãy tắt Agent trước.",
                     );
                   })
                 }

@@ -60,6 +60,7 @@ export default function AgentPanel(props: Props) {
     [message, status] = useState(""),
     [ready, setReady] = useState(false);
   const pending = useRef<(Pending & { preview: string }) | null>(null);
+  const [importKey, resetImport] = useState(0);
   const [logs, history] = useState<Log[]>([]);
   const c = data.courses.find((x) => x.id === course && !x.archived);
   const refresh = () =>
@@ -312,6 +313,7 @@ export default function AgentPanel(props: Props) {
     <section className="tile stack" aria-label="Agent Connect">
       <h2>Agent Connect</h2>
       <AgentImport
+        key={importKey}
         data={data}
         disabled={disabled || !!p || changing}
         save={props.save}
@@ -675,6 +677,12 @@ export default function AgentPanel(props: Props) {
         <p>
           Chỉ hoàn tác khi đợt này là lần ghi cuối để giữ các chỉnh sửa mới hơn.
         </p>
+        {session && logs.some((l) => l.undo) && (
+          <p role="status">
+            Chọn Tắt Agent để mở khóa nút hoàn tác. Sau khi hoàn tác, chọn Bật
+            Agent để kết nối lại với cổng và khóa đã lưu.
+          </p>
+        )}
         {logs.map((l) => (
           <div key={l.revision}>
             <p>
@@ -695,6 +703,7 @@ export default function AgentPanel(props: Props) {
                       [],
                       "Hoàn tác phiên bản " + l.revision,
                     );
+                    resetImport((n) => n + 1);
                     status("Đã khôi phục.");
                   } catch {
                     status("Không thể khôi phục phiên bản này.");

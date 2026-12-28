@@ -22,7 +22,7 @@ fn chat_import_undo() {
     assert_eq!(vault::save_logged(root, rev, next.clone(), Some(audit.into())).unwrap(), 2);
     let loaded = vault::load(root).unwrap();
     assert_eq!(loaded["data"], *next);
-    assert_eq!(next["notes"][0]["cards"].as_array().unwrap().len(), 2);
+    assert_eq!(next["notes"][0]["cards"].as_array().unwrap().len() as u64, cmd["cards"].as_u64().unwrap());
     assert_eq!(next["docs"][0]["lesson"], next["notes"][0]["id"]);
     assert_eq!(objects::read(root, hash, 0, None).unwrap(), bytes);
     let logs = vault::journal(root).unwrap();
