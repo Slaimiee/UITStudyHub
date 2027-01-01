@@ -142,15 +142,29 @@ async function pullParts(
   context: string,
   parts: string[],
 ) {
+  return readPairs(parts, async (hash, index) =>
+    open(keys.key, context + "/" + index, await verify(remote, hash)),
+  );
+}
+
+// Preserve authenticated part positions even when the second read wins.
+// Drain both requests on failure before the user can start another transfer.
+export async function readPairs(
+  parts: string[],
+  read: (hash: string, index: number) => Promise<Blob>,
+) {
   const blocks: Blob[] = [];
-  for (const hash of parts)
-    blocks.push(
-      await open(
-        keys.key,
-        context + "/" + blocks.length,
-        await verify(remote, hash),
-      ),
+  for (let start = 0; start < parts.length; start += 2) {
+    const batch = await Promise.allSettled(
+      parts
+        .slice(start, start + 2)
+        .map(async (hash, i) => read(hash, start + i)),
     );
+    for (const part of batch) {
+      if (part.status === "rejected") throw part.reason;
+      blocks.push(part.value);
+    }
+  }
   return new Blob(blocks);
 }
 export async function saveCloudBackup(

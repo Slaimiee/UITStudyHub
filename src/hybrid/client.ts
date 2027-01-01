@@ -66,28 +66,65 @@ export function remoteFor(
 ) {
   if (!url || !/^https:\/\/[a-z0-9.-]+$/i.test(url))
     throw Error("Chưa cấu hình máy chủ Hybrid.");
-  async function request(route: string, method: string, body?: Blob | string) {
-    const r = await fetch(url + "/hybrid/" + route, {
-      method,
-      body,
-      signal: AbortSignal.timeout(90000),
-      redirect: "error",
-      credentials: "omit",
-      cache: "no-store",
-      headers: {
-        Authorization: "Bearer " + (await client.token()),
-        "X-Study-Device": device,
-        "Content-Type":
-          typeof body === "string"
-            ? "application/json"
-            : "application/octet-stream",
-      },
-    });
-    if (!r.ok) throw failure(r.status);
-    return r;
+  // Object keys are hashes of immutable ciphertext. A lost PUT response can
+  // be retried with exactly the same bytes. Publishing a revision cannot.
+  async function request<T>(
+    route: string,
+    method: "GET" | "PUT" | "POST",
+    body: Blob | string | undefined,
+    consume: (response: Response) => Promise<T>,
+  ): Promise<T> {
+    const retries = method === "POST" ? 0 : 2;
+    for (let attempt = 0; ; attempt++) {
+      if (attempt)
+        await new Promise((resolve) => setTimeout(resolve, 300 * attempt ** 2));
+      const token = await client.token();
+      let response: Response | undefined;
+      try {
+        response = await fetch(url + "/hybrid/" + route, {
+          method,
+          body,
+          signal: AbortSignal.timeout(90000),
+          redirect: "error",
+          credentials: "omit",
+          cache: "no-store",
+          headers: {
+            Authorization: "Bearer " + token,
+            "X-Study-Device": device,
+            "Content-Type":
+              typeof body === "string"
+                ? "application/json"
+                : "application/octet-stream",
+          },
+        });
+        if (response.ok) return await consume(response);
+      } catch (error) {
+        if (
+          attempt >= retries ||
+          !(
+            error instanceof TypeError ||
+            (error instanceof Error && error.name === "TimeoutError")
+          )
+        )
+          throw error;
+        continue;
+      }
+      if (
+        attempt >= retries ||
+        ![408, 502, 503, 504].includes(response.status) ||
+        response.headers.has("Retry-After")
+      )
+        throw failure(response.status);
+      await response.body?.cancel().catch(() => {});
+    }
   }
   async function action(name: string, payload: object = {}) {
-    const r = await request(name, "POST", JSON.stringify(payload));
+    const r = await request(
+      name,
+      "POST",
+      JSON.stringify(payload),
+      async (response) => response,
+    );
     const result = statusSchema.parse(await r.json());
     if (
       result.owner !== owner ||
@@ -103,9 +140,16 @@ export function remoteFor(
     publish: (expected: number, digest: string) =>
       action("publish", { expected, digest }),
     read: async (hash: string) =>
-      (await request("objects/" + digest.parse(hash), "GET")).blob(),
+      request("objects/" + digest.parse(hash), "GET", undefined, (response) =>
+        response.blob(),
+      ),
     write: async (hash: string, body: Blob) => {
-      await request("objects/" + digest.parse(hash), "PUT", body);
+      await request(
+        "objects/" + digest.parse(hash),
+        "PUT",
+        body,
+        async () => undefined,
+      );
     },
   };
 }
