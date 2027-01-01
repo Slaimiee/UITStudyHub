@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { PdfTextCache } from "./pdfTextCache";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { local, prepare } from "./files";
 import type { Library, Lesson } from "./study";
 import {
@@ -38,6 +39,7 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
   const [consent, opt] = useState(false);
   const [ready, setReady] = useState(false);
   const job = useRef(0);
+  const pdfText = useMemo(() => new PdfTextCache(), [course, data.docs]);
   const visible = currentCitations(hits, data, course, selected);
   const current = courses.find((c) => c.id === course);
   const notes = data.notes.filter((n) =>
@@ -106,52 +108,69 @@ export function KnowledgePanel({ data, openLesson, openSource }: Props) {
           input.push(...indexedPassages(doc));
           continue;
         }
-        const pdf = await import("pdfjs-dist");
-        pdf.GlobalWorkerOptions.workerSrc = (
-          await import("pdfjs-dist/build/pdf.worker.min.mjs?url")
-        ).default;
         const blob = await local.read(doc.hash);
         if ((await prepare(blob, doc.name)).hash !== doc.hash) throw Error();
-        const task = pdf.getDocument({ data: await blob.arrayBuffer() });
-        try {
-          const file = await task.promise;
-          if (pages + file.numPages > maxPages) {
-            if (id === job.current)
-              setStatus(
-                "Vượt giới hạn 300 trang mỗi lượt. Hãy chọn ít tài liệu hơn.",
-              );
-            return;
-          }
-          for (let page = 1; page <= file.numPages; page++) {
-            if (id !== job.current) return;
-            setStatus(
-              "Đang đọc " +
-                doc.title +
-                " · trang " +
-                page +
-                "/" +
-                file.numPages,
-            );
-            const sheet = await file.getPage(page);
-            const text = (await sheet.getTextContent()).items
-              .map((i) => ("str" in i ? i.str : ""))
-              .join(" ")
-              .trim();
-            sheet.cleanup();
-            if (!text) empty++;
-            input.push({
-              kind: "pdf",
-              id: doc.id,
-              hash: doc.hash,
-              page,
-              title: doc.title,
-              text,
-            });
-            pages++;
-          }
-        } finally {
-          await task.destroy();
+        if (id !== job.current) return;
+        const texts = await pdfText.read(
+          doc.hash,
+          maxPages - pages,
+          async (remaining) => {
+            const pdf = await import("pdfjs-dist");
+            pdf.GlobalWorkerOptions.workerSrc = (
+              await import("pdfjs-dist/build/pdf.worker.min.mjs?url")
+            ).default;
+            const task = pdf.getDocument({ data: await blob.arrayBuffer() });
+            try {
+              const file = await task.promise;
+              if (file.numPages > remaining) return;
+              const result: string[] = [];
+              for (let page = 1; page <= file.numPages; page++) {
+                if (id !== job.current) return;
+                setStatus(
+                  "Đang đọc " +
+                    doc.title +
+                    " · trang " +
+                    page +
+                    "/" +
+                    file.numPages,
+                );
+                const sheet = await file.getPage(page);
+                try {
+                  result.push(
+                    (await sheet.getTextContent()).items
+                      .map((i) => ("str" in i ? i.str : ""))
+                      .join(" ")
+                      .trim(),
+                  );
+                } finally {
+                  sheet.cleanup();
+                }
+              }
+              return id === job.current ? result : undefined;
+            } finally {
+              await task.destroy();
+            }
+          },
+        );
+        if (id !== job.current) return;
+        if (!texts) {
+          setStatus(
+            "Vượt giới hạn 300 trang mỗi lượt. Hãy chọn ít tài liệu hơn.",
+          );
+          return;
         }
+        for (const [index, text] of texts.entries()) {
+          if (!text) empty++;
+          input.push({
+            kind: "pdf",
+            id: doc.id,
+            hash: doc.hash,
+            page: index + 1,
+            title: doc.title,
+            text,
+          });
+        }
+        pages += texts.length;
       }
       if (id !== job.current) return;
       const ranked = rank(query, input);
