@@ -32,8 +32,8 @@ export async function groupsRpc<A extends keyof Reply>(
   action: A,
   params: object = {},
 ): Promise<Reply[A]> {
-  const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
-    import.meta.env;
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (
     !token ||
     !key?.startsWith("sb_publishable_") ||

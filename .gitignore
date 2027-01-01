@@ -18,3 +18,8 @@ private/
 .wrangler/
 supabase/.temp/
 wrangler.jsonc
+
+# Local Infisical workspace and exported reports
+.infisical.json
+.infisical/
+infisical-report*.json

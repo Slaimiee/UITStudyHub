@@ -5,8 +5,15 @@ import react from "@vitejs/plugin-react";
 
 import { VitePWA } from "vite-plugin-pwa";
 import { loadRenderHeaders } from "./renderHeaders.ts";
+import { checkPublicEnv } from "./publicEnv.ts";
 const web = defineConfig({
   plugins: [
+    {
+      name: "public-env-guard",
+      configResolved(config) {
+        checkPublicEnv(config.env);
+      },
+    },
     {
       name: "preview-render-headers",
       configurePreviewServer(server) {

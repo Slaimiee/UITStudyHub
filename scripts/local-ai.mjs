@@ -1,3 +1,4 @@
+import { ollamaEnv } from "./ollama-env.mjs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 const host = "127.0.0.1";
@@ -145,13 +146,7 @@ server.listen(16548, host, () => {
   const worker = spawn("ollama", ["serve"], {
     windowsHide: true,
     stdio: "ignore",
-    env: {
-      ...process.env,
-      OLLAMA_HOST: "127.0.0.1:16547",
-      OLLAMA_NO_CLOUD: "1",
-      OLLAMA_ORIGINS: "",
-      OLLAMA_NUM_PARALLEL: "1",
-    },
+    env: ollamaEnv(process.env),
   });
   worker.on("error", () => {
     console.error("Không mở được Ollama.");

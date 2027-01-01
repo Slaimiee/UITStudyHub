@@ -16,3 +16,24 @@ Trong dự án UITStudy, vào Authentication → Emails → SMTP Settings. Nếu
 Mẫu mặc định Magic link or OTP gửi liên kết Sign in. Mở trong cùng trình duyệt và cùng hồ sơ trên đúng tên miền đã gửi yêu cầu trong vòng 15 phút. Sau khi xác minh, lưu mật khẩu trong tab mới trong vòng 5 phút. Việc tải lại sẽ kết thúc quyền đổi mật khẩu từ liên kết. Kiểm tra Site URL và Redirect URLs trỏ về https://uitstudyhub.onrender.com/ trước khi thử.
 
 Nếu muốn chuyển sang mã số sau khi có SMTP riêng, mở Templates → Magic link or OTP, đặt tiêu đề “Mã xác minh UITStudyHub” và dùng [mẫu mã số](supabase/templates/magic-link.html). Kiểm tra bằng tài khoản thử. Cả mã và liên kết đều có thể cấp quyền đăng nhập, không chia sẻ chúng. Ứng dụng kiểm tra xác minh trước khi gửi mật khẩu. Chính sách bảo mật cho yêu cầu Auth trực tiếp do Supabase kiểm soát riêng.
+
+## Infisical và biến môi trường công khai
+
+Quét tại máy bằng [Infisical CLI](https://github.com/Infisical/cli/releases) với lệnh dưới đây. Đã thử CLI 0.46.5 trên Windows. Khi dùng bản ZIP, thêm thư mục chứa infisical.exe vào PATH của phiên hiện tại. Không cần đăng nhập hay tạo kho bí mật để quét.
+
+- Sau khi chọn tệp bằng git add, chạy `npm run secrets:staged` trước khi commit.
+- Chạy `npm run secrets:history` để quét lịch sử các ref Git có trên máy. Lệnh này không bao gồm tệp chưa commit. Cả hai lệnh che giá trị và tắt telemetry. Không lưu báo cáo vào Git.
+- Nếu phát hiện khóa thật đã lộ, thu hồi hoặc thay khóa tại nhà cung cấp, cập nhật đúng dịch vụ rồi kiểm tra lại. Chỉ xóa dòng chứa khóa không làm mất hiệu lực khóa cũ.
+
+Web chỉ nhận bốn biến VITE_ sau. Mọi giá trị này đều có thể xuất hiện trong mã tải về trình duyệt. Có thể bỏ trống khi dùng ngoại tuyến.
+
+| Tên | Giá trị |
+| --- | --- |
+| VITE_SUPABASE_URL | Origin HTTPS của UITStudy |
+| VITE_SUPABASE_PUBLISHABLE_KEY | Khóa công khai bắt đầu bằng sb_publishable_ |
+| VITE_SYNC_URL | Origin HTTPS của Worker, không kèm đường dẫn, tên đăng nhập hay query |
+| VITE_PRIVATE_MODE | true hoặc false |
+
+Nếu đã có dự án Infisical và CLI đăng nhập, có thể chạy `infisical run --env dev --path /web-public -- npm run dev` từ dự án đã liên kết. Chỉ cấp quyền đọc thư mục chứa biến công khai. Không đưa token quản trị, khóa ký, mật khẩu hoặc khóa Worker vào đây. Bản Desktop tiếp tục tách khỏi cấu hình web. Khi dùng Ollama với đường dẫn hoặc GPU tùy chỉnh, xem danh sách biến được chuyển tiếp trong scripts/ollama-env.mjs.
+
+Khóa SUPABASE_SERVICE_ROLE_KEY tiếp tục nằm trong Cloudflare Worker Secrets. Token Agent và Tunnel giữ ở kho cục bộ hiện hành. Không cần di chuyển khóa, đồng bộ với Infisical Cloud hay chạy máy chủ Infisical để dùng UITStudyHub.

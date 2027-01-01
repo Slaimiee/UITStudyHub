@@ -14,8 +14,8 @@ import { type Library, parseLibrary } from "./study";
 import { bucketLimit } from "./resources";
 import { formatBytes, local, type Payload } from "./files";
 
-const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
-  import.meta.env;
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const ready =
   [url].every((v) => /^https:\/\/[a-z0-9.-]+$/i.test(v ?? "")) &&
   /^sb_publishable_[A-Za-z0-9_-]+$/.test(key ?? "");

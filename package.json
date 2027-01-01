@@ -10,6 +10,8 @@
     "preview": "vite preview --host 127.0.0.1 --strictPort",
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "tsc --noEmit && vite build",
+    "secrets:staged": "infisical scan git-changes --staged --redact --telemetry=false",
+    "secrets:history": "infisical scan --log-opts=--all --redact --telemetry=false",
     "test": "vitest run"
   },
   "dependencies": {

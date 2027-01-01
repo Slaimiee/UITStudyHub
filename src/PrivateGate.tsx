@@ -8,8 +8,8 @@ import {
 import { selectOfflineOwner } from "./storage";
 import { syncEndpoint as endpoint } from "./syncEndpoint";
 
-const { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key } =
-  import.meta.env;
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 selectOfflineOwner(null);
 export type PrivateSession = {
   account: Identity;
