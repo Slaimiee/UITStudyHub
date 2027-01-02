@@ -165,3 +165,15 @@ describe("agent scoped planning", () => {
     expect(data.notes[0].title).toBe("Bài một");
   });
 });
+
+it("attaches a new MCP source to its sole lesson and preserves explicit and shared scope", async () => {
+  const unbound = { ...file, lesson: undefined };
+  const plan = (...actions: unknown[]) =>
+    planChanges(fixture(), "a", [], actions);
+  const one = await plan(unbound, lesson);
+  expect(one.data.docs[0].lesson).toBe(one.data.notes.find(n => n.title === lesson.title)?.id);
+  const shared = await plan(unbound, lesson, { ...lesson, ref: "$second", title: "Second" });
+  expect(shared.data.docs[0].lesson).toBe("");
+  const explicit = await plan(file, lesson);
+  expect(explicit.data.docs[0].lesson).toBe(file.lesson);
+});

@@ -185,7 +185,7 @@ export async function planChanges(
   };
   const summary: string[] = [],
     files: Payload[] = [];
-  const linked = new Map(originals.map(({ ref }) => [ref, [] as string[]]));
+  const linked = new Map<string, string[]>();
   const permissions = new Set<string>();
   let sensitive = false;
   for (const a of batch) {
@@ -276,6 +276,7 @@ export async function planChanges(
         )
           throw Error("Tài liệu đã tồn tại trong phạm vi này.");
         if (f) files.push(f);
+        if (a.op === "file" && a.ref && !target) linked.set(a.ref, []);
         const title = a.op === "file" ? (a.title ?? a.name) : a.title;
         data.docs.push({
           id,
