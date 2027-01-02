@@ -7,3 +7,5 @@ Trong Hôm nay hoặc Tổng quan môn học, mở **Bố cục**. Đặt tên r
 - Kiểm thử mô hình gồm phân vùng, khôi phục, sắp xếp, dữ liệu lỗi. Playwright thử trang 1440 px, tạo bản sao, đổi màu và đảo thứ tự, tải lại giữ cài đặt. Ở 375 px thử đổi thứ tự trong IT004, lưu rồi khôi phục mặc định. Hộp thoại không tràn ngang. Không có lỗi console trong luồng này.
 
 28/12/2026 · Khi lưu hoặc nhập bố cục qua Hybrid, giao diện theo dõi đúng khóa kho và môn. Đã thử hai tab cùng đổi sang Ngọc bích sau một lần lưu. Tải lại ở 375 px giữ màu, khôi phục mặc định về xanh lam. Kiểm thử ghi sai phạm vi, dữ liệu không hợp lệ và hủy theo dõi. Chưa xác nhận đổi kho trực tiếp trên Windows.
+
+0.25.7 · Đã thử lưu màu Ngọc bích, tải lại, kiểm tra hộp bố cục ở 375 px và khôi phục mặc định trong WebView2 QA ẩn. Chrome headless kiểm tra thêm việc chuyển kho A/B/A bằng IPC giả lập.

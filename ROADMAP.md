@@ -21,12 +21,12 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 | [17 · Nền tảng Desktop](docs/phases/PHASE-17.md) | Đã nghiệm thu | Chạy giao diện hiện có trên Windows, giữ bản web độc lập |
 | [18 · Study Vault](docs/phases/PHASE-18.md) | Đã nghiệm thu | SQLite, tìm kiếm, chuyển kho và khôi phục trên Windows độc lập |
 | [19 · Agent Connect](docs/phases/PHASE-19.md) | Chờ Owner thử Instant | MCP, quyền theo kho, nhập từ chat và hoàn tác |
-| [20 · Tiện ích](docs/phases/PHASE-20.md) | Đã kiểm thử SDK | SDK, môi trường cách ly, vòng đời và phục hồi |
-| [21 · Agent tạo tiện ích](docs/phases/PHASE-21.md) | Đã thử mẫu và lịch tuần | Lịch tuần, khối bài học và mô phỏng IT007 |
-| [22 · Cá nhân hóa](docs/phases/PHASE-22.md) | Đã thử trên trình duyệt | Bố cục, widget và chủ đề riêng |
+| [20 · Tiện ích](docs/phases/PHASE-20.md) | Đạt 31 ca SDK và trao đổi | SDK, môi trường cách ly, vòng đời và phục hồi |
+| [21 · Agent tạo tiện ích](docs/phases/PHASE-21.md) | Đã thử PDF và video trên Desktop QA | Lịch tuần, khối bài học và mô phỏng IT007 |
+| [22 · Cá nhân hóa](docs/phases/PHASE-22.md) | Đã thử Chrome và WebView2 QA | Bố cục, widget và chủ đề riêng |
 | [23 · Đồng bộ Hybrid](docs/phases/PHASE-23.md) | Đã triển khai, chờ thử hai máy Windows | Đồng bộ chọn lọc, mã hóa, thiết bị, xung đột |
-| [24 · Kho tiện ích](docs/phases/PHASE-24.md) | Đã thử trao đổi cục bộ | Chia sẻ, kiểm tra nguồn và quyền, gỡ cài đặt |
-| [25 · Phát hành](docs/phases/PHASE-25.md) | Đã đóng gói 0.25.6, đang thử | Đóng gói Windows, cập nhật, quay lui và bảo toàn kho |
+| [24 · Kho tiện ích](docs/phases/PHASE-24.md) | Đã thử tệp .uitext qua hai kho cục bộ | Chia sẻ, kiểm tra nguồn và quyền, gỡ cài đặt |
+| [25 · Phát hành](docs/phases/PHASE-25.md) | 0.25.7 đã thử nâng cấp và quay lui | Đóng gói Windows, cập nhật, quay lui và bảo toàn kho |
 | Sau khi Owner duyệt | Hoãn | Invite Only, thử kín, đánh giá chi phí, rồi mới cân nhắc Public và kinh doanh. Kiểm tra cách ly tài khoản, thu hồi quyền, hạn mức và khôi phục trước mỗi lần mở rộng |
 
 ## Hồ sơ các phase trước

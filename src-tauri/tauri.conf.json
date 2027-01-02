@@ -1,6 +1,6 @@
 {
   "productName": "UITStudyHub",
-  "version": "0.25.6",
+  "version": "0.25.7",
   "identifier": "com.slaimiee.uitstudyhub",
   "build": {
     "beforeBuildCommand": "npm run desktop:ui",
@@ -18,7 +18,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost blob: https://uitstudyhub-sync.mastergalaxy312.workers.dev https://uaczrcottwhplvrwhtbe.supabase.co; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost blob: https://uitstudyhub-sync.mastergalaxy312.workers.dev https://uaczrcottwhplvrwhtbe.supabase.co; img-src 'self' blob: data:; font-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
     }
   },
   "bundle": { "active": false, "icon": ["icons/icon.ico"] }

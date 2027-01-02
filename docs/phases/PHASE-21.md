@@ -43,3 +43,5 @@ Ví dụ `view.config` cho lịch cá nhân, dùng giờ địa phương. Đặt
 28/12/2026 · Đã mở mô phỏng, câu hỏi và hai mục tài liệu trên Desktop QA 19. Kho chưa có PDF và video phù hợp. Đã sửa thông báo và kiểm thử hiển thị riêng khi thiếu quyền, khi thư viện trống và khi có hai tệp mẫu. Vẫn cần mở tệp thật từ tiện ích.
 
 28/12/2026 · Bản QA Windows dựng từ 1947401 mở lại đúng tiện ích IT007 đã cài, 15 khối và kết nối MCP. Công cụ không lấy được tiêu điểm Windows để thao tác tiếp. Trên trình duyệt thử riêng, đã nhập QA21.pdf và QA21.mp4 vào Thư viện IT007, chọn cả hai trong khối 14 và 15. Mở PDF hiển thị trang 1 trên canvas. Tải lại ứng dụng, mở Video từ liên kết đã lưu, kiểm tra video 3 giây chạy qua 0,3 giây rồi tạm dừng. Tắt tiện ích và tải lại, cả hai nút mở đều biến mất. Chưa xác nhận phát tệp trên WebView2 hoặc thu hồi riêng quyền tài liệu.
+
+0.25.7 · Đã cài mẫu IT007 Lập lịch CPU trong bản QA WebView2 ẩn với kho Rust riêng. Mở PDF có canvas, phát MP4 vượt 0,3 giây. Đã bổ sung font-src cho phông PDF nhúng và chạy lại không có lỗi console. scripts/qa-workspace.mjs tái hiện trên Chrome với IPC giả lập.
