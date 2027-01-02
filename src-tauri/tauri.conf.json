@@ -1,6 +1,6 @@
 {
   "productName": "UITStudyHub",
-  "version": "0.25.7",
+  "version": "0.25.8",
   "identifier": "com.slaimiee.uitstudyhub",
   "build": {
     "beforeBuildCommand": "npm run desktop:ui",

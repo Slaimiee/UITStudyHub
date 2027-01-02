@@ -26,7 +26,7 @@ Thứ tự dưới đây là đề xuất triển khai theo phụ thuộc kỹ t
 | [22 · Cá nhân hóa](docs/phases/PHASE-22.md) | Đã thử Chrome và WebView2 QA | Bố cục, widget và chủ đề riêng |
 | [23 · Đồng bộ Hybrid](docs/phases/PHASE-23.md) | Đạt hai máy Windows CI và thử R2 riêng, chờ đăng nhập thật | Đồng bộ chọn lọc, mã hóa, thiết bị, xung đột |
 | [24 · Kho tiện ích](docs/phases/PHASE-24.md) | Đã thử tệp .uitext qua hai kho cục bộ | Chia sẻ, kiểm tra nguồn và quyền, gỡ cài đặt |
-| [25 · Phát hành](docs/phases/PHASE-25.md) | 0.25.7 đã thử nâng cấp và quay lui | Đóng gói Windows, cập nhật, quay lui và bảo toàn kho |
+| [25 · Phát hành](docs/phases/PHASE-25.md) | 0.25.8 đã thử nâng cấp và quay lui | Đóng gói Windows, cập nhật, quay lui và bảo toàn kho |
 | Sau khi Owner duyệt | Hoãn | Invite Only, thử kín, đánh giá chi phí, rồi mới cân nhắc Public và kinh doanh. Kiểm tra cách ly tài khoản, thu hồi quyền, hạn mức và khôi phục trước mỗi lần mở rộng |
 
 ## Hồ sơ các phase trước
