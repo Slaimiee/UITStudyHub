@@ -1,3 +1,4 @@
+import { actionsSchema, batchSchema } from "../src/agentSchema.ts";
 // MCP over stdio. Only Desktop authorizes and commits changes to the active vault.
 import { request } from "node:http";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -21,7 +22,7 @@ const connectionTool = {
 const qaTunnel = process.argv[2] === "--qa-tunnel";
 
 // Some hosts keep the first discovery result for the whole chat. Only offer
-// read requests here. Desktop must still advertise and authorize each call.
+// candidates. Desktop must still advertise and authorize every call.
 const deferredReads = ["outline", "contents"].map((name) => ({
   name,
   description:
@@ -32,6 +33,39 @@ const deferredReads = ["outline", "contents"].map((name) => ({
   inputSchema: connectionTool.inputSchema,
   annotations: { readOnlyHint: true, destructiveHint: false },
 }));
+const deferredTools = [
+  ...deferredReads,
+  {
+    name: "read_file",
+    description: "Đọc tối đa 192 KiB khi Desktop cấp quyền đọc tệp.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        offset: { type: "integer", minimum: 0 },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
+  {
+    name: "submit",
+    description:
+      "Chỉ gửi sau khi kiểm tra môn và quyền bằng outline. Dùng ref $alias. Khi pending, chờ duyệt. Không tự gửi lại.",
+    inputSchema: {
+      type: "object",
+      properties: { actions: actionsSchema },
+      required: ["actions"],
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: false,
+    },
+  },
+];
 const maxBytes = 96 * 1024 * 1024;
 const { UITSTUDY_PORT: port, UITSTUDY_TOKEN: token } = process.env;
 class SafeError extends Error {}
@@ -199,7 +233,7 @@ async function main() {
     return;
   }
   const server = new Server(
-    { name: "uitstudyhub", version: "0.19.1" },
+    { name: "uitstudyhub", version: "0.19.2" },
     { capabilities: { tools: { listChanged: true } } },
   );
   // A client may cache its tool list. Register even if it never asks for tools.
@@ -263,7 +297,7 @@ async function main() {
           return {
             tools: qaTunnel
               ? [connectionTool]
-              : [connectionTool, ...deferredReads],
+              : [connectionTool, ...deferredTools],
           };
         }
         if ([401, 403].includes(error.status)) revoke(error);
@@ -308,8 +342,16 @@ async function main() {
         return { content: [{ type: "text", text: JSON.stringify(status) }] };
       }
 
-      if (!qaTunnel && deferredReads.some((t) => t.name === params.name)) {
-        if (Object.keys(params.arguments ?? {}).length)
+      if (!qaTunnel && deferredTools.some((t) => t.name === params.name)) {
+        if (
+          params.name === "submit" &&
+          !batchSchema.safeParse(params.arguments?.actions).success
+        )
+          throw new SafeError("Đợt thay đổi không hợp lệ.");
+        if (
+          deferredReads.some((t) => t.name === params.name) &&
+          Object.keys(params.arguments ?? {}).length
+        )
           throw new SafeError("Lệnh đọc này không nhận tham số.");
         const current = await check();
         if (lastFailure)
@@ -319,7 +361,7 @@ async function main() {
               "). Hãy mở đúng kho và bật Agent.",
           );
         if (!current.tools.some((t) => t.name === params.name))
-          throw new SafeError("Desktop chưa cấp quyền đọc này.");
+          throw new SafeError("Desktop chưa cấp quyền cho thao tác này.");
       }
       const result = await call(
         params,

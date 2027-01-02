@@ -153,7 +153,7 @@ test("SDK survives a dropped socket, announces recovered tools, and never retrie
       const fallback = (await client.listTools()).tools;
       assert.deepEqual(
         fallback.map((t) => t.name),
-        ["connection_status", "outline", "contents"],
+        ["connection_status", "outline", "contents", "read_file", "submit"],
       );
       assert.equal(fallback[0].annotations.readOnlyHint, true);
       setStatus(429);
@@ -311,9 +311,10 @@ test("cached initial read requests recover without relisting and cannot exceed t
       const first = (await client.listTools()).tools;
       assert.deepEqual(
         first.map((t) => t.name),
-        ["connection_status", "outline", "contents"],
+        ["connection_status", "outline", "contents", "read_file", "submit"],
       );
-      assert.ok(first.every((t) => t.annotations.readOnlyHint));
+      assert.ok(first.slice(0, -1).every((t) => t.annotations.readOnlyHint));
+      assert.equal(first.at(-1).annotations.readOnlyHint, false);
       const read = (name) => client.callTool({ name, arguments: {} });
       assert.equal((await read("contents")).isError, true);
       assert.equal(seen.filter((r) => r[1] === "/call").length, 0);
@@ -331,6 +332,38 @@ test("cached initial read requests recover without relisting and cannot exceed t
       );
     } finally {
       await client.close();
+    }
+  }, available);
+}, 20000);
+
+test("cached submit requires a live grant, never queues offline or retries", async () => {
+  const available = [{ ...tool, name: "submit" }];
+  await withDesktop(async ({ env, seen, setStatus }) => {
+    const c = new Client({ name: "qa", version: "1.0" });
+    try {
+      setStatus(503);
+      await c.connect(
+        new StdioClientTransport({
+          command: process.execPath,
+          args: [script],
+          env,
+          stderr: "pipe",
+        }),
+      );
+      assert.ok((await c.listTools()).tools.find((t) => t.name === "submit"));
+      const send = () =>
+        c.callTool({
+          name: "submit",
+          arguments: { actions: [{ op: "chapter", name: "QA" }] },
+        });
+      assert.equal((await send()).isError, true);
+      setStatus(200);
+      assert.deepEqual(JSON.parse((await send()).content[0].text), result);
+      available.pop();
+      assert.equal((await send()).isError, true);
+      assert.equal(seen.filter((r) => r[1] === "/call").length, 1);
+    } finally {
+      await c.close();
     }
   }, available);
 }, 20000);

@@ -44,7 +44,7 @@ Theo [hướng dẫn MCP của OpenAI](https://learn.chatgpt.com/docs/extend/mcp
 
 ### Khởi động Codex trước Desktop
 
-Một số phiên giữ nguyên danh sách công cụ lúc khởi tạo, kể cả khi Desktop đã báo kết nối lại. Khi gặp lỗi tạm thời, MCP cục bộ mới vẫn khai báo connection_status, outline và contents. Mỗi yêu cầu đọc kiểm tra danh sách quyền trực tiếp từ Desktop rồi mới chuyển tiếp. Không cấp thêm quyền tệp hoặc ghi. Tunnel QA vẫn giữ giới hạn riêng.
+Một số phiên giữ nguyên danh sách công cụ lúc khởi tạo, kể cả khi Desktop đã báo kết nối lại. Khi gặp lỗi tạm thời, MCP cục bộ 0.19.1 vẫn khai báo connection_status, outline và contents. Mỗi yêu cầu đọc kiểm tra danh sách quyền trực tiếp từ Desktop rồi mới chuyển tiếp. Không cấp thêm quyền tệp hoặc ghi. Tunnel QA vẫn giữ giới hạn riêng.
 
 Đã tái hiện tình trạng danh sách cũ trong Codex. Sau sửa, 7/7 bài thử SDK qua stdio đạt, gồm trường hợp máy khách giữ nguyên danh sách lúc ngoại tuyến rồi đọc sau khi Desktop hoạt động và bị từ chối khi mất quyền. Để nạp thay đổi cho tiến trình cũ, mở Desktop QA 19 trước rồi khởi động lại MCP trong Codex. Chưa xác minh lại trên Instant.
 
@@ -71,3 +71,10 @@ try { npx --no-install vitest run tests/agent-vault.test.ts } finally { Remove-I
 Đã thử bộ mẫu instant19 qua trình đọc .uitagent và desktopStore. Bài kiểm thử thu các lệnh tại ranh giới Tauri rồi chuyển đúng dữ liệu đó sang lớp lưu trữ Rust trong thư mục tạm. SQLite từ chối lưu khi thiếu tệp, không tạo nhật ký lỗi. Sau khi nhận tệp, kho ghi một đợt, mở lại đúng tệp, bài và hai thẻ, hoàn tác về dữ liệu cũ, từ chối ghi từ phiên bản cũ. Bản đã nhập vẫn có thể được phục hồi từ lịch sử. Bài này chạy riêng khi đặt biến trên, không tự thao tác cửa sổ Desktop hoặc Instant.
 
 28/12/2026 · Nhập gói tạo từ cuộc trò chuyện ChatGPT Work cùng instant19.txt qua hộp chọn tệp Windows của QA 19. Đã duyệt ba thay đổi. MCP đọc 2 chương, 4 bài, 1 tài liệu sau khi nhập. Tắt Agent, hoàn tác phiên bản 5 rồi bật lại Agent đã lưu. MCP đọc lại 3 bài và 0 tài liệu. Đây là kiểm tra bằng tệp Work, chưa xác nhận mô hình Instant. Khi chạy kiểm thử gốc có thể đặt thêm UIT_QA_LESSON trỏ tới gói thử IT004 một bài không có thẻ, cùng tệp nguồn instant19.txt. Giữ gói riêng ngoài Git.
+
+## Đối chiếu ngày 03/01/2027
+
+- Hai phiên Codex đọc trực tiếp IT004 trong kho QA qua MCP tích hợp. Cả hai đã nạp danh sách cũ, chỉ thấy ba công cụ, chưa thấy `submit`.
+- Cầu nối cục bộ 0.19.2 dùng cùng lược đồ thay đổi với Desktop. Khi khởi động trước Desktop, máy khách giữ danh sách dự phòng vẫn có thể gửi sau khi quyền thực sự được cấp. Đạt 8 kiểm thử stdio, gồm từ chối khi mất quyền, không xếp hàng lúc mất kết nối và chặn ghi qua Tunnel QA.
+- Đã dùng SDK và WebView2 ẩn trong kho thử riêng. Bản xem trước chưa đổi dữ liệu. Sau duyệt có một bài, hai thẻ và một tệp gắn đúng bài, đọc lại khớp từng byte. Thu hồi chặn đọc, hoàn tác trả kho về trạng thái ban đầu. Đã sửa lỗi tệp MCP mới chỉ có một bài tham chiếu vẫn nằm ở cấp môn.
+- Còn kiểm tra phiên Instant của Owner với tệp thật sự đính kèm. Không dùng Tunnel QA chỉ đọc để xác nhận quyền ghi. Bản Desktop cài sẵn chưa nhận sửa đổi chỉ bằng cách cập nhật Git.
