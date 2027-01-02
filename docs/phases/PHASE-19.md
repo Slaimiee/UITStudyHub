@@ -74,7 +74,7 @@ try { npx --no-install vitest run tests/agent-vault.test.ts } finally { Remove-I
 
 ## Đối chiếu ngày 03/01/2027
 
-- Hai phiên Codex đọc trực tiếp IT004 trong kho QA qua MCP tích hợp. Cả hai đã nạp danh sách cũ, chỉ thấy ba công cụ, chưa thấy `submit`.
+- Hai phiên Codex đọc trực tiếp IT004 trong kho QA qua MCP tích hợp. Ban đầu cả hai chỉ thấy ba công cụ. Trong lượt mới khi Desktop đã mở, chat Codex CLI thấy cả `read_file` và `submit`. Chat đó đã gửi đúng một lần bốn thao tác gồm một bài, tệp instant19.txt và hai thẻ. Kết quả pending. Trước và sau khi gửi đều có ba bài, không có tài liệu hoặc câu hỏi. Đề xuất thử này không được duyệt.
 - Cầu nối cục bộ 0.19.2 dùng cùng lược đồ thay đổi với Desktop. Khi khởi động trước Desktop, máy khách giữ danh sách dự phòng vẫn có thể gửi sau khi quyền thực sự được cấp. Đạt 8 kiểm thử stdio, gồm từ chối khi mất quyền, không xếp hàng lúc mất kết nối và chặn ghi qua Tunnel QA.
 - Đã dùng SDK và WebView2 ẩn trong kho thử riêng. Bản xem trước chưa đổi dữ liệu. Sau duyệt có một bài, hai thẻ và một tệp gắn đúng bài, đọc lại khớp từng byte. Thu hồi chặn đọc, hoàn tác trả kho về trạng thái ban đầu. Đã sửa lỗi tệp MCP mới chỉ có một bài tham chiếu vẫn nằm ở cấp môn.
 - Còn kiểm tra phiên Instant của Owner với tệp thật sự đính kèm. Không dùng Tunnel QA chỉ đọc để xác nhận quyền ghi. Bản Desktop cài sẵn chưa nhận sửa đổi chỉ bằng cách cập nhật Git.
