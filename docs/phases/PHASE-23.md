@@ -1,6 +1,6 @@
 # Phase 23 · Đồng bộ Hybrid và quản lý thiết bị
 
-Đã triển khai dịch vụ, chờ nghiệm thu trên hai máy Windows. Mặc định mọi thay đổi chỉ lưu trên máy. Trang Dữ liệu cho phép xuất và khôi phục bản mã hóa khi ngoại tuyến. Bản .uitpack và JSON thông thường vẫn là bản rõ.
+Đã kiểm tra hai máy Windows CI và R2 riêng. Còn thử hai phiên Desktop đăng nhập thật trên kho QA. Mặc định mọi thay đổi chỉ lưu trên máy. Trang Dữ liệu cho phép xuất và khôi phục bản mã hóa khi ngoại tuyến. Bản .uitpack và JSON thông thường vẫn là bản rõ.
 
 ## Cách dùng
 
@@ -33,3 +33,9 @@ Kiểm thử tích hợp cục bộ qua Worker và PGlite, giả lập Auth và 
 - Đã thử hai thiết bị giả lập trực tiếp trong giao dịch PostgreSQL. Ghi phiên bản đầu thành công, bản cũ bị từ chối, phiên thiết bị bị thu hồi mất quyền. Sau hoàn tác còn 0 thiết bị và 0 phiên bản.
 - Worker uitstudyhub-sync bản e289b198 trả cấu hình đúng cho Desktop và Render (200), từ chối nguồn ngoài (403) và yêu cầu trạng thái thiếu phiên (401). Khi triển khai lại phải giữ cấu hình đang chạy, đặc biệt APP_ORIGIN của Render và ALLOWED_USER_ID. Không dùng mặc định localhost trên production.
 - Lệnh ghi thử R2 trực tiếp bằng Wrangler bị từ chối (10000). Kết quả này chưa xác định được khả năng ghi qua Worker. Chưa nghiệm thu luồng đăng nhập, truyền và khôi phục trên hai máy thật.
+
+## Đối chiếu ngày 03/01/2027
+
+- [Hai máy Windows độc lập](https://github.com/Slaimiee/UITStudyHub/actions/runs/53336264146) đã hoàn tất sender và receiver. Chạy lại bằng Windows Hybrid transfer (synthetic) trong GitHub Actions. Máy gửi chỉ đưa gói kiểm thử mã hóa lên artifact. Máy nhận kiểm tra SHA-256 rồi thử khôi phục bằng mã dự phòng, ngoại tuyến, phiên bản cũ và thu hồi thiết bị. Hai máy chạy mã Worker và migration với PGlite, Auth và R2 giả lập. Trạng thái máy chủ được dựng lại từ dữ liệu thử.
+- Trên máy cục bộ, hai kết nối Wrangler riêng qua remote binding tới R2 đã ghi và đọc lại đúng 6.264 byte của lượt thử riêng. Tổng số byte theo danh sách khớp. Đã kiểm tra tiền tố QA trống sau dọn dẹp. Nhánh receive của tests/phase23-windows.test.ts đã khôi phục từ chính nội dung tải về. Số byte có thể thay đổi giữa các lượt mã hóa.
+- Chưa kiểm tra hai Desktop đăng nhập qua Supabase thật vào cùng dịch vụ QA. Đầu phiên bản Hybrid gắn với Owner, nên không ghi bản thử vào lịch sử thật. Cần hai phiên đăng nhập thử độc lập và dịch vụ cách ly trước khi nghiệm thu toàn luồng.
