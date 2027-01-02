@@ -1,0 +1,69 @@
+name: Windows Hybrid transfer (synthetic)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-hybrid.yml', 'tests/phase23-windows.test.ts']
+permissions:
+  contents: read
+env:
+  CI: true
+jobs:
+  sender:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    outputs:
+      checksum: ${{ steps.create.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Encrypt and publish synthetic fixture in isolated Hybrid service A
+        id: create
+        shell: pwsh
+        env:
+          UIT_PHASE23: send
+          UIT_PHASE23_FILE: ${{ runner.temp }}/exchange.json
+        run: |
+          & ./node_modules/.bin/vitest.cmd run tests/phase23-windows.test.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash -LiteralPath $env:UIT_PHASE23_FILE -Algorithm SHA256).Hash
+          "checksum=$hash" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-hybrid-${{ github.run_id }}
+          path: ${{ runner.temp }}/exchange.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+  receiver:
+    needs: sender
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: synthetic-hybrid-${{ github.run_id }}
+          path: ${{ runner.temp }}/received
+      - name: Recover on Windows B and test simulated outage, stale publish and revocation
+        shell: pwsh
+        env:
+          UIT_PHASE23: receive
+          UIT_PHASE23_FILE: ${{ runner.temp }}/received/exchange.json
+          EXPECTED_SHA256: ${{ needs.sender.outputs.checksum }}
+        run: |
+          $hash = (Get-FileHash -LiteralPath $env:UIT_PHASE23_FILE -Algorithm SHA256).Hash
+          if ($hash -ne $env:EXPECTED_SHA256) { throw 'Synthetic transfer checksum mismatch' }
+          & ./node_modules/.bin/vitest.cmd run tests/phase23-windows.test.ts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
