@@ -19,7 +19,7 @@ Bản bổ sung tự kết nối lại đã qua 232 kiểm thử JavaScript và 
 - Mở lại Desktop sẽ tự bật cấu hình đã chọn cho từng kho. Không sao chép khóa giữa QA và kho cá nhân. Xem [hướng dẫn bật, tắt và đổi khóa](../AGENT.md).
 - Kiểm thử 232 bài JavaScript và 18 bài Rust đạt, 3 bài có điều kiện bỏ qua. Đã kiểm tra lưu bằng DPAPI, phục hồi cổng, từ chối cổng bận, dừng, bật, đổi khóa và thu hồi trên dữ liệu giả. Bản Windows đã tự mở cổng tại trang chủ sau khi khởi động lại QA. Đây chưa phải kết quả từ Instant.
 
-## Chờ Owner thử Instant
+## Quy trình kiểm tra Instant
 
 Mở shortcut **UITStudyHub - QA 19** trên Desktop hoặc [instant-qa.cmd](../../scripts/instant-qa.cmd) nếu chạy từ thư mục dự án. Đóng cửa sổ thử cũ trước khi mở lại. Kiểm tra đường dẫn trong Dữ liệu kết thúc bằng `qa2\Study Vault`. Nếu kho trống, tạo hai môn mẫu. Chỉ dùng tệp thử và không nhập kho cá nhân.
 
@@ -57,7 +57,7 @@ Một số phiên giữ nguyên danh sách công cụ lúc khởi tạo, kể c�
 
 Trường sources tùy chọn liệt kê tên tệp và mã tham chiếu. Chỉ sử dụng các tệp người dùng chủ động chọn. Gói không tự đọc đường dẫn. Tối đa 20 tệp nguồn, tổng 64 MiB mỗi đợt, tính cả nguồn trong 200 thao tác. Một bài trích nguồn thì tệp gắn vào bài đó. Nhiều bài dùng chung thì tệp ở cấp môn. Kiểm tra tên, định dạng và trùng nội dung không chứng minh nguồn chính xác. Cần đối chiếu trước khi duyệt.
 
-Máy khách MCP SDK mới gọi thành công outline và contents với Desktop QA thật, đọc IT004 gồm một chương và ba bài. Kiểm thử giao diện tests/agent-import.html bằng bộ mẫu ở 1440 và 375 px đã kiểm tra từ chối thiếu nguồn, hủy không lưu và xác nhận một lần với bộ lưu giả lập. Chờ Owner xác nhận Instant và hoàn tác thật.
+Máy khách MCP SDK mới gọi thành công outline và contents với Desktop QA thật, đọc IT004 gồm một chương và ba bài. Kiểm thử giao diện tests/agent-import.html bằng bộ mẫu ở 1440 và 375 px đã kiểm tra từ chối thiếu nguồn, hủy không lưu và xác nhận một lần với bộ lưu giả lập. Tại thời điểm đó chưa xác nhận Instant và hoàn tác thật.
 
 ### Kiểm tra nhật ký trên Windows
 
@@ -77,4 +77,4 @@ try { npx --no-install vitest run tests/agent-vault.test.ts } finally { Remove-I
 - Hai phiên Codex đọc trực tiếp IT004 trong kho QA qua MCP tích hợp. Ban đầu cả hai chỉ thấy ba công cụ. Trong lượt mới khi Desktop đã mở, chat Codex CLI thấy cả `read_file` và `submit`. Chat đó đã gửi đúng một lần bốn thao tác gồm một bài, tệp instant19.txt và hai thẻ. Kết quả pending. Trước và sau khi gửi đều có ba bài, không có tài liệu hoặc câu hỏi. Đề xuất thử này không được duyệt.
 - Cầu nối cục bộ 0.19.2 dùng cùng lược đồ thay đổi với Desktop. Khi khởi động trước Desktop, máy khách giữ danh sách dự phòng vẫn có thể gửi sau khi quyền thực sự được cấp. Đạt 8 kiểm thử stdio, gồm từ chối khi mất quyền, không xếp hàng lúc mất kết nối và chặn ghi qua Tunnel QA.
 - Đã dùng SDK và WebView2 ẩn trong kho thử riêng. Bản xem trước chưa đổi dữ liệu. Sau duyệt có một bài, hai thẻ và một tệp gắn đúng bài, đọc lại khớp từng byte. Thu hồi chặn đọc, hoàn tác trả kho về trạng thái ban đầu. Đã sửa lỗi tệp MCP mới chỉ có một bài tham chiếu vẫn nằm ở cấp môn.
-- Còn kiểm tra phiên Instant của Owner với tệp thật sự đính kèm. Không dùng Tunnel QA chỉ đọc để xác nhận quyền ghi. Bản Desktop cài sẵn chưa nhận sửa đổi chỉ bằng cách cập nhật Git.
+- Owner xác nhận cuộc trò chuyện đã thử là Instant và chấp nhận kết quả. Phase 19 đã nghiệm thu. Instant gửi tệp mẫu dạng base64 qua MCP đến bước chờ duyệt. Không kiểm tra riêng thao tác đính kèm trong giao diện chat. Bước duyệt, thu hồi và hoàn tác được kiểm tra riêng bằng SDK trên Desktop QA. Tunnel QA vẫn chỉ đọc.
